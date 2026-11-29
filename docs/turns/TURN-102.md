@@ -62,3 +62,4 @@ Local 합계: 5회 요청, 485초, 입력 14,043 / 출력 35,789 토큰. 재시�
 - **`signalUsage` 는 「신호 기다림」(`wait`) 블록의 조건을 세지 않는다 — 함수 수준에서 확인했다.** 「신호 기다림」 하나에만 Signal 조건이 있는 작은 프로젝트로 불러 보니 `signalUsage` 는 `null`, 같은 꼴의 자재 종류 조건에 `materialUsage` 는 `조건 1에서 쓰임` 을 돌려주었다(확인용 임시 테스트는 지웠다). 그래서 「신호 기다림」에서만 쓰이는 Signal 을 지울 때 삭제 안내에 「쓰임」이 나오지 않을 것으로 본다. 화면에서 확인하지는 않았다. 고치려면 `src/model/deleteImpact.ts` 수정이 필요하므로 별도 TURN 감이다. 이 TURN 의 테스트는 이 동작을 단정하지 않는다.
 - `signalUsage` 는 조건 반복(`loop` 의 `until` · `while` 조건)도 세지 않는다 — `materialUsage` 도 같다. 소스를 읽어 본 것이고 호출해 확인하지는 않았다.
 - 테스트가 드러낸 그 밖의 틀린 동작은 없었다.
+- (2026-11-29 덧붙임) 이 TURN 의 Issue 는 `signalDeleteDetail` · `positionDeleteDetail` · `stepDeleteDetail` 을 「이미 테스트에서 불리는 함수」라며 범위에서 뺐는데 틀렸다. 세 함수는 어느 테스트에서도 불리지 않았다. TURN-104 가 테스트를 더했다.

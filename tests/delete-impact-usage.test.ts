@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Condition, Project } from '../src/model/types';
 import {
-  actionDeleteDetail, actionUsage, materialUsage, positionUsage, signalUsage,
-  stepUsage, subSequenceDeleteDetail, usageText,
+  actionDeleteDetail, actionUsage, materialUsage, positionDeleteDetail, positionUsage,
+  signalDeleteDetail, signalUsage, stepDeleteDetail, stepUsage, subSequenceDeleteDetail, usageText,
 } from '../src/model/deleteImpact';
 
 const sig = (signalId: string, equals = true): Condition => ({ kind: 'signal', signalId, equals });
@@ -205,5 +205,73 @@ describe('materialUsage', () => {
 
   it('plain single m1 is null', () => {
     expect(materialUsage(plain(['m1']), 'm1')).toBeNull();
+  });
+});
+
+describe('signalDeleteDetail', () => {
+  it('returns detail for used signals and null for unused', () => {
+    for (const id of ['sigA', 'sigB', 'sigC']) {
+      const u = signalUsage(signalP, id) ?? '';
+      expect(u).not.toBe('');
+      const d = signalDeleteDetail(signalP, id);
+      expect(d).not.toBeNull();
+      if (d !== null) {
+        expect(d.startsWith(u)).toBe(true);
+        expect(d.length > u.length).toBe(true);
+      }
+    }
+    expect(signalDeleteDetail(signalP, 'ghost')).toBeNull();
+  });
+});
+
+describe('positionDeleteDetail', () => {
+  it('returns detail for used positions and null for unused', () => {
+    for (const id of ['pos1', 'pos2']) {
+      const u = positionUsage(usageP, id) ?? '';
+      expect(u).not.toBe('');
+      const d = positionDeleteDetail(usageP, id);
+      expect(d).not.toBeNull();
+      if (d !== null) {
+        expect(d.startsWith(u)).toBe(true);
+        expect(d.length > u.length).toBe(true);
+      }
+    }
+    expect(positionDeleteDetail(usageP, 'ghost')).toBeNull();
+  });
+});
+
+describe('stepDeleteDetail', () => {
+  it('returns detail for used steps and null for unused', () => {
+    for (const id of ['s1', 's2', 'q1s1']) {
+      const u = stepUsage(signalP, id) ?? '';
+      expect(u).not.toBe('');
+      const d = stepDeleteDetail(signalP, id);
+      expect(d).not.toBeNull();
+      if (d !== null) {
+        expect(d.startsWith(u)).toBe(true);
+        expect(d.length > u.length).toBe(true);
+      }
+    }
+    expect(stepDeleteDetail(signalP, 's3')).toBeNull();
+    expect(stepDeleteDetail(signalP, 'ghost')).toBeNull();
+  });
+});
+
+describe('delete detail sentences', () => {
+  it('suffixes after usage text are distinct for the three functions', () => {
+    const sigU = signalUsage(signalP, 'sigA') ?? '';
+    expect(sigU).not.toBe('');
+    const sigD = signalDeleteDetail(signalP, 'sigA') ?? '';
+
+    const posU = positionUsage(usageP, 'pos1') ?? '';
+    expect(posU).not.toBe('');
+    const posD = positionDeleteDetail(usageP, 'pos1') ?? '';
+
+    const stepU = stepUsage(signalP, 's1') ?? '';
+    expect(stepU).not.toBe('');
+    const stepD = stepDeleteDetail(signalP, 's1') ?? '';
+
+    const suffixes = new Set([sigD.slice(sigU.length), posD.slice(posU.length), stepD.slice(stepU.length)]);
+    expect(suffixes.size).toBe(3);
   });
 });
