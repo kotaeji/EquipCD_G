@@ -79,29 +79,36 @@ export function NameDialog({ title, initial, hint, validate, submitLabel, onSubm
 }
 
 /** Workspace list inside the explorer Workspace tab. Same rules as the old management dialog, without a separate window. */
-export function WorkspaceManager({ workspaces, activeId, counts, deleteBlock, onSwitch, onCreate, onRename, onDelete, onBundle, onSearch, onHome, disabled }: {
+export function WorkspaceManager({ workspaces, activeId, counts, deleteBlock, onSwitch, onCreate, onRename, onDelete, onBundle, onSearch, onHome, disabled, access = null, canCreate = true }: {
   workspaces: Workspace[]; activeId: string; counts: Record<string, number>; deleteBlock: (id: string) => string | null;
   onSwitch: (id: string) => void; onCreate: () => void; onRename: (id: string) => void; onDelete: (id: string) => void;
   onBundle: () => void; onSearch: () => void; onHome: () => void; disabled?: boolean;
+  /** Server storage only: owner and write access per workspace. `null` in this browser's storage. */
+  access?: Record<string, { owner: string; ownerName: string; writable: boolean }> | null;
+  /** On the server only an admin makes a workspace. */
+  canCreate?: boolean;
 }) {
   return <div className="ws-inline">
-    <p className="muted ex-note">이 브라우저의 작업 묶음. 다른 PC와 자동 공유되지 않습니다.</p>
+    <p className="muted ex-note">{access ? '서버의 작업 묶음. 로그인한 모든 사용자가 봅니다. 소유자와 관리자만 바꿀 수 있습니다.' : '이 브라우저의 작업 묶음. 다른 PC와 자동 공유되지 않습니다.'}</p>
     <div className="ws-cards">
       {workspaces.map((w) => {
         const block = deleteBlock(w.id); const cur = w.id === activeId;
+        const acc = access?.[w.id]; const readOnly = acc ? !acc.writable : false;
         return <div key={w.id} data-ws-id={w.id} className={`ws-card ${cur ? 'on' : ''}`}>
-          <div><b className="ws-name">{w.name}</b>{cur && <span className="badge ok">현재</span>}</div>
+          <div><b className="ws-name">{w.name}</b>{cur && <span className="badge ok">현재</span>}{readOnly && <span className="badge" data-ws-lock="">읽기 전용</span>}</div>
+          {access && <div className="muted" data-ws-owner={acc?.owner ?? ''}>{acc?.owner ? `소유자 ${acc.ownerName || acc.owner} (${acc.owner})` : '소유자 없음 — 누구나 바꿀 수 있음'}</div>}
           <div className="muted">프로젝트 {counts[w.id] ?? 0}개</div>
           <div className="mono muted ws-id">{w.id}</div>
           <div className="ws-actions">
             <button type="button" className="small" disabled={disabled || cur} onClick={() => onSwitch(w.id)} aria-label={`${w.name}(으)로 전환`} title={disabled ? '브라우저 저장소 사용 불가' : '전환 시 열린 탭이 닫힙니다 (저장 안 된 편집이 있으면 막음)'}>전환</button>
-            <button type="button" className="small" disabled={disabled} onClick={() => onRename(w.id)} aria-label={`${w.name} 이름 변경`}>이름 변경</button>
-            <button type="button" className="small danger" disabled={disabled || !!block} title={block ?? '빈 Workspace 삭제'} aria-label={block ? `${w.name} 삭제 불가: ${block}` : `${w.name} 삭제`} onClick={() => onDelete(w.id)}>삭제</button>
+            <button type="button" className="small" disabled={disabled || readOnly} title={readOnly ? '읽기 전용 Workspace' : undefined} onClick={() => onRename(w.id)} aria-label={`${w.name} 이름 변경`}>이름 변경</button>
+            <button type="button" className="small danger" disabled={disabled || !!block || readOnly} title={readOnly ? '읽기 전용 Workspace' : block ?? '빈 Workspace 삭제'} aria-label={block ? `${w.name} 삭제 불가: ${block}` : `${w.name} 삭제`} onClick={() => onDelete(w.id)}>삭제</button>
           </div>
         </div>;
       })}
     </div>
-    <button type="button" className="small" onClick={onCreate} disabled={disabled}>+ 새 Workspace</button>
+    <button type="button" className="small" onClick={onCreate} disabled={disabled || !canCreate} title={canCreate ? undefined : 'Workspace 는 관리자가 만듭니다'}>+ 새 Workspace</button>
+    {!canCreate && <p className="muted ex-note" data-ws-create-note="">Workspace 는 관리자가 만듭니다. 필요하면 관리자에게 요청하세요.</p>}
     <div className="exbtns">
       <button type="button" className="small" onClick={onBundle}>파일 묶음</button>
       <button type="button" className="small" onClick={onSearch}>공통 탐색</button>

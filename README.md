@@ -268,7 +268,10 @@ server/run_server.sh     # Windows: server\run_server.bat — 처음 실행 때 
 - 환경 변수: `AURORA_PORT`(기본 8610) · `AURORA_HOST`(기본 0.0.0.0) · `AURORA_DATA`(DB 파일, 기본 `server/data/aurora.db`) · `AURORA_WEB`(내보낼 HTML) · `AURORA_AUTH=off`(로그인 끄기)
 - 가입 방식: 관리자 승인 후(기본) · 바로 가입 · 가입 받지 않음. 허용 이메일 도메인을 정할 수 있습니다.
 - 비밀번호는 PBKDF2-SHA256 으로 저장하고, 세션 쿠키는 HttpOnly 이며 DB 에는 토큰의 해시만 둡니다. 5번 틀리면 30초 막습니다.
-- 이 단계에서 프로젝트는 아직 브라우저에 저장됩니다. 서버 저장 · Workspace 소유자 · 의견 창구 · 현황 · 한 / 영 전환은 다음 단계입니다.
+- 로그인하면 Workspace · 프로젝트 · 보기 설정 · 임시 저장이 서버(SQLite)에 저장됩니다. 이 브라우저의 저장소는 쓰지 않습니다. 브라우저에 있던 프로젝트는 자동으로 옮기지 않으니, 한 파일 모드에서 「JSON 내보내기」 → 로그인 뒤 「JSON 가져오기」로 옮깁니다.
+- Workspace 와 프로젝트는 로그인한 모든 사용자가 봅니다. 바꿀 수 있는 사람은 관리자 · 그 Workspace 의 소유자이고, 소유자가 없는 「기본 Workspace」는 누구나 바꿀 수 있습니다. 남의 Workspace 는 읽기 전용입니다(열기 · 실행 · JSON 내보내기는 됨, 저장은 서버가 거절).
+- 서버에서 새 Workspace 는 관리자만 만듭니다(만든 관리자가 소유자). Workspace 요청 · 승인, 의견 창구, 메일 알림, 한 / 영 전환은 다음 단계입니다.
+- 프로젝트 본문은 로그인할 때 한꺼번에 받아 옵니다. 프로젝트가 아주 많아지면 느려질 수 있습니다(알려진 한계).
 - 서버 테스트: `server/.venv/bin/pip install -r server/requirements-dev.txt` 후 `server/.venv/bin/python -m pytest server/tests`
 - 개발 서버(`npm run dev`)는 `/api` 를 `127.0.0.1:8610` 으로 넘깁니다. 서버가 없으면 로그인 없는 모드로 뜹니다.
 

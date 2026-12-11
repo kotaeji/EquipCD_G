@@ -16,7 +16,7 @@ function usePopover(wrap: RefObject<HTMLElement>, opener: RefObject<HTMLElement>
   }, [open, close, wrap, opener]);
 }
 
-export interface SwitcherWorkspace { id: string; name: string; count: number }
+export interface SwitcherWorkspace { id: string; name: string; count: number; /** Server storage: owner id, and whether this account only reads it. */ owner?: string; readOnly?: boolean }
 
 /** Sidebar top row. Shows the current workspace; the menu switches workspace or opens workspace settings. */
 export function WorkspaceSwitcher({ workspaces, activeId, disabled, onSwitch, onManage }: {
@@ -39,7 +39,7 @@ export function WorkspaceSwitcher({ workspaces, activeId, disabled, onSwitch, on
         aria-haspopup="menu" aria-expanded={open} aria-label={`Workspace ${cur?.name ?? ''}`} title={`Workspace ${cur?.name ?? ''}`}
         onClick={() => setOpen((v) => !v)}>
         <span className="sb-mark" aria-hidden="true">{mark(cur?.name ?? '')}</span>
-        <span className="sb-ws-name">{cur?.name}</span>
+        <span className="sb-ws-name">{cur?.name}{cur?.readOnly && <span className="sb-ws-lock" data-ws-lock="" title="읽기 전용"><AppIcon id="lock" /></span>}</span>
         <AppIcon id="unfold" />
       </button>
       {open && <div className="shell-pop sb-ws-pop" role="menu" aria-label="Workspace">
@@ -50,7 +50,8 @@ export function WorkspaceSwitcher({ workspaces, activeId, disabled, onSwitch, on
             disabled={disabled && !on} title={on ? '현재 Workspace' : '전환하면 열린 탭이 닫힙니다 (저장 안 된 변경은 먼저 묻습니다)'}
             onClick={() => { setOpen(false); if (!on) onSwitch(w.id); }}>
             <span className="sb-mark sm" aria-hidden="true">{mark(w.name)}</span>
-            <span className="grow">{w.name}</span>
+            <span className="grow">{w.name}{w.owner ? <small className="shell-pop-owner"> · {w.owner}</small> : null}</span>
+            {w.readOnly && <span className="shell-pop-count" title="읽기 전용"><AppIcon id="lock" /></span>}
             <span className="shell-pop-count">{on ? <AppIcon id="check-mark" /> : w.count}</span>
           </button>;
         })}

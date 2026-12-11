@@ -1,13 +1,14 @@
 // Sign-in gate. Standalone (file, static host, dev server without the API): children render at once.
 // Served by the Aurora CD server: first admin → sign in / sign up → children.
 // Layout follows Software Genome: title bar with the app identity, a picture panel, and a card.
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import type { ServerKV } from '../../storage/serverStore';
 import { APP_VERSION, PRODUCT_NAME } from '../../model/types';
 import { BrandMark } from '../BrandMark';
 import { useSystemDark } from '../systemTheme';
 import { color, shellVars, tokenCssVars } from '../tokens';
 import {
-  api, errorText, fetchServerInfo, ServerSessionContext, STANDALONE,
+  api, errorText, fetchServerInfo, openServerStore, ServerSessionContext, STANDALONE,
   type ServerInfo, type ServerSession, type ServerUser,
 } from './session';
 import './auth.css';
@@ -15,11 +16,17 @@ import './auth.css';
 type Phase = 'checking' | 'standalone' | 'ready';
 type Screen = 'login' | 'signup';
 
-export function AuthGate({ children, probe = fetchServerInfo }: { children: ReactNode; probe?: () => Promise<ServerInfo | null> }) {
+export function AuthGate({ children, probe = fetchServerInfo, openStore = openServerStore }: {
+  children: ReactNode;
+  probe?: () => Promise<ServerInfo | null>;
+  openStore?: () => Promise<ServerKV | null>;
+}) {
   const [phase, setPhase] = useState<Phase>('checking');
   const [info, setInfo] = useState<ServerInfo | null>(null);
   const [screen, setScreen] = useState<Screen>('login');
   const [notice, setNotice] = useState('');
+  /** Storage of the signed-in account. `undefined` while it loads; `null` when the server did not give one. */
+  const [store, setStore] = useState<{ userId: number; kv: ServerKV | null } | undefined>(undefined);
 
   const load = useCallback(async () => {
     const next = await probe();
@@ -32,19 +39,31 @@ export function AuthGate({ children, probe = fetchServerInfo }: { children: Reac
     setInfo((cur) => (cur ? { ...cur, user, setupNeeded: false } : cur));
   }, []);
 
+  const signedIn = info?.authOn ? info.user : null;
+  useEffect(() => {
+    if (!signedIn) { setStore(undefined); return; }
+    let alive = true;
+    setStore(undefined);
+    void openStore().then((kv) => { if (alive) setStore({ userId: signedIn.id, kv }); });
+    return () => { alive = false; };
+  }, [signedIn?.id, openStore]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const session = useMemo<ServerSession>(() => {
     if (!info) return STANDALONE;
     return {
       user: info.authOn ? info.user : null,
       server: true,
+      store: signedIn && store?.userId === signedIn.id ? store.kv : null,
       logout: async () => { await api('/api/logout', {}); setNotice(''); setScreen('login'); setUser(null); },
       refresh: load,
     };
-  }, [info, load, setUser]);
+  }, [info, load, setUser, signedIn, store]);
 
   if (phase === 'checking') return <div className="auth-wait" role="status" aria-live="polite">불러오는 중…</div>;
+  if (signedIn && store?.userId !== signedIn.id) return <div className="auth-wait" role="status" aria-live="polite">불러오는 중…</div>;
   if (phase === 'standalone' || !info || !info.authOn || info.user) {
-    return <ServerSessionContext.Provider value={session}>{children}</ServerSessionContext.Provider>;
+    // The key remounts the app for each account, so one account's open tabs never show under another.
+    return <ServerSessionContext.Provider value={session}><Fragment key={signedIn ? `user-${signedIn.id}` : 'standalone'}>{children}</Fragment></ServerSessionContext.Provider>;
   }
   if (info.setupNeeded) return <AuthPage><SetupCard onDone={setUser} /></AuthPage>;
   if (screen === 'signup' && info.signupMode !== 'closed') {
