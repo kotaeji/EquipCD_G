@@ -30,7 +30,7 @@ async function mount(fresh = true) {
   const key = async (node: Element | Window, k: string) => {
     await act(async () => { node.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); });
   };
-  const btn = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === label) as HTMLButtonElement;
+  const btn = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === label || b.getAttribute('aria-label') === label) as HTMLButtonElement;
   return { el, click, key, btn };
 }
 
@@ -212,7 +212,7 @@ describe('TURN-042 first-run tour', () => {
     expect(document.activeElement).toBe(u.el.querySelector('.stepper .st.on .st-go'));
 
     await u.click(u.btn('보기 설정'));
-    const header = [...u.el.querySelectorAll<HTMLButtonElement>('.header button')].find((b) => (b.textContent ?? '').trim() === '보기 설정')!;
+    const header = u.el.querySelector<HTMLButtonElement>('.header button[aria-label="보기 설정"]')!;
     await u.click(u.btn(TOUR_AGAIN, u.el.querySelector('.modal')!));
     expect(pop(u.el)!.contains(document.activeElement)).toBe(true);
     await u.key(window, 'Escape');

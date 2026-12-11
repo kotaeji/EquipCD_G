@@ -171,7 +171,7 @@ describe('TURN-009 layout tabs', () => {
     expect(JSON.parse(localStorage.getItem('ecd.v1.userView')!).layoutTab).toBe('diagram');
     expect(serializeProject(u.history().present)).toBe(before);
     expect(before).not.toContain('layoutTab');
-    await u.click(u.el.querySelector('.header button.btn-main.primary')!);
+    await u.click(u.el.querySelector('[data-jump="save"]')!);
     const projectKey = Object.keys(localStorage).find((k) => k.startsWith('ecd.v1.project.'))!;
     expect(localStorage.getItem(projectKey)).not.toContain('layoutTab');
     await act(async () => { root!.unmount(); });

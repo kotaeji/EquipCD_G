@@ -74,9 +74,12 @@ describe('TURN-061 icons on screen', () => {
 
     expect(btn('저장').textContent).toContain('저장');
     expect(btn('내보내기').textContent?.trim()).toBe('내보내기');
-    expect(btn('보기 설정').textContent?.trim()).toBe('보기 설정');
+    expect(btn('보기 설정').getAttribute('aria-label')).toBe('보기 설정');
+    expect(btn('보기 설정').getAttribute('title')).toBe('보기 설정');
+    expect(btn('보기 설정').textContent?.trim()).toBe('');
     expect(btn('도움말').getAttribute('aria-label')).toBe('도움말');
-    expect(btn('도움말').textContent).toContain('도움말');
+    expect(btn('도움말').getAttribute('title')).toBe('도움말');
+    expect(btn('도움말').textContent?.trim()).toBe('');
     expect(btn(PALETTE_LABEL).getAttribute('aria-label')).toBe(PALETTE_LABEL);
     expect(btn('실행 취소').getAttribute('aria-label')).toBe('실행 취소');
     expect(btn('다시 실행').getAttribute('aria-label')).toBe('다시 실행');
@@ -92,8 +95,8 @@ describe('TURN-061 icons on screen', () => {
     expect(redo.disabled).toBe(true);
     const svg = redo.querySelector('svg')!;
     expect(svg.getAttribute('stroke')).toBe('currentColor');
-    expect(svg.getAttribute('width')).toBe('24');
-    expect(svg.getAttribute('height')).toBe('24');
+    expect(svg.getAttribute('width')).toBe('16');
+    expect(svg.getAttribute('height')).toBe('16');
 
     await act(async () => { btn('시작하기').click(); });
     await act(async () => { el.querySelector<HTMLElement>('.stepper [data-stepid="run"]')!.click(); });

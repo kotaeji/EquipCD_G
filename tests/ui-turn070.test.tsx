@@ -24,7 +24,7 @@ async function mount() {
   root = createRoot(el);
   await act(async () => { root!.render(<App onHistory={(h) => { seen.h = h; }} />); });
   const click = async (node: Element | null) => { await act(async () => { (node as HTMLElement).click(); }); };
-  const btn = (label: string) => [...el.querySelectorAll('button')].find((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim() === label) as HTMLButtonElement;
+  const btn = (label: string) => [...el.querySelectorAll('button')].find((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim() === label || b.getAttribute('aria-label') === label) as HTMLButtonElement;
   const type = async (input: HTMLInputElement, value: string) => {
     await act(async () => {
       const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');

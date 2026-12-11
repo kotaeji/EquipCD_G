@@ -24,7 +24,7 @@ async function mount(fresh = true) {
   root = createRoot(el);
   await act(async () => { root!.render(<App />); });
   const click = async (node: Element) => { await act(async () => { node.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); };
-  const btn = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim() === label) as HTMLButtonElement;
+  const btn = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim() === label || b.getAttribute('aria-label') === label) as HTMLButtonElement;
   return { el, click, btn };
 }
 
@@ -39,7 +39,8 @@ describe('TURN-056 help panel', () => {
   it('AC1 the header button opens the dock, and Esc or 닫기 closes it and returns focus', async () => {
     const u = await mount();
     const toggle = u.el.querySelector('[data-help-toggle]') as HTMLButtonElement;
-    expect(toggle.textContent).toContain('도움말');
+    expect(toggle.getAttribute('aria-label')).toBe('도움말');
+    expect(toggle.getAttribute('title')).toBe('도움말');
     expect(panel(u.el)).toBeNull();
     await u.click(toggle);
     const open = panel(u.el)!;

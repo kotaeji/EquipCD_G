@@ -120,14 +120,14 @@ describe('TURN-008 explorer', () => {
     const u = await mount();
     const bar = u.el.querySelector('.workbar')!;
     const chip = () => bar.querySelector('.save-chip')!;
-    const dot = () => u.el.querySelector('.header .save-dot');
+    const dot = () => u.el.querySelector('[data-jump="save"] .save-dot');
     expect(bar.textContent).toContain('Workspace');
     expect(bar.textContent).toContain(`Project ${u.history().present.name}`);
     expect(bar.querySelector('.work-rev')!.textContent).toBe(`rev ${u.history().present.revision}`);
     expect(chip().textContent).toBe('● 저장 안 됨');
     expect(chip().className).toContain('dirty');
     expect(dot()).not.toBeNull();
-    await u.click(u.el.querySelector('.header button.btn-main.primary')!);
+    await u.click(u.el.querySelector('[data-jump="save"]')!);
     expect(chip().textContent).toBe('저장됨');
     expect(chip().className).toContain('saved');
     expect(dot()).toBeNull();
@@ -140,7 +140,7 @@ describe('TURN-008 explorer', () => {
     expect(chip().textContent).toBe('● 저장 안 됨');
     expect(bar.textContent).toContain('Project 바뀐 작업');
     expect(dot()).not.toBeNull();
-    await u.click(u.el.querySelector('.header button.btn-main.primary')!);
+    await u.click(u.el.querySelector('[data-jump="save"]')!);
     expect(chip().textContent).toBe('저장됨');
     expect(dot()).toBeNull();
     await u.click(bar.querySelectorAll('.work-crumb')[0]);
@@ -157,7 +157,7 @@ describe('TURN-008 explorer', () => {
     expect(JSON.parse(localStorage.getItem('ecd.v1.userView')!).explorerTab).toBe('workspace');
     expect(serializeProject(u.history().present)).toBe(before);
     expect(before).not.toContain('explorerTab');
-    await u.click(u.el.querySelector('.header button.btn-main.primary')!);
+    await u.click(u.el.querySelector('[data-jump="save"]')!);
     const projectKey = Object.keys(localStorage).find((k) => k.startsWith('ecd.v1.project.'))!;
     expect(localStorage.getItem(projectKey)).not.toContain('explorerTab');
     await act(async () => { root!.unmount(); });

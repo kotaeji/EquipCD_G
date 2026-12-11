@@ -42,7 +42,8 @@ async function resize(width: number) {
 }
 
 const header = (el: ParentNode) => el.querySelector('.header') as HTMLElement;
-const overflow = (el: ParentNode) => [...header(el).querySelectorAll<HTMLButtonElement>('[data-overflow]')];
+const workbar = (el: ParentNode) => el.querySelector('.workbar') as HTMLElement;
+const overflow = (el: ParentNode) => [...workbar(el).querySelectorAll<HTMLButtonElement>('[data-overflow]')];
 const hiddenIds = (el: ParentNode) => overflow(el).filter((b) => b.classList.contains('header-overflow')).map((b) => b.dataset.overflow);
 
 describe('TURN-069 overflow order', () => {
@@ -60,19 +61,26 @@ describe('TURN-069 overflow order', () => {
 });
 
 describe('TURN-069 header', () => {
-  it('AC1 AC2 1024 keeps save, undo, redo, and command search, and folds the rest in order', async () => {
+  it('AC1 AC2 1024 keeps save, undo, redo, and the title-bar actions, and folds export and history', async () => {
     const u = await mount(1024);
     const bar = header(u.el);
+    const top = workbar(u.el);
     expect(bar.dataset.headerTier).toBe('compact');
     expect(bar.querySelector('.brand .title')!.textContent).toBe('Aurora Concept Designer');
-    for (const label of ['저장', '실행 취소', '다시 실행', PALETTE_LABEL]) {
+    for (const label of [PALETTE_LABEL, '보기 설정', '도움말']) {
       const button = u.btn(label, bar);
       expect(button, label).toBeTruthy();
       expect(button.classList.contains('header-overflow')).toBe(false);
       expect(button.hidden).toBe(false);
     }
-    expect(hiddenIds(u.el)).toEqual(['export-json', 'view-settings', 'help', 'undo-history']);
-    expect(u.btn('더 보기', bar).classList.contains('header-overflow')).toBe(false);
+    for (const label of ['저장', '실행 취소', '다시 실행']) {
+      const button = u.btn(label, top);
+      expect(button, label).toBeTruthy();
+      expect(button.classList.contains('header-overflow')).toBe(false);
+      expect(button.hidden).toBe(false);
+    }
+    expect(hiddenIds(u.el)).toEqual(['undo-history', 'export-json']);
+    expect(u.btn('더 보기', top).classList.contains('header-overflow')).toBe(false);
     const css = readFileSync('src/ui/header-bar.css', 'utf8');
     expect(css).toMatch(/\.app > \.header \{[^}]*flex-wrap:\s*nowrap/);
     expect(css).toContain('min-width: 1024px');
@@ -81,14 +89,14 @@ describe('TURN-069 header', () => {
 
   it('AC2 the more menu runs the same actions, with the same names and icons', async () => {
     const u = await mount(1024);
-    const bar = header(u.el);
+    const top = workbar(u.el);
     const icons = Object.fromEntries(overflow(u.el).map((b) => [b.dataset.overflow, b.querySelector('.ecd-icon')?.getAttribute('data-icon')]));
-    await u.click(u.btn('더 보기', bar));
+    await u.click(u.btn('더 보기', top));
     const menu = document.querySelector('[role="menu"][data-ctx-kind="header"]') as HTMLElement;
     expect(menu.getAttribute('aria-label')).toBe('더 보기');
     const items = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
-    expect(items.map((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim())).toEqual(['JSON 내보내기', '인쇄용 보기', '보기 설정', '도움말', '실행 취소 이력']);
-    expect(items.map((b) => b.querySelector('.ecd-icon')?.getAttribute('data-icon'))).toEqual([icons['export-json'], 'Printer', icons['view-settings'], icons.help, icons['undo-history']]);
+    expect(items.map((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim())).toEqual(['실행 취소 이력', 'JSON 내보내기', '인쇄용 보기']);
+    expect(items.map((b) => b.querySelector('.ecd-icon')?.getAttribute('data-icon'))).toEqual([icons['undo-history'], icons['export-json'], 'Printer']);
     const blobs: string[] = [];
     const origCreate = URL.createObjectURL;
     const origRevoke = URL.revokeObjectURL;
@@ -102,15 +110,13 @@ describe('TURN-069 header', () => {
       URL.createObjectURL = origCreate;
       URL.revokeObjectURL = origRevoke;
     }
-    await u.click(u.btn('더 보기', bar));
-    await u.click(document.querySelector('[data-action="view-settings"]')!);
-    const viewDlg = document.querySelector('[aria-label="보기 설정"]') as HTMLElement;
+    await u.click(u.btn('보기 설정', header(u.el)));
+    const viewDlg = document.querySelector('[role="alertdialog"][aria-label="보기 설정"]') as HTMLElement;
     expect(viewDlg.textContent).toContain('보기 설정');
     await u.click(u.btn('닫기', viewDlg));
-    await u.click(u.btn('더 보기', bar));
-    await u.click(document.querySelector('[data-action="help"]')!);
+    await u.click(u.btn('도움말', header(u.el)));
     expect(u.el.querySelector('[data-help-panel]')).not.toBeNull();
-    await u.click(u.btn('더 보기', bar));
+    await u.click(u.btn('더 보기', top));
     await u.click(document.querySelector('[data-action="undo-history"]')!);
     expect(document.querySelector('[role="dialog"][aria-label="실행 취소 이력"]')).not.toBeNull();
     expect(u.el.querySelector('[data-help-toggle]')!.getAttribute('aria-expanded')).toBe('true');
@@ -118,21 +124,20 @@ describe('TURN-069 header', () => {
 
   it('AC3 arrows, Enter, and Esc run the menu and return focus', async () => {
     const u = await mount(1024);
-    const more = u.btn('더 보기', header(u.el));
+    const more = u.btn('더 보기', workbar(u.el));
     more.focus();
     await u.click(more);
     const item = () => [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
     expect(document.activeElement).toBe(item()[0]);
-    const viewItem = () => item().find((b) => b.getAttribute('data-action') === 'view-settings');
-    for (let n = 0; n < 6 && document.activeElement !== viewItem(); n += 1) {
-      await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });
-    }
-    expect(document.activeElement).toBe(viewItem());
+    await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });
+    expect(item()[1].getAttribute('data-action')).toBe('export-json');
+    expect(document.activeElement).toBe(item()[1]);
+    await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })); });
+    expect(document.activeElement).toBe(item()[0]);
     await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
     expect(document.querySelector('[role="menu"]')).toBeNull();
-    const viewDlg = document.querySelector('[aria-label="보기 설정"]') as HTMLElement;
-    expect(viewDlg.textContent).toContain('보기 설정');
-    await u.click(u.btn('닫기', viewDlg));
+    expect(document.querySelector('[role="dialog"][aria-label="실행 취소 이력"]')).not.toBeNull();
+    await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
     more.focus();
     await u.click(more);
     expect(document.querySelector('[role="menu"]')).not.toBeNull();
@@ -147,7 +152,7 @@ describe('TURN-069 header', () => {
     const ids = overflow(mid.el).map((b) => b.dataset.overflow);
     const hidden = hiddenIds(mid.el);
     expect(ids.slice(ids.length - hidden.length)).toEqual(hidden);
-    for (const label of ['저장', '실행 취소', '다시 실행', PALETTE_LABEL]) {
+    for (const label of ['저장', '실행 취소', '다시 실행', PALETTE_LABEL, '보기 설정', '도움말']) {
       expect(uBtn(mid.el, label).classList.contains('header-overflow')).toBe(false);
     }
     await act(async () => { root!.unmount(); });
@@ -158,13 +163,14 @@ describe('TURN-069 header', () => {
     expect(hiddenIds(wide.el)).toEqual([]);
     expect(uBtn(wide.el, '더 보기').classList.contains('header-overflow')).toBe(true);
     expect(uBtn(wide.el, '내보내기').classList.contains('header-overflow')).toBe(false);
-    expect(uBtn(wide.el, '보기 설정').classList.contains('header-overflow')).toBe(false);
-    expect(uBtn(wide.el, '도움말').classList.contains('header-overflow')).toBe(false);
+    expect(uBtn(wide.el, '실행 취소 이력').classList.contains('header-overflow')).toBe(false);
+    expect(uBtn(wide.el, '보기 설정').closest('.header')).toBe(header(wide.el));
+    expect(uBtn(wide.el, '도움말').closest('.header')).toBe(header(wide.el));
   });
 
   it('AC4 a long project name keeps a tooltip and does not push rev or the save chip out of the rules', async () => {
     const u = await mount(1024);
-    await u.click(u.btn('저장', header(u.el)));
+    await u.click(u.btn('저장', workbar(u.el)));
     const name0 = u.el.querySelector('[data-project-name]') as HTMLButtonElement;
     expect(name0.title).toBe(`Project ${name0.dataset.projectName}`);
     expect(name0.textContent).toContain(name0.dataset.projectName!);

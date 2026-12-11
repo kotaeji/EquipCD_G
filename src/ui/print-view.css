@@ -15,14 +15,14 @@
   border-radius: var(--r-md);
   padding: var(--sp-1);
 }
-.app > .header .export-pop button {
+.app > .workbar .export-pop button {
   color: var(--text);
   background: transparent;
   border-color: transparent;
   width: 100%;
   text-align: left;
 }
-.app > .header .export-pop button:hover:not(:disabled) {
+.app > .workbar .export-pop button:hover:not(:disabled) {
   background: var(--selected);
   color: var(--text);
   border-color: transparent;

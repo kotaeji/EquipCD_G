@@ -32,8 +32,8 @@ export function useViewportWidth(): number {
 }
 
 /**
- * Hide the tail first. `ids` is DOM order (export, view settings, help, then anything added later).
- * The tail is the least-used action, so it enters 「더 보기」 before the ones in front.
+ * Hide the tail first. `ids` is DOM order on the top bar (undo history, then export).
+ * The tail enters 「더 보기」 before the ones in front, so export folds before the history list.
  * `overflowPx` is the spill while every extra is visible and the more button is hidden.
  */
 export function collapseOverflow(ids: readonly string[], overflowPx: number, widths: readonly number[], moreWidth: number): string[] {

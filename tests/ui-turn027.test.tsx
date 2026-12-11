@@ -83,7 +83,7 @@ async function mount() {
     });
     return ev;
   };
-  const btn = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === label) as HTMLButtonElement;
+  const btn = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === label || b.getAttribute('aria-label') === label) as HTMLButtonElement;
   await click(btn('시작하기'));
   await click(el.querySelector('.stepper [data-stepid="canvas"]')!);
   await click(el.querySelector('#layout-tab-diagram')!);

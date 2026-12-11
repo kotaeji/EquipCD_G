@@ -73,7 +73,7 @@ describe('TURN-080 material screen', () => {
     expect(marks).toEqual(['A', 'B', 'C', 'D']);
     await u.click(u.el.querySelector('[aria-label="B 정의 삭제"]'));
     expect(u.el.querySelector('[data-delete-detail]')!.textContent).toContain('투입 순서');
-    await u.click(u.btn('취소'));
+    await u.click([...u.el.querySelectorAll('.modal-actions button')].find((b) => (b.textContent ?? '').trim() === '취소')!);
     expect(u.el.querySelectorAll('[data-material-def]')).toHaveLength(4);
     await u.click(u.el.querySelector('[aria-label="B 정의 삭제"]'));
     await u.click(u.el.querySelector('.modal-actions button.danger'));

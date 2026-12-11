@@ -1,21 +1,21 @@
 /* TURN-067. Popover next to undo / redo. Type and space stay on the tokens. */
 .hist-anchor { position: relative; display: flex; align-items: center; flex: none; }
-.app > .header button.hist-open {
-  color: var(--header-fg);
+.app > .workbar button.hist-open {
+  color: var(--text);
   background: transparent;
   border-color: transparent;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 var(--sp-2);
+  height: var(--size-control-h);
+  min-height: var(--size-control-h);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-md);
   display: inline-flex;
   align-items: center;
-  font-size: var(--fs-sm);
-  font-weight: 700;
+  font: var(--body-md);
 }
-.app > .header button.hist-open:hover:not(:disabled) {
-  background: rgba(255, 255, 255, .12);
+.app > .workbar button.hist-open:hover:not(:disabled) {
+  background: var(--bg-hover);
   border-color: transparent;
-  color: var(--header-fg);
+  color: var(--text);
 }
 .hist-pop {
   position: absolute;

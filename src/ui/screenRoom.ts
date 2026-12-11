@@ -13,13 +13,13 @@ export const DIAGRAM_MIN = 320;
 export const PALETTE_NATURAL = { w1280: 116, w1600: 76 } as const;
 
 /**
- * Vertical budget, px, aside from the palette body. Shell: header 64, work bar 44, stepper 72, status 48.
+ * Vertical budget, px, aside from the palette body. Shell: title bar 40, top bar 48, stepper 72, status 48.
  * Stage pads 2+2 and gaps 4 between head, hint, palette, and the tab block.
  * `tools` is the diagram tool row. `panelGap` is the gap between that row and the schematic.
  */
 export const STAGE2_BUDGET = {
-  header: 64,
-  workbar: 44,
+  header: 40,
+  workbar: 48,
   stepper: 72,
   statusbar: 48,
   stagePadY: 2,

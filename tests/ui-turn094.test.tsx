@@ -42,7 +42,7 @@ async function mount() {
     });
   };
   const btn = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').replace(/\s+/g, ' ').trim() === label || b.getAttribute('aria-label') === label) as HTMLButtonElement;
-  const save = () => click(el.querySelector('.header button.btn-main.primary'));
+  const save = () => click(el.querySelector('[data-jump="save"]'));
   const openDiag = async () => {
     if (el.querySelector('.app')!.classList.contains('is-home')) await click(btn('시작하기'));
     await click(el.querySelector('[data-stepid="check"] button.st-go'));
