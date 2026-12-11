@@ -42,7 +42,7 @@ async function mount(opts?: { fresh?: boolean }) {
   const chip = () => el.querySelector('.save-chip')!;
   const bar = () => el.querySelector('.workbar')!;
   const modal = () => el.querySelector('.modal');
-  const save = () => click(el.querySelector('.header button.btn-main.primary'));
+  const save = () => click(el.querySelector('[data-jump="save"]'));
   const rename = async (name: string) => {
     const current = seen.h!.present.name;
     await click(btn(`${current} 프로젝트 상세`));

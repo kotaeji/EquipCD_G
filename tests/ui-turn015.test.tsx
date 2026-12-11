@@ -35,6 +35,14 @@ function mark(el: ParentNode) {
   return el.querySelector('.header .brand .logo-tile svg') as SVGSVGElement;
 }
 
+/** jsdom leaves var(--token) unresolved. A browser returns the used pixel length. */
+function used(el: Element, prop: 'width' | 'height' | 'borderRadius' | 'gap'): string {
+  const raw = getComputedStyle(el)[prop];
+  const name = /^var\((--[\w-]+)\)$/.exec(raw)?.[1];
+  if (!name) return raw;
+  return (el.closest('.app') as HTMLElement).style.getPropertyValue(name);
+}
+
 describe('TURN-015 brand mark', () => {
   it('AC1 AC2: header shows the E mark on a 32px tile, hidden from the name, label unchanged', async () => {
     const css = document.createElement('style');
@@ -50,8 +58,8 @@ describe('TURN-015 brand mark', () => {
     expect(svg.getAttribute('aria-hidden')).toBe('true');
     expect(svg.getAttribute('aria-label')).toBeNull();
     expect(svg.querySelector('title')).toBeNull();
-    expect(svg.getAttribute('width')).toBe('22');
-    expect(svg.getAttribute('height')).toBe('22');
+    expect(svg.getAttribute('width')).toBe('16');
+    expect(svg.getAttribute('height')).toBe('16');
     expect(svg.getAttribute('viewBox')).toBe('0 0 24 24');
     expect(svg.getAttribute('fill')).toBe('none');
     expect(svg.getAttribute('stroke')).toBeNull();
@@ -67,9 +75,9 @@ describe('TURN-015 brand mark', () => {
       ['15.7', '13.5', '1.7', null, null],
     ]);
     expect(tile.outerHTML).not.toContain('var(--header-bg)');
-    expect(getComputedStyle(tile).width).toBe('32px');
-    expect(getComputedStyle(tile).height).toBe('32px');
-    expect(getComputedStyle(tile).borderRadius).toBe('7px');
+    expect(used(tile, 'width')).toBe('24px');
+    expect(used(tile, 'height')).toBe('24px');
+    expect(used(tile, 'borderRadius')).toBe('6px');
     const tileRule = /\.header \.brand \.logo-tile \{[^}]*\}/.exec(css.textContent!)?.[0] ?? '';
     expect(tileRule).toMatch(/background:\s*var\(--brand\)/);
     expect(tileRule).toMatch(/border:\s*none/);
@@ -81,14 +89,14 @@ describe('TURN-015 brand mark', () => {
     expect(app.style.getPropertyValue('--brand').toUpperCase()).toBe(BRAND);
     expect(app.style.getPropertyValue('--header-bg')).toBe(THEMES.A.vars['header-bg']);
     expect(app.style.getPropertyValue('--text-on-accent').toUpperCase()).toBe('#FFFFFF');
-    expect(getComputedStyle(svg).width).toBe('22px');
-    expect(getComputedStyle(svg).height).toBe('22px');
-    expect(getComputedStyle(brand).gap).toBe('10px');
+    expect(used(svg, 'width')).toBe('16px');
+    expect(used(svg, 'height')).toBe('16px');
+    expect(used(brand, 'gap')).toBe('8px');
     expect(getComputedStyle(brand).alignItems).toBe('center');
     expect(brand.firstElementChild).toBe(tile);
     expect(tile.firstElementChild).toBe(svg);
     const header = el.querySelector('.app > .header') as HTMLElement;
-    expect(getComputedStyle(header).height).toBe('64px');
+    expect(used(header, 'height')).toBe('40px');
     expect(getComputedStyle(header).alignItems).toBe('center');
     const light = tile.outerHTML;
     await act(async () => { el.querySelector<HTMLButtonElement>('[data-theme-choice="dark"]')!.click(); });

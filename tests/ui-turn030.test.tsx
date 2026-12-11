@@ -44,7 +44,7 @@ describe('TURN-030 run tabs retired', () => {
     expect(u.el.querySelector('#run-tab-diagram')).toBeNull();
     expect(u.el.querySelector('#run-tab-inspect')).toBeNull();
     expect(JSON.stringify(loadView(localStorage))).not.toContain('runTab');
-    await u.click(u.el.querySelector('.header button.btn-main.primary')!);
+    await u.click(u.el.querySelector('[data-jump="save"]')!);
     const projectKey = Object.keys(localStorage).find((k) => k.startsWith('ecd.v1.project.'))!;
     expect(localStorage.getItem(projectKey)).not.toContain('runTab');
     expect(u.el.querySelector('.run-steps')).not.toBeNull();

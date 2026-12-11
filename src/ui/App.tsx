@@ -167,9 +167,9 @@ function bootDrafts(kv: KV | null): { drafts: DraftMeta[]; quarantine: Quarantin
 }
 const noDraft = { draftAt: null, draftedRevision: null, draftTriedRevision: null, draftError: false, sessionDraft: false };
 
-/** Header undo / redo. A 24px stroke sits inside the 44px button; currentColor follows the button. */
+/** Top-bar undo / redo. A 16px stroke sits inside the 28px button; currentColor follows the button. */
 function HistoryIcon({ dir }: { dir: 'undo' | 'redo' }) {
-  return <AppIcon id={dir} size="md" width="24" height="24" strokeWidth="2" />;
+  return <AppIcon id={dir} size="sm" strokeWidth="2" />;
 }
 
 function download(name: string, text: string, mime = 'application/json') {
@@ -2142,6 +2142,14 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         viewportWidth={viewportWidth}
         dirty={dirty}
         helpOpen={view.helpOpen}
+        lead={<>
+          <button type="button" className="work-crumb work-ws" title={`Workspace ${curWs.name}`} onClick={() => openExplorerTab('workspace')}><Terms text="Workspace" /> {curWs.name}</button>
+          <span className="work-sep" aria-hidden="true">/</span>
+          <button type="button" className="work-crumb" data-project-name={p.name} title={`Project ${p.name}`} onClick={() => openExplorerTab('project')}>Project {p.name}</button>
+          <span className="work-rev" title={`rev ${p.revision}`}><Terms text="rev" /> {p.revision}</span>
+          <span className={dirty ? 'save-chip dirty' : 'save-chip saved'} title={dirty ? '저장 안 됨' : '저장됨'}>{dirty ? '● 저장 안 됨' : '저장됨'}</span>
+          {workTimes && <span className="work-times" title={workTimesTitle(tab.savedAt, tab.draftError ? null : draftShown, tab.draftError)}>{workTimes}</span>}
+        </>}
         undo={<button className="icon" onClick={doUndo} disabled={!tab.history.past.length || locked} title={undoTooltip(tab.history)} aria-label="실행 취소"><HistoryIcon dir="undo" /></button>}
         redo={<button className="icon" onClick={doRedo} disabled={!tab.history.future.length || locked} title={redoTooltip(tab.history)} aria-label="다시 실행"><HistoryIcon dir="redo" /></button>}
         history={<HistoryMenu history={tab.history} locked={locked} open={historyOpen} onOpenChange={setHistoryOpen} onJump={doJump} />}
@@ -2158,14 +2166,6 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         fileRef={fileRef}
         onImportFile={onImportFile}
       />
-      <div className="workbar" aria-label="현재 작업">
-        <button type="button" className="work-crumb" title={`Workspace ${curWs.name}`} onClick={() => openExplorerTab('workspace')}><Terms text="Workspace" /> {curWs.name}</button>
-        <span className="work-sep" aria-hidden="true">›</span>
-        <button type="button" className="work-crumb" data-project-name={p.name} title={`Project ${p.name}`} onClick={() => openExplorerTab('project')}>Project {p.name}</button>
-        <span className="work-rev" title={`rev ${p.revision}`}><Terms text="rev" /> {p.revision}</span>
-        <span className={dirty ? 'save-chip dirty' : 'save-chip saved'} title={dirty ? '저장 안 됨' : '저장됨'}>{dirty ? '● 저장 안 됨' : '저장됨'}</span>
-        {workTimes && <span className="work-times" title={workTimesTitle(tab.savedAt, tab.draftError ? null : draftShown, tab.draftError)}>{workTimes}</span>}
-      </div>
       <div className="stepper" role="navigation" aria-label="단계" data-tour="stepbar">
         {STEPS.map((s) => { const b = stepBadge(evals[s.id], confirmed[s.id]); const n = s.id === 'run' ? checkRunReadiness(p).blockers.length : evals[s.id].items.length; const on = !view.home && step === s.id; return (
           <div key={s.id} className={`st ${on ? 'on' : ''}`} data-stepid={s.id} onClick={(e) => { if ((e.target as HTMLElement).closest('[data-step-badge]')) return; goStep(s.id); }}>
@@ -2660,7 +2660,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         <div className="row" style={{ gap: 8 }}>{visualToggle}</div>
         <div className="row" style={{ gap: 8 }}>
           <button type="button" className="btn-main secondary" onClick={() => {
-            const headerBtn = [...document.querySelectorAll<HTMLElement>('.header button')].find((b) => (b.textContent ?? '').trim() === '보기 설정') ?? null;
+            const headerBtn = document.querySelector<HTMLElement>('.header button[aria-label="보기 설정"]');
             beginTour(headerBtn);
           }}>{view.tourSeen ? TOUR_AGAIN : TOUR_BUTTON}</button>
         </div>

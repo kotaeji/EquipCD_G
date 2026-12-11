@@ -18,6 +18,13 @@ afterEach(async () => {
   localStorage.clear();
 });
 
+function used(el: Element, prop: 'width' | 'height'): string {
+  const raw = getComputedStyle(el)[prop];
+  const name = /^var\((--[\w-]+)\)$/.exec(raw)?.[1];
+  if (!name) return raw;
+  return (el.closest('.app') as HTMLElement).style.getPropertyValue(name);
+}
+
 async function mount() {
   const el = document.createElement('div'); document.body.appendChild(el);
   const seen: { h: History | null } = { h: null };
@@ -83,23 +90,22 @@ describe('theme shell (jsdom)', () => {
     expect(JSON.parse(localStorage.getItem('ecd.v1.userView')!).theme).toBe('C');
     expect(stored.app().style.getPropertyValue('--header-bg')).toBe(THEMES[paletteTheme('C')].vars['header-bg']);
     expect(stored.app().style.getPropertyValue('--header-bg')).not.toBe(THEMES.C.vars['header-bg']);
-    const save = stored.el.querySelector('.header button.btn-main.primary') as HTMLElement;
+    const save = stored.el.querySelector('[data-jump="save"]') as HTMLElement;
     expect(save.classList.contains('primary')).toBe(true);
     const icon = stored.el.querySelector('.header button.icon') as HTMLElement;
     const iconStyle = getComputedStyle(icon);
     expect(iconStyle.backgroundColor).toBe('rgba(0, 0, 0, 0)');
     expect(iconStyle.borderTopColor).toBe('rgba(0, 0, 0, 0)');
-    expect(iconStyle.width).toBe('44px');
-    expect(iconStyle.height).toBe('44px');
+    expect(used(icon, 'width')).toBe('28px');
+    expect(used(icon, 'height')).toBe('28px');
     const glyph = icon.querySelector('svg') as SVGElement;
-    const glyphStyle = getComputedStyle(glyph);
-    const box = parseFloat(iconStyle.width);
-    const glyphW = parseFloat(glyphStyle.width);
-    const glyphH = parseFloat(glyphStyle.height);
-    expect(glyphW).toBeGreaterThanOrEqual(20);
-    expect(glyphH).toBeGreaterThanOrEqual(20);
+    const box = parseFloat(used(icon, 'width'));
+    const glyphW = parseFloat(used(glyph, 'width'));
+    const glyphH = parseFloat(used(glyph, 'height'));
+    expect(glyphW).toBe(16);
+    expect(glyphH).toBe(16);
     expect(glyphW).toBeLessThanOrEqual(box);
-    expect(glyphH).toBeLessThanOrEqual(parseFloat(iconStyle.height));
+    expect(glyphH).toBeLessThanOrEqual(parseFloat(used(icon, 'height')));
     expect(glyph.getAttribute('stroke-width') ?? glyph.querySelector('path')?.getAttribute('stroke-width')).toBe('2');
   });
 
