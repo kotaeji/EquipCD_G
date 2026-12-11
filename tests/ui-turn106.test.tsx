@@ -63,7 +63,7 @@ describe('TURN-106 title bar and top bar', () => {
     expect(used(tile, 'height')).toBe('24px');
     const radius = getComputedStyle(tile).borderRadius;
     expect(radius === '6px' || radius === 'var(--radius-md)').toBe(true);
-    expect(labels(header).map((l) => l.replace(/^화면 테마:.*/, '화면 테마'))).toEqual(['화면 테마', '도움말', '보기 설정']);
+    expect(labels(header).map((l) => l.replace(/^언어:.*/, '언어').replace(/^화면 테마:.*/, '화면 테마'))).toEqual(['언어', '화면 테마', '도움말', '보기 설정']);
     expect(header.querySelector(`[aria-label="${PALETTE_LABEL}"]`)).toBeNull();
     for (const name of ['보기 설정', '도움말']) {
       const button = u.btn(name, header);

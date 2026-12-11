@@ -132,3 +132,21 @@
 .fb-comment.is-status .fb-body { color: var(--text-secondary); }
 .fb-comment .fb-body { display: flex; gap: var(--space-6); }
 .fb-admin { margin-left: var(--space-6); padding: 0 var(--space-6); border-radius: var(--radius-full); background: var(--accent-subtle); color: var(--text-primary); font: var(--caption); }
+
+/* Language switch 「한/EN」: the current one is bold. */
+.app > .header button.lang-button, .auth-titlebar .lang-button {
+  height: var(--size-control-h);
+  padding: 0 var(--space-8);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--body-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lang-button b { font-weight: 400; }
+.lang-button b.on { font-weight: 700; color: var(--accent); }
+.lang-button:hover { background: var(--bg-hover); }
+.lang-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.auth-grow { flex: 1; }

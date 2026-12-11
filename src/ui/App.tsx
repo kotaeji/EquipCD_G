@@ -79,6 +79,8 @@ import { SavePoints } from './SavePoints';
 import * as W from '../storage/workspaces';
 import { collapseAllIds, ProjectTree } from './ProjectTree';
 import { FeedbackPage } from './FeedbackPage';
+import { t as tr, useLang } from './i18n';
+import { LangButton } from './LangButton';
 import { AccountMenu } from './server/AccountMenu';
 import { WorkspaceRequestForm } from './PortalPanels';
 import { BellMenu, ThemeCycleButton, useAdminTodo, WorkspaceSwitcher, type ThemeMode } from './ShellMenus';
@@ -191,6 +193,7 @@ function download(name: string, text: string, mime = 'application/json') {
 /** onHistory: test seam (unit tests only) — receives the active tab's undo history after each change. No global exposure. */
 export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const serverSession = useServerSession();
+  useLang(); // re-render the shell when the language changes
   // Signed in to the server: the account's storage on the server. Otherwise this browser's storage.
   const storage = useMemo(() => (serverSession.store ? { kv: serverSession.store as KV, reason: undefined as string | undefined } : detectStorage()), [serverSession.store]);
   const kv = storage.kv;
@@ -413,7 +416,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     if (!store) { setWsAccess(null); return; }
     setWsAccess(store.access());
     const offAccess = store.onAccess(() => setWsAccess(store.access()));
-    const offProblem = store.onProblem((problems) => { for (const text of new Set(problems.map(storeProblemText))) notices.push({ kind: 'reject', text }); });
+    const offProblem = store.onProblem((problems) => { for (const text of new Set(problems.map((problem) => tr(storeProblemText(problem))))) notices.push({ kind: 'reject', text }); });
     return () => { offAccess(); offProblem(); };
   }, [serverSession.store]); // eslint-disable-line react-hooks/exhaustive-deps
   const sayProblem = (problem: ProblemCopy, full = false) => notices.push({ kind: 'reject', text: problem.what, problem, full });
@@ -2015,24 +2018,24 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
       </div> : <button type="button" className="sb-rail" onClick={toggleExplorer} aria-expanded={false} aria-label={foldLabel} title={foldLabel}><IconLabel id="explorer" glyph="⟩" /></button>}
       <button type="button" className={explorerOpen ? 'sb-search' : 'sb-rail'} data-sb="search" aria-label={PALETTE_LABEL} title={PALETTE_LABEL} onClick={() => setPaletteOpen(true)}>
         <AppIcon id="palette" />
-        {explorerOpen && <><span>검색</span><span className="cmd-key">{paletteShortcut}</span></>}
+        {explorerOpen && <><span>{tr('검색')}</span><span className="cmd-key">{paletteShortcut}</span></>}
       </button>
-      <nav className="sb-nav" aria-label="Workspace 메뉴">
-        <button type="button" className={`sb-row sb-home${view.home && !guide && homeTab === 'start' ? ' on' : ''}`} data-sb="home" aria-label="홈" title="홈" aria-current={view.home && !guide && homeTab === 'start' ? 'page' : undefined} onClick={() => goHome('start')}>
+      <nav className="sb-nav" aria-label={tr('Workspace 메뉴')}>
+        <button type="button" className={`sb-row sb-home${view.home && !guide && homeTab === 'start' ? ' on' : ''}`} data-sb="home" aria-label={tr('홈')} title={tr('홈')} aria-current={view.home && !guide && homeTab === 'start' ? 'page' : undefined} onClick={() => goHome('start')}>
           <AppIcon id="home" />
-          {explorerOpen && <span>홈</span>}
+          {explorerOpen && <span>{tr('홈')}</span>}
         </button>
-        <button type="button" className={`sb-row${view.home && !guide && homeTab === 'projects' ? ' on' : ''}`} data-sb="projects" aria-label="프로젝트" title="프로젝트" aria-current={view.home && !guide && homeTab === 'projects' ? 'page' : undefined} onClick={() => goHome('projects')}>
+        <button type="button" className={`sb-row${view.home && !guide && homeTab === 'projects' ? ' on' : ''}`} data-sb="projects" aria-label={tr('프로젝트')} title={tr('프로젝트')} aria-current={view.home && !guide && homeTab === 'projects' ? 'page' : undefined} onClick={() => goHome('projects')}>
           <AppIcon id="nav-projects" />
-          {explorerOpen && <><span>프로젝트</span><span className="sb-count">{projectRows.length}</span></>}
+          {explorerOpen && <><span>{tr('프로젝트')}</span><span className="sb-count">{projectRows.length}</span></>}
         </button>
-        <button type="button" className={`sb-row${guide === 'search' ? ' on' : ''}`} data-sb="explore" aria-label="공통 탐색" title="공통 탐색" aria-current={guide === 'search' ? 'page' : undefined} onClick={() => openPage('search')}>
+        <button type="button" className={`sb-row${guide === 'search' ? ' on' : ''}`} data-sb="explore" aria-label={tr('공통 탐색')} title={tr('공통 탐색')} aria-current={guide === 'search' ? 'page' : undefined} onClick={() => openPage('search')}>
           <AppIcon id="nav-explore" />
-          {explorerOpen && <span>공통 탐색</span>}
+          {explorerOpen && <span>{tr('공통 탐색')}</span>}
         </button>
-        <button type="button" className={`sb-row${guide === 'bundle' ? ' on' : ''}`} data-sb="bundle" aria-label="파일 묶음" title="파일 묶음" aria-current={guide === 'bundle' ? 'page' : undefined} onClick={() => openPage('bundle')}>
+        <button type="button" className={`sb-row${guide === 'bundle' ? ' on' : ''}`} data-sb="bundle" aria-label={tr('파일 묶음')} title={tr('파일 묶음')} aria-current={guide === 'bundle' ? 'page' : undefined} onClick={() => openPage('bundle')}>
           <AppIcon id="nav-bundle" />
-          {explorerOpen && <span>파일 묶음</span>}
+          {explorerOpen && <span>{tr('파일 묶음')}</span>}
         </button>
       </nav>
       <div className="sb-sep" />
@@ -2044,33 +2047,33 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         onFiles={() => { setGuide('files'); setView((v) => ({ ...v, home: false })); }}
         onSwitch={switchTab} onOpen={openSaved} onRenameOpen={renameOpenProject} onRenameSaved={renameSaved} onClose={closeTab} onDelete={deleteSaved} />
       <div className="sb-tree canvas-rail" data-sb="tree">
-        <div className="rail-tools sb-sec-head"><span className="exlabel">장비 구조</span>
-          <button type="button" className="small icon" aria-label="트리 모두 펼치기" title="트리 모두 펼치기" onClick={() => setCollapsed([])}><AppIcon id="tree-expand" /></button>
-          <button type="button" className="small icon" aria-label="트리 모두 접기" title="트리 모두 접기" onClick={() => setCollapsed(collapseAllIds(p))}><AppIcon id="tree-collapse" /></button>
+        <div className="rail-tools sb-sec-head"><span className="exlabel">{tr('장비 구조')}</span>
+          <button type="button" className="small icon" aria-label={tr('트리 모두 펼치기')} title={tr('트리 모두 펼치기')} onClick={() => setCollapsed([])}><AppIcon id="tree-expand" /></button>
+          <button type="button" className="small icon" aria-label={tr('트리 모두 접기')} title={tr('트리 모두 접기')} onClick={() => setCollapsed(collapseAllIds(p))}><AppIcon id="tree-collapse" /></button>
         </div>
         <div className="rail-station">Station · {p.equipment.name}</div>
         {tree}
-        <p className="muted">선택: {selCaption}<br />접기는 모델을 바꾸지 않습니다.</p>
+        <p className="muted">선택: {selCaption}<br />{tr('접기는 모델을 바꾸지 않습니다.')}</p>
       </div>
     </div>}
     {!explorerOpen && stepList}
-    <nav className="sb-nav sb-bottom" aria-label="전체 메뉴" data-sb="bottom">
-      <button type="button" className={`sb-row${guide === 'status' ? ' on' : ''}`} data-sb="status" aria-label="현황" title="현황" aria-current={guide === 'status' ? 'page' : undefined} onClick={() => openPage('status')}>
+    <nav className="sb-nav sb-bottom" aria-label={tr('전체 메뉴')} data-sb="bottom">
+      <button type="button" className={`sb-row${guide === 'status' ? ' on' : ''}`} data-sb="status" aria-label={tr('현황')} title={tr('현황')} aria-current={guide === 'status' ? 'page' : undefined} onClick={() => openPage('status')}>
         <AppIcon id="nav-status" />
-        {explorerOpen && <span>현황</span>}
+        {explorerOpen && <span>{tr('현황')}</span>}
       </button>
-      {serverSession.user && <button type="button" className={`sb-row${guide === 'feedback' ? ' on' : ''}`} data-sb="feedback" aria-label="의견" title="의견" aria-current={guide === 'feedback' ? 'page' : undefined} onClick={() => openPage('feedback')}>
+      {serverSession.user && <button type="button" className={`sb-row${guide === 'feedback' ? ' on' : ''}`} data-sb="feedback" aria-label={tr('의견')} title={tr('의견')} aria-current={guide === 'feedback' ? 'page' : undefined} onClick={() => openPage('feedback')}>
         <AppIcon id="nav-feedback" />
-        {explorerOpen && <span>의견</span>}
+        {explorerOpen && <span>{tr('의견')}</span>}
         {explorerOpen && adminTodo.todo.feedback > 0 && <span className="sb-badge" data-sb-badge="">{adminTodo.todo.feedback}</span>}
       </button>}
-      <button type="button" className={`sb-row${guide === 'workspaces' ? ' on' : ''}`} data-sb="workspaces" aria-label="Workspace 설정" title="Workspace 설정" aria-current={guide === 'workspaces' ? 'page' : undefined} onClick={() => openPage('workspaces')}>
+      <button type="button" className={`sb-row${guide === 'workspaces' ? ' on' : ''}`} data-sb="workspaces" aria-label={tr('Workspace 설정')} title={tr('Workspace 설정')} aria-current={guide === 'workspaces' ? 'page' : undefined} onClick={() => openPage('workspaces')}>
         <AppIcon id="nav-workspaces" />
-        {explorerOpen && <span>Workspace 설정</span>}
+        {explorerOpen && <span>{tr('Workspace 설정')}</span>}
       </button>
-      {serverSession.user?.role === 'admin' && <button type="button" className={`sb-row${guide === 'admin' ? ' on' : ''}`} data-sb="admin" aria-label="관리자 설정" title="관리자 설정" aria-current={guide === 'admin' ? 'page' : undefined} onClick={() => openPage('admin')}>
+      {serverSession.user?.role === 'admin' && <button type="button" className={`sb-row${guide === 'admin' ? ' on' : ''}`} data-sb="admin" aria-label={tr('관리자 설정')} title={tr('관리자 설정')} aria-current={guide === 'admin' ? 'page' : undefined} onClick={() => openPage('admin')}>
         <AppIcon id="nav-admin" />
-        {explorerOpen && <span>관리자 설정</span>}
+        {explorerOpen && <span>{tr('관리자 설정')}</span>}
         {explorerOpen && adminTodo.todo.signup + adminTodo.todo.workspaces > 0 && <span className="sb-badge" data-sb-badge="">{adminTodo.todo.signup + adminTodo.todo.workspaces}</span>}
       </button>}
     </nav>
@@ -2265,7 +2268,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         dirty={dirty}
         helpOpen={view.helpOpen}
         account={serverSession.user ? <AccountMenu onViewSettings={() => setViewOpen(true)} onAdmin={() => openPage('admin')} /> : undefined}
-        themeButton={<ThemeCycleButton mode={themeMode} onMode={setThemeMode} />}
+        themeButton={<><LangButton /><ThemeCycleButton mode={themeMode} onMode={setThemeMode} /></>}
         bell={serverSession.user ? <BellMenu todo={adminTodo.todo} onRefresh={adminTodo.refresh}
           onSignups={() => { setAdminTab('users'); openPage('admin'); }} onWorkspaces={() => { setAdminTab('workspaces'); openPage('admin'); }} onFeedback={() => openPage('feedback')} /> : null}
         lead={<>
@@ -2273,8 +2276,8 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
           <span className="work-sep" aria-hidden="true">/</span>
           <button type="button" className="work-crumb" data-project-name={p.name} title={`Project ${p.name}`} onClick={() => openExplorerTab('project')}>Project {p.name}</button>
           <span className="work-rev" title={`rev ${p.revision}`}><Terms text="rev" /> {p.revision}</span>
-          {wsReadOnly && <span className="ws-readonly" data-ws-readonly="" title={`읽기 전용 Workspace${curAccess?.owner ? ` — 소유자 ${curAccess.owner}` : ''}`}><AppIcon id="lock" />읽기 전용</span>}
-          <span className={dirty ? 'save-chip dirty' : 'save-chip saved'} title={dirty ? '저장 안 됨' : '저장됨'}>{dirty ? '● 저장 안 됨' : '저장됨'}</span>
+          {wsReadOnly && <span className="ws-readonly" data-ws-readonly="" title={curAccess?.owner ? tr('읽기 전용 Workspace — 소유자 {owner}', { owner: curAccess.owner }) : tr('읽기 전용 Workspace')}><AppIcon id="lock" />{tr('읽기 전용')}</span>}
+          <span className={dirty ? 'save-chip dirty' : 'save-chip saved'} title={dirty ? tr('저장 안 됨') : tr('저장됨')}>{dirty ? tr('● 저장 안 됨') : tr('저장됨')}</span>
           {workTimes && <span className="work-times" title={workTimesTitle(tab.savedAt, tab.draftError ? null : draftShown, tab.draftError)}>{workTimes}</span>}
         </>}
         undo={<button className="icon" onClick={doUndo} disabled={!tab.history.past.length || locked} title={undoTooltip(tab.history)} aria-label="실행 취소"><HistoryIcon dir="undo" /></button>}
@@ -2304,9 +2307,9 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         {itemsStep && confirmed[itemsStep] && confirmed[itemsStep] !== listEval.fingerprint && <div className="notice warn">이 단계는 이전에 확인되었지만 관련 데이터가 바뀌었습니다 — 재확인 필요</div>}
       </div>}
 
-      {guide === 'workspaces' && <ShellPage title="Workspace 설정" page="workspaces" sub="Workspace 를 만들고, 이름을 바꾸고, 전환합니다." onClose={() => setGuide(null)}>{workspacePanel}{serverSession.store && <WorkspaceRequestForm isAdmin={serverSession.user?.role === 'admin'} />}</ShellPage>}
+      {guide === 'workspaces' && <ShellPage title={tr('Workspace 설정')} page="workspaces" sub={tr('Workspace 를 만들고, 이름을 바꾸고, 전환합니다.')} onClose={() => setGuide(null)}>{workspacePanel}{serverSession.store && <WorkspaceRequestForm isAdmin={serverSession.user?.role === 'admin'} />}</ShellPage>}
       {guide === 'status' && <StatusPage onClose={() => setGuide(null)}
-        storageNote={serverSession.store ? '프로젝트는 서버에 저장됩니다.' : kv ? '프로젝트는 이 브라우저에 저장됩니다.' : `브라우저 저장소를 쓸 수 없습니다${storage.reason ? ` — ${storage.reason}` : ''}.`}
+        storageNote={serverSession.store ? tr('프로젝트는 서버에 저장됩니다.') : kv ? tr('프로젝트는 이 브라우저에 저장됩니다.') : `브라우저 저장소를 쓸 수 없습니다${storage.reason ? ` — ${storage.reason}` : ''}.`}
         numbers={{ workspaces: reg.workspaces.length, projects: projectRows.length, openTabs: tabs.length,
           unsaved: tabs.filter((t) => t.savedRevision !== t.history.present.revision).length,
           current: { name: p.name, units: p.units.length, devices: p.devices.length, steps: p.sequence.steps.length } }} />}

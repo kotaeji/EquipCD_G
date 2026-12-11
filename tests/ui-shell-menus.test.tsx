@@ -133,16 +133,16 @@ describe('shell that follows Software Genome', () => {
     expect(u.el.querySelector('.app')!.getAttribute('data-step')).toBe('canvas');
   });
 
-  it('title bar: theme, help, then view settings when standalone; the bell and avatar replace the gear when signed in', async () => {
+  it('title bar: language, theme, help, then view settings when standalone; the bell and avatar replace the gear when signed in', async () => {
     const standalone = await mount();
-    const labels = (el: Element) => [...el.querySelectorAll('.header .header-tools button')].map((b) => (b.getAttribute('aria-label') ?? '').replace(/^화면 테마:.*/, '화면 테마').replace(/^계정 메뉴.*/, '계정 메뉴'));
-    expect(labels(standalone.el)).toEqual(['화면 테마', '도움말', '보기 설정']);
+    const labels = (el: Element) => [...el.querySelectorAll('.header .header-tools button')].map((b) => (b.getAttribute('aria-label') ?? '').replace(/^언어:.*/, '언어').replace(/^화면 테마:.*/, '화면 테마').replace(/^계정 메뉴.*/, '계정 메뉴'));
+    expect(labels(standalone.el)).toEqual(['언어', '화면 테마', '도움말', '보기 설정']);
     expect(standalone.sb('admin')).toBeNull();
     await act(async () => { root!.unmount(); });
     root = null;
     document.body.innerHTML = '';
     const signed = await mount(ADMIN, 2);
-    expect(labels(signed.el)).toEqual(['화면 테마', '도움말', '알림 2건', '계정 메뉴']);
+    expect(labels(signed.el)).toEqual(['언어', '화면 테마', '도움말', '알림 2건', '계정 메뉴']);
     expect(signed.sb('admin')!.textContent).toContain('관리자 설정');
   });
 

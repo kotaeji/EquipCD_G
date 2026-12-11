@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { UNDO_BLOCKED, historyRows, type History } from '../model/history';
 import { IconLabel } from './Icon';
 import './history-list.css';
+import { t as tr } from './i18n';
 
 export function HistoryMenu({ history, locked, open, onOpenChange, onJump, overflowHidden = false }: {
   history: History;
@@ -46,7 +47,7 @@ export function HistoryMenu({ history, locked, open, onOpenChange, onJump, overf
         aria-haspopup="dialog"
         onClick={() => onOpenChange(!open)}
       >
-        <IconLabel id="undo-history">이력</IconLabel>
+        <IconLabel id="undo-history">{tr('이력')}</IconLabel>
       </button>
       {open && (
         <div className="hist-pop" role="dialog" aria-label="실행 취소 이력">
