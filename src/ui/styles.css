@@ -111,6 +111,7 @@ table.grid tr.err td { color: var(--danger); }
 .boot-gate { position: relative; min-height: 0; flex: 1; display: flex; flex-direction: column; }
 .boot-pending { visibility: hidden; }
 .import-hold { position: fixed; inset: var(--size-titlebar-h) 16px 40px; z-index: 40; }
+.app[data-banner="on"] .import-hold { top: var(--size-header-banner-h); }
 .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 60; }
 .modal { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-16); width: 560px; max-height: 80vh; overflow: auto; }
 .modal h3 { margin: 0 0 var(--sp-2); font: var(--title-md); }
@@ -267,11 +268,16 @@ details.history summary { cursor: pointer; color: var(--muted); font-size: var(-
   font-size: var(--fs-md);
 }
 .app > .header { grid-row: 1; grid-column: 1 / -1; height: var(--size-titlebar-h); padding: 0 var(--sp-5); gap: var(--sp-2); }
+.app[data-banner="on"] { grid-template-rows: var(--size-header-banner-h) minmax(0, 1fr) 48px; }
+.app[data-banner="on"] > .header { height: var(--size-header-banner-h); }
+.app[data-banner="on"] > .header .brand-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.app[data-banner="on"] > .header .brand .logo-tile { width: var(--space-32); height: var(--space-32); }
 .app > .explorer { grid-row: 2; grid-column: 1; align-self: stretch; min-height: 0; }
 .app > .workbar { grid-row: 2; grid-column: 2; align-self: start; z-index: 30; display: flex; align-items: center; flex-wrap: nowrap; gap: var(--sp-2); height: var(--size-topbar-h); padding: 0 var(--sp-5); background: var(--bg-canvas); border-bottom: 1px solid var(--border-default); overflow: visible; min-width: 0; }
 .app > .workspace { grid-row: 2; grid-column: 2; margin-top: var(--size-topbar-h); min-width: 0; min-height: 0; }
 .app > .statusbar { grid-row: 3; grid-column: 1 / -1; height: 48px; padding: 0 var(--sp-5); gap: var(--sp-3); font-size: var(--fs-sm); background: var(--panel); }
 .header .title { font: var(--title-md); }
+.app[data-banner="on"] > .header .title { font: var(--title-lg); }
 .header .subtitle, .header .save-hint { font: var(--body-sm); color: var(--text-secondary); white-space: nowrap; }
 .header .save-hint { color: var(--text); }
 button.btn-main { height: var(--size-control-h); padding: 0 var(--space-12); border-radius: var(--radius-md); font: var(--body-md-strong); }

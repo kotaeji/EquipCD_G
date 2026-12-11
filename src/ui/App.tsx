@@ -62,7 +62,9 @@ import { conditionsFormula, runBlockFormula } from '../model/conditionFormula';
 import type { ConditionFinding } from '../model/conditionCheck';
 import { confirmedCaption, gapConfirmationChange, normalizeConfirmerName, quantityOf } from '../model/confirmationLog';
 import { tokenCssVars } from './tokens';
-import { appearanceOf, loadView, paletteTheme, saveView, THEMES, type ExplorerTab, type LayerId, type LayoutTab, type PanelKey, type RunDetailsTab, type UserView } from './viewSettings';
+import { loadView, paintedAppearance, paintedBannerOverlay, saveView, THEMES, type ExplorerTab, type LayerId, type LayoutTab, type PanelKey, type RunDetailsTab, type UserView } from './viewSettings';
+import { useSystemDark } from './systemTheme';
+import { ViewSettingsForm } from './ViewSettingsForm';
 import { captureLayout, columnWidths, patchLayout, resetLayout, restoreLayout, useLayoutWidth, viewportTooNarrow, widthTier, workColumnWidth, type LayoutSnapshot } from './layoutTier';
 import { OverflowRow } from './OverflowRow';
 import './layout-tier.css';
@@ -77,7 +79,7 @@ import * as W from '../storage/workspaces';
 import { collapseAllIds, ProjectTree } from './ProjectTree';
 import { dialogOpen, NameDialog, ProjectList, type ProjectListRow, StaticModalFrame, WorkspaceManager } from './WorkspacePanels';
 import { TourBubble } from './TourBubble';
-import { isTourSample, TOUR_AGAIN, TOUR_BUTTON, TOUR_STEPS } from './tour';
+import { isTourSample, TOUR_STEPS } from './tour';
 import { AppIcon, IconLabel } from './Icon';
 import { HeaderBar } from './HeaderBar';
 import { helpLayout, useViewportWidth } from './headerOverflow';
@@ -287,7 +289,11 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     }
     setItemsStep(s);
   };
-  const chooseTheme = (mode: 'light' | 'dark') => { const next = mode === 'dark' ? 'B' as const : 'A' as const; setView((v) => (v.theme === next ? v : { ...v, theme: next })); };
+  const chooseTheme = (mode: 'light' | 'dark') => {
+    const next = mode === 'dark' ? 'B' as const : 'A' as const;
+    setView((v) => (v.theme === next && !v.followSystem ? v : { ...v, theme: next, followSystem: false }));
+  };
+  const followSystemTheme = () => setView((v) => (v.followSystem ? v : { ...v, followSystem: true }));
   const onThemeKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); chooseTheme('dark'); }
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); chooseTheme('light'); }
@@ -1614,8 +1620,10 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     } finally { if (large) setImportBusy(false); }
   };
 
-  const appearance = appearanceOf(view.theme);
-  const themeVars = THEMES[paletteTheme(view.theme)].vars;
+  const systemDark = useSystemDark();
+  const appearance = paintedAppearance(view.theme, view.followSystem, systemDark);
+  const themeVars = THEMES[appearance === 'dark' ? 'B' : 'A'].vars;
+  const bannerOverlay = paintedBannerOverlay(view.banner, appearance);
   const setPanel = (key: PanelKey, n: number) => setView((v) => {
     const t = tierRef.current;
     if (v.layoutByTier[t].panels[key] === n) return v;
@@ -2067,14 +2075,14 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const onZoomChange = (z: number) => setView((v) => (Math.abs(v.zoom - z) < 0.001 ? v : { ...v, zoom: z }));
   const onMinimapChange = (frame: 'layout' | 'run', open: boolean) => setView((v) => (v.minimap[frame] === open ? v : { ...v, minimap: { ...v.minimap, [frame]: open } }));
   const connectNote = connectFrom ? `연결 시작: ${connectStartLabel(p, connectFrom)}. Esc로 취소합니다.` : null;
-  const runCanvasEl = <Canvas frame="run" runMotion={runMotion} project={p} rt={shown} activeDeviceIds={activeDeviceIds.length ? activeDeviceIds : undefined} faultDeviceIds={faultIds.length ? faultIds : undefined} interlockDeviceIds={interlockIds.length ? interlockIds : undefined} view={view} selection={selection} mode={mode} connectFrom={connectFrom} locked={locked}
+  const runCanvasEl = <Canvas frame="run" runMotion={runMotion} project={p} rt={shown} activeDeviceIds={activeDeviceIds.length ? activeDeviceIds : undefined} faultDeviceIds={faultIds.length ? faultIds : undefined} interlockDeviceIds={interlockIds.length ? interlockIds : undefined} view={view} appearance={appearance} selection={selection} mode={mode} connectFrom={connectFrom} locked={locked}
     onSelect={(ids) => setSelection(ids)} onMoveCommit={onMoveCommit} onResizeCommit={onResizeCommit} onDropAsset={onDropAsset} onPortClick={onPortClick}
     onSignalConnect={onSignalConnect} onFlowConnect={onFlowConnect} onConnectCancel={onConnectCancel} onContextMenu={openContext} fitToken={fitToken}
     kbdSource={kbdLink ? (kbdLink.kind === 'flow' ? kbdLink.fromId : kbdLink.deviceId) : null}
     kbdTarget={kbdLink ? (kbdLink.kind === 'flow' ? kbdLink.targetId : p.signals.find((s) => s.id === kbdLink.targetSignalId)?.deviceId ?? null) : kbd?.id ?? null}
     reveal={reveal}
     onUnitConnectClick={onUnitConnectClick} onBlocked={(m) => say(m, true)} onZoomChange={onZoomChange} onMinimapChange={onMinimapChange} connectNote={connectNote} />;
-  const canvasEl = <Canvas runMotion={runMotion} project={p} rt={rt} view={view} selection={selection} mode={mode} connectFrom={connectFrom} locked={locked}
+  const canvasEl = <Canvas runMotion={runMotion} project={p} rt={rt} view={view} appearance={appearance} selection={selection} mode={mode} connectFrom={connectFrom} locked={locked}
     onSelect={(ids) => setSelection(ids)} onMoveCommit={onMoveCommit} onResizeCommit={onResizeCommit} onDropAsset={onDropAsset} onPortClick={onPortClick}
     onSignalConnect={onSignalConnect} onFlowConnect={onFlowConnect} onConnectCancel={onConnectCancel} onContextMenu={openContext} fitToken={fitToken}
     kbdSource={kbdLink ? (kbdLink.kind === 'flow' ? kbdLink.fromId : kbdLink.deviceId) : null}
@@ -2197,10 +2205,12 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   return (
     <ConfirmationGate.Provider value={requestConfirmation}>
     <TermHintsProvider value={view.termHints}>
-    <div className={`app ${explorerOpen ? '' : 'ex-collapsed'} ${view.home ? 'is-home' : ''} ${view.helpOpen ? 'help-open' : ''}`} style={style} data-theme={view.theme} data-appearance={appearance} data-step={step} data-screen={screen} data-help-layout={helpPlace} data-motion={runMotion ? 'on' : 'off'} data-width-tier={tier} data-narrow-warn={tooNarrow ? '1' : '0'} data-work-width={workColumnWidth(layoutWidth, tier, slice, step === 'run' ? 'run' : 'canvas')}>
+    <div className={`app ${explorerOpen ? '' : 'ex-collapsed'} ${view.home ? 'is-home' : ''} ${view.helpOpen ? 'help-open' : ''}`} style={style} data-theme={view.theme} data-appearance={appearance} data-banner={view.banner.on ? 'on' : 'off'} data-step={step} data-screen={screen} data-help-layout={helpPlace} data-motion={runMotion ? 'on' : 'off'} data-width-tier={tier} data-narrow-warn={tooNarrow ? '1' : '0'} data-work-width={workColumnWidth(layoutWidth, tier, slice, step === 'run' ? 'run' : 'canvas')}>
       {tooNarrow && <div className="layout-narrow-banner" role="status" data-narrow-banner="">화면이 좁습니다 — 1024 이상에서 쓰세요</div>}
       <HeaderBar
         viewportWidth={viewportWidth}
+        banner={view.banner}
+        bannerOverlay={bannerOverlay}
         dirty={dirty}
         helpOpen={view.helpOpen}
         lead={<>
@@ -2687,28 +2697,17 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         run({ by, at: new Date().toISOString() });
       }} />}
       {viewOpen && <StaticModalFrame title="보기 설정" style={style} onCancel={() => setViewOpen(false)}>
-        <p className="muted">보기만 바꿉니다. 모델, rev, 실행, 선택, 입력은 그대로입니다. 보관된 이전 팔레트는 고를 수 없습니다.</p>
-        <label className="draft-toggle"><input type="checkbox" checked={view.autoDraft} onChange={(e) => setView((v) => ({ ...v, autoDraft: e.target.checked }))} />자동 임시 저장</label>
-        <p className="muted">켜 두면 마지막 편집 후 5초 뒤에 이 브라우저에만 임시 저장합니다. 「저장」한 내용과 저장 목록은 바꾸지 않습니다.</p>
-        <label className="draft-toggle"><input type="checkbox" data-term-hints checked={view.termHints} onChange={(e) => setView((v) => ({ ...v, termHints: e.target.checked }))} />용어 밑줄</label>
-        <p className="muted">켜 두면 제목, 탭, 왼쪽 단계 목록, 표 머리에 용어 풀이가 붙습니다. 끄면 밑줄과 풀이가 사라집니다. 모델은 바뀌지 않습니다.</p>
-        <label className="confirm-field">확인자 이름
-          <input data-confirmer-name maxLength={60} value={view.confirmerName} aria-label="확인자 이름" onChange={(e) => setView((v) => ({ ...v, confirmerName: e.target.value.slice(0, 60) }))} />
-        </label>
-        <p className="muted">이 브라우저에만 기억합니다. 로그인이나 인증은 없습니다. 적은 글자를 그대로 남기며, 확인을 누르면 그 이름이 프로젝트 파일의 확인 이력에 들어갑니다. 60자까지입니다.</p>
-        <div className="row" style={{ gap: 8 }}>{visualToggle}</div>
-        <div className="row" style={{ gap: 8 }}>
-          <button type="button" className="btn-main secondary" onClick={() => {
-            const headerBtn = document.querySelector<HTMLElement>('.header button[aria-label="보기 설정"]');
-            beginTour(headerBtn);
-          }}>{view.tourSeen ? TOUR_AGAIN : TOUR_BUTTON}</button>
-        </div>
-        <p className="muted">화면 {screen} · 단계 {cur.no} {cur.label} · 확대 {Math.round(view.zoom * 100)}%</p>
-        <div className="row">
-          <button type="button" className="btn-main secondary" data-layout-reset="" onClick={resetScreenLayout}>화면 배치 처음으로</button>
-        </div>
-        <p className="muted">패널 너비, 접힘, 미니맵, 팔레트, 도움말 칸 위치만 처음으로 되돌립니다. 테마와 이름 표시 같은 다른 설정은 그대로입니다. 확인 없이 바로 적용되고, 알림의 「되돌리기」로 한 번 취소할 수 있습니다.</p>
-        <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn-main secondary" onClick={() => setViewOpen(false)}><IconLabel id="close">닫기</IconLabel></button></div>
+        <ViewSettingsForm
+          view={view}
+          setView={setView}
+          onTheme={chooseTheme}
+          onFollowSystem={followSystemTheme}
+          visualToggle={visualToggle}
+          screenNote={<p className="muted">화면 {screen} · 단계 {cur.no} {cur.label} · 확대 {Math.round(view.zoom * 100)}%</p>}
+          onTour={() => beginTour(document.querySelector<HTMLElement>('.header button[aria-label="보기 설정"]'))}
+          onResetLayout={resetScreenLayout}
+          onClose={() => setViewOpen(false)}
+        />
       </StaticModalFrame>}
       {ctx && <ContextMenu x={ctx.x} y={ctx.y} kind={ctx.kind} items={menuItems} returnFocus={ctx.focus} onRun={runMenu} onClose={() => setCtx(null)} />}
       {nameDlg && <NameDialog key={nameDlg.title} {...nameDlg} onCancel={() => setNameDlg(null)} />}

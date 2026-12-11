@@ -65,6 +65,9 @@
   border-right: 1px solid var(--border-default);
   box-shadow: var(--sp-1) 0 var(--sp-4) color-mix(in srgb, var(--text) 18%, transparent);
 }
+.app[data-banner="on"][data-width-tier="narrow"]:not(.ex-collapsed) > .explorer {
+  top: var(--size-header-banner-h);
+}
 
 .app .ws-canvas.fold-props > .vsplit { display: none; }
 .app .ws-canvas.fold-props > .right { overflow: hidden; }

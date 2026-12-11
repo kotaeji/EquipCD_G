@@ -365,7 +365,8 @@ describe('TURN-047 autosave and recovery', () => {
     const u = await mount();
     expect(loadView(localStorage).autoDraft).toBe(true);
     await u.click(u.btn('보기 설정'));
-    const box = u.modal()!.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    const draftBox = () => [...u.modal()!.querySelectorAll('label')].find((label) => (label.textContent ?? '').includes('자동 임시 저장'))!.querySelector('input') as HTMLInputElement;
+    const box = draftBox();
     expect(box.checked).toBe(true);
     await act(async () => { box.click(); });
     expect(loadView(localStorage).autoDraft).toBe(false);
@@ -375,8 +376,8 @@ describe('TURN-047 autosave and recovery', () => {
     expect(draftKeys()).toEqual([]);
     await u.remount();
     await u.click(u.btn('보기 설정'));
-    expect((u.modal()!.querySelector('input[type="checkbox"]') as HTMLInputElement).checked).toBe(false);
-    await act(async () => { (u.modal()!.querySelector('input[type="checkbox"]') as HTMLInputElement).click(); });
+    expect(draftBox().checked).toBe(false);
+    await act(async () => { draftBox().click(); });
     expect(loadView(localStorage).autoDraft).toBe(true);
     await u.remount();
     expect(loadView(localStorage).autoDraft).toBe(true);
