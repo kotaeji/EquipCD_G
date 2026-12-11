@@ -257,7 +257,7 @@ def test_web_build_is_served_for_any_page_path(client, tmp_path, monkeypatch):
 
 def test_admin_todo_counts_pending_signups(client):
     setup_admin(client)
-    assert client.get("/api/admin/todo").json() == {"ok": True, "signup": 0, "workspaces": 0}
+    assert client.get("/api/admin/todo").json() == {"ok": True, "signup": 0, "workspaces": 0, "feedback": 0}
     signup(other(client))
     signup(other(client), username="lee", email="lee@example.com")
     assert client.get("/api/admin/todo").json()["signup"] == 2

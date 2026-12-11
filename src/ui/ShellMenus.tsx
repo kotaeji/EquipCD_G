@@ -74,17 +74,17 @@ export function ThemeCycleButton({ mode, onMode }: { mode: ThemeMode; onMode: (n
   return <button type="button" className="icon" data-theme-cycle={mode} aria-label={label} title={label} onClick={() => onMode(next)}><AppIcon id={THEME_ICON[mode]} /></button>;
 }
 
-export interface AdminTodo { signup: number; workspaces: number }
+export interface AdminTodo { signup: number; workspaces: number; feedback: number }
 
 /** What waits for an admin decision. Empty for everyone else. `refresh` reads it again after a decision. */
 export function useAdminTodo(): { todo: AdminTodo; refresh: () => void } {
   const { user } = useServerSession();
   const admin = user?.role === 'admin';
-  const [todo, setTodo] = useState<AdminTodo>({ signup: 0, workspaces: 0 });
+  const [todo, setTodo] = useState<AdminTodo>({ signup: 0, workspaces: 0, feedback: 0 });
   const refresh = useCallback(() => {
-    if (!admin) { setTodo({ signup: 0, workspaces: 0 }); return; }
-    void api<{ signup?: number; workspaces?: number }>('/api/admin/todo').then((r) => {
-      if (r.ok) setTodo({ signup: Number(r.data.signup) || 0, workspaces: Number(r.data.workspaces) || 0 });
+    if (!admin) { setTodo({ signup: 0, workspaces: 0, feedback: 0 }); return; }
+    void api<{ signup?: number; workspaces?: number; feedback?: number }>('/api/admin/todo').then((r) => {
+      if (r.ok) setTodo({ signup: Number(r.data.signup) || 0, workspaces: Number(r.data.workspaces) || 0, feedback: Number(r.data.feedback) || 0 });
     });
   }, [admin]);
   useEffect(() => { refresh(); }, [refresh]);
@@ -92,7 +92,7 @@ export function useAdminTodo(): { todo: AdminTodo; refresh: () => void } {
 }
 
 /** Title-bar bell. For an admin it lists what waits for a decision; for others it is empty for now. */
-export function BellMenu({ todo, onRefresh, onSignups, onWorkspaces }: { todo: AdminTodo; onRefresh: () => void; onSignups: () => void; onWorkspaces: () => void }) {
+export function BellMenu({ todo, onRefresh, onSignups, onWorkspaces, onFeedback }: { todo: AdminTodo; onRefresh: () => void; onSignups: () => void; onWorkspaces: () => void; onFeedback: () => void }) {
   const { user } = useServerSession();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
@@ -100,7 +100,7 @@ export function BellMenu({ todo, onRefresh, onSignups, onWorkspaces }: { todo: A
   const close = useCallback(() => setOpen(false), []);
   usePopover(wrap, button, open, close);
   if (!user) return null;
-  const total = todo.signup + todo.workspaces;
+  const total = todo.signup + todo.workspaces + todo.feedback;
   const label = total > 0 ? `알림 ${total}건` : '알림';
   return (
     <span className="shell-pop-wrap" ref={wrap}>
@@ -112,6 +112,7 @@ export function BellMenu({ todo, onRefresh, onSignups, onWorkspaces }: { todo: A
         {total === 0 && <div className="shell-pop-empty">새 알림이 없습니다</div>}
         {todo.signup > 0 && <button type="button" role="menuitem" data-bell="signup" onClick={() => { setOpen(false); onSignups(); }}><AppIcon id="account" /><span className="grow">가입 신청</span><span className="shell-pop-count">{todo.signup}</span></button>}
         {todo.workspaces > 0 && <button type="button" role="menuitem" data-bell="workspaces" onClick={() => { setOpen(false); onWorkspaces(); }}><AppIcon id="nav-workspaces" /><span className="grow">Workspace 요청</span><span className="shell-pop-count">{todo.workspaces}</span></button>}
+        {todo.feedback > 0 && <button type="button" role="menuitem" data-bell="feedback" onClick={() => { setOpen(false); onFeedback(); }}><AppIcon id="nav-feedback" /><span className="grow">의견 · 접수</span><span className="shell-pop-count">{todo.feedback}</span></button>}
       </div>}
     </span>
   );

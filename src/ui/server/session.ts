@@ -111,6 +111,9 @@ export function errorText(code: string | undefined, wait?: number): string {
     case 'self': return '자기 계정에는 할 수 없습니다.';
     case 'admin': return '관리자만 할 수 있습니다.';
     case 'auth': return '로그인이 필요합니다.';
+    case 'bad_title': return '제목을 적으세요.';
+    case 'bad_body': return '내용을 적으세요.';
+    case 'not_yours': return '글쓴이와 관리자만 지울 수 있습니다.';
     case 'bad_name': return '이름을 적으세요.';
     case 'name_taken': return '같은 이름의 Workspace 가 이미 있습니다.';
     case 'already_requested': return '같은 이름으로 보낸 요청이 승인을 기다리고 있습니다.';

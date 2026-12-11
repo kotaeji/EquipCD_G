@@ -833,7 +833,8 @@ table.grid.plain td, table.grid.plain th { font: var(--body-md); height: var(--s
 /* TURN-007: panel widths live on .app as --exw/--libw/--propw/--runw (UserView). The 6px hit target overlays the edge. */
 .app { grid-template-columns: var(--exw, var(--size-sidebar-w)) minmax(0, 1fr); }
 /* The Project-tab tree scrolls inside the sidebar. The explorer column itself does not. */
-.app > .explorer { overflow: hidden; background: var(--bg-sidebar); border-right: 1px solid var(--border-default); }
+/* `clip`, not `hidden`: a hidden box can still be scrolled by focus, and then the top of the sidebar is out of reach. */
+.app > .explorer { overflow: clip; background: var(--bg-sidebar); border-right: 1px solid var(--border-default); }
 .explorer { position: relative; border-right: 1px solid var(--border-default); background: var(--bg-sidebar); }
 .canvas-rail { flex: 0 0 auto; height: auto; min-height: auto; overflow: visible; }
 .canvas-rail .tree { flex: none; min-height: auto; overflow: visible; }
