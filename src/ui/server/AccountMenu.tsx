@@ -1,16 +1,16 @@
 // Title-bar account menu, shown when signed in to the Aurora CD server.
-// Same items as Software Genome: who is signed in, my account, (admin) users, sign out.
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+// Same items as Software Genome: who is signed in, my account, view settings, (admin) admin settings, sign out.
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AppIcon } from '../Icon';
 import { StaticModalFrame } from '../WorkspacePanels';
-import { api, errorText, useServerSession, type ServerUser, type SignupMode } from './session';
+import { api, errorText, useServerSession, type ServerUser } from './session';
 
-type Dialog = 'account' | 'users' | null;
+type Dialog = 'account' | null;
 
 const appRoot = () => document.querySelector('.app') ?? document.body;
 
-export function AccountMenu() {
+export function AccountMenu({ onViewSettings, onAdmin }: { onViewSettings: () => void; onAdmin: () => void }) {
   const session = useServerSession();
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -38,11 +38,11 @@ export function AccountMenu() {
       {open && <div className="account-pop" role="menu" aria-label="계정 메뉴">
         <div className="account-head"><b>{user.displayName}</b><small>{user.username}{user.role === 'admin' ? ' · 관리자' : ''}</small></div>
         <button type="button" role="menuitem" onClick={() => pick('account')}><AppIcon id="account" />내 계정</button>
-        {user.role === 'admin' && <button type="button" role="menuitem" onClick={() => pick('users')}><AppIcon id="users" />사용자 관리</button>}
+        <button type="button" role="menuitem" onClick={() => { setOpen(false); onViewSettings(); }}><AppIcon id="view-settings" />보기 설정</button>
+        {user.role === 'admin' && <button type="button" role="menuitem" onClick={() => { setOpen(false); onAdmin(); }}><AppIcon id="users" />관리자 설정</button>}
         <button type="button" role="menuitem" onClick={() => { setOpen(false); void session.logout(); }}><AppIcon id="logout" />로그아웃</button>
       </div>}
       {dialog === 'account' && createPortal(<AccountDialog user={user} onSaved={session.refresh} onClose={close} />, appRoot())}
-      {dialog === 'users' && createPortal(<UsersDialog me={user} onClose={close} />, appRoot())}
     </span>
   );
 }
@@ -84,74 +84,6 @@ function AccountDialog({ user, onSaved, onClose }: { user: ServerUser; onSaved: 
         {pwNote && <p className={pwNote.ok ? 'account-ok' : 'auth-error'} role={pwNote.ok ? 'status' : 'alert'}>{pwNote.text}</p>}
         <div className="row"><button type="submit" className="btn-main secondary" disabled={mismatch || !pw.current || !pw.next || !pw.again}>비밀번호 바꾸기</button></div>
       </form>
-      <div className="row" style={{ justifyContent: 'flex-end' }}><button type="button" className="btn-main secondary" onClick={onClose}>닫기</button></div>
-    </StaticModalFrame>
-  );
-}
-
-interface AdminUser extends ServerUser { status: 'active' | 'pending' | 'rejected'; disabled: boolean; createdAt: string; lastLogin: string }
-interface SignupSetting { mode: SignupMode; domains: string }
-
-const STATUS_WORD: Record<AdminUser['status'], string> = { active: '사용 중', pending: '승인 대기', rejected: '거절됨' };
-const MODE_WORD: Record<SignupMode, string> = { approval: '관리자 승인 후', open: '바로 가입', closed: '가입 받지 않음' };
-
-function UsersDialog({ me, onClose }: { me: ServerUser; onClose: () => void }) {
-  const [users, setUsers] = useState<AdminUser[] | null>(null);
-  const [signup, setSignup] = useState<SignupSetting>({ mode: 'approval', domains: '' });
-  const [error, setError] = useState('');
-  const load = useCallback(async () => {
-    const r = await api<{ users: AdminUser[]; signup: SignupSetting }>('/api/admin/users');
-    if (r.ok) { setUsers(r.data.users); setSignup(r.data.signup); setError(''); } else setError(errorText(r.error));
-  }, []);
-  useEffect(() => { void load(); }, [load]);
-  const change = async (id: number, body: Record<string, unknown>) => {
-    const r = await api(`/api/admin/users/${id}`, body);
-    if (!r.ok) setError(errorText(r.error));
-    await load();
-  };
-  const saveSignup = async (next: SignupSetting) => {
-    setSignup(next);
-    const r = await api('/api/admin/signup', next);
-    if (!r.ok) setError(errorText(r.error));
-  };
-  const pending = users?.filter((u) => u.status === 'pending').length ?? 0;
-  return (
-    <StaticModalFrame title="사용자 관리" onCancel={onClose}>
-      <div className="users-signup">
-        <label className="auth-field"><span>가입 방식</span>
-          <select aria-label="가입 방식" value={signup.mode} onChange={(e) => void saveSignup({ ...signup, mode: e.target.value as SignupMode })}>
-            {(Object.keys(MODE_WORD) as SignupMode[]).map((m) => <option key={m} value={m}>{MODE_WORD[m]}</option>)}
-          </select></label>
-        <label className="auth-field"><span>허용 이메일 도메인 (쉼표로 구분, 비우면 모두)</span>
-          <input aria-label="허용 이메일 도메인" value={signup.domains} onChange={(e) => setSignup({ ...signup, domains: e.target.value })} onBlur={() => void saveSignup(signup)} /></label>
-      </div>
-      <p className="muted" role="status">사용자 {users?.length ?? 0}명{pending > 0 ? ` · 승인 대기 ${pending}명` : ''}</p>
-      {error && <p className="auth-error" role="alert">{error}</p>}
-      <table className="grid users-table">
-        <thead><tr><th>아이디</th><th>이름</th><th>이메일</th><th>상태</th><th>권한</th><th>동작</th></tr></thead>
-        <tbody>
-          {(users ?? []).map((u) => {
-            const self = u.id === me.id;
-            return <tr key={u.id} data-user={u.username} data-user-status={u.disabled ? 'disabled' : u.status}>
-              <td>{u.username}</td><td>{u.displayName}</td><td>{u.email}</td>
-              <td>{u.disabled ? '사용 중지' : STATUS_WORD[u.status]}</td>
-              <td>{u.role === 'admin' ? '관리자' : '사용자'}</td>
-              <td><div className="row">
-                {u.status === 'pending' && <>
-                  <button type="button" className="small primary" aria-label={`${u.username} 승인`} onClick={() => void change(u.id, { status: 'active' })}>승인</button>
-                  <button type="button" className="small danger" aria-label={`${u.username} 거절`} onClick={() => void change(u.id, { status: 'rejected' })}>거절</button>
-                </>}
-                {u.status === 'rejected' && <button type="button" className="small" aria-label={`${u.username} 승인`} onClick={() => void change(u.id, { status: 'active' })}>승인</button>}
-                {u.status === 'active' && !self && <>
-                  <button type="button" className="small" aria-label={`${u.username} ${u.role === 'admin' ? '사용자로' : '관리자로'}`} onClick={() => void change(u.id, { role: u.role === 'admin' ? 'user' : 'admin' })}>{u.role === 'admin' ? '사용자로' : '관리자로'}</button>
-                  <button type="button" className="small" aria-label={`${u.username} ${u.disabled ? '다시 쓰기' : '사용 중지'}`} onClick={() => void change(u.id, { disabled: !u.disabled })}>{u.disabled ? '다시 쓰기' : '사용 중지'}</button>
-                </>}
-                {self && <span className="muted">나</span>}
-              </div></td>
-            </tr>;
-          })}
-        </tbody>
-      </table>
       <div className="row" style={{ justifyContent: 'flex-end' }}><button type="button" className="btn-main secondary" onClick={onClose}>닫기</button></div>
     </StaticModalFrame>
   );

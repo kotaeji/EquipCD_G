@@ -178,7 +178,7 @@ describe('sign-in gate', () => {
     expect(u.btn('가입')).toBeUndefined();
   });
 
-  it('the app shows the account menu when signed in: my account, users for an admin, sign out', async () => {
+  it('the app shows the account menu when signed in: my account, view settings, admin settings for an admin, sign out', async () => {
     const s = fakeServer({ signedIn: 'admin', users: { admin: { password: 'adminpass1', status: 'active', user: ADMIN }, kim: { password: 'password1', status: 'pending', user: { ...ADMIN, id: 9, username: 'kim', displayName: 'Kim', role: 'user' } } } });
     const u = await mount(<App />);
     const avatar = u.el.querySelector('.header .account-avatar') as HTMLButtonElement;
@@ -186,14 +186,15 @@ describe('sign-in gate', () => {
     expect(avatar.getAttribute('aria-label')).toContain('관리자');
     await u.click(avatar);
     const menu = u.el.querySelector('[role=menu][aria-label="계정 메뉴"]')!;
-    expect([...menu.querySelectorAll('[role=menuitem]')].map((b) => b.textContent)).toEqual(['내 계정', '사용자 관리', '로그아웃']);
-    await u.click(u.btn('사용자 관리', menu));
-    const dialog = document.querySelector('[aria-label="사용자 관리"]')!;
+    expect([...menu.querySelectorAll('[role=menuitem]')].map((b) => b.textContent)).toEqual(['내 계정', '보기 설정', '관리자 설정', '로그아웃']);
+    await u.click(u.btn('관리자 설정', menu));
+    const dialog = u.el.querySelector('[data-shell-page="admin"]')!;
     expect(dialog.querySelector('[data-user="kim"]')!.getAttribute('data-user-status')).toBe('pending');
     await u.click(u.btn('kim 승인', dialog));
     expect(s.users.kim.status).toBe('active');
     expect(document.querySelector('[data-user="kim"]')!.getAttribute('data-user-status')).toBe('active');
-    await u.click(u.btn('닫기', document.querySelector('[aria-label="사용자 관리"]')!));
+    expect(u.el.querySelector('[data-sb="admin"]')!.getAttribute('aria-current')).toBe('page');
+    await u.click(u.btn('닫기', u.el.querySelector('[data-shell-page="admin"]')!));
     await u.click(u.el.querySelector('.header .account-avatar'));
     await u.click(u.btn('로그아웃', u.el.querySelector('[role=menu][aria-label="계정 메뉴"]')!));
     expect(u.card()).toBe('login');

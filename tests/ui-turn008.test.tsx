@@ -78,13 +78,14 @@ describe('TURN-008 shared tabs', () => {
 });
 
 describe('TURN-008 explorer', () => {
-  it('AC1 AC3: the workspace row opens workspace content and a second press returns to the project list', async () => {
+  it('AC1 AC3: the workspace row opens a menu, and Workspace 관리 opens the settings page with the workspace content', async () => {
     const u = await mount();
     expect(u.el.querySelector('.explorer [role=tablist]')).toBeNull();
     const row = u.el.querySelector('#explorer-workspace') as HTMLButtonElement;
     expect(row.getAttribute('aria-expanded')).toBe('false');
-    expect(u.panel('project').hasAttribute('hidden')).toBe(false);
-    expect(u.panel('workspace').hasAttribute('hidden')).toBe(true);
+    expect(row.getAttribute('aria-haspopup')).toBe('menu');
+    const page = () => u.el.querySelector('[data-shell-page="workspaces"]') as HTMLElement | null;
+    expect(page()).toBeNull();
     expect(u.panel('project').textContent).toContain('프로젝트');
     expect(u.panel('project').textContent).toContain('장비 구조');
     expect(u.panel('project').textContent).not.toContain('저장된 프로젝트');
@@ -103,17 +104,21 @@ describe('TURN-008 explorer', () => {
     await u.key(menu, 'Escape');
     await u.click(row);
     expect(row.getAttribute('aria-expanded')).toBe('true');
-    expect(u.panel('workspace').hasAttribute('hidden')).toBe(false);
-    expect(u.panel('project').hasAttribute('hidden')).toBe(true);
-    expect(u.panel('workspace').textContent).toContain('이 브라우저의 작업 묶음. 다른 PC와 자동 공유되지 않습니다.');
-    expect(u.panel('workspace').textContent).toContain('+ 새 Workspace');
-    expect(u.panel('workspace').textContent).toContain('파일 묶음');
-    expect(u.panel('workspace').textContent).toContain('공통 탐색');
-    expect(u.panel('workspace').textContent).toContain('작업 시작 화면');
+    const wsMenu = u.el.querySelector('.explorer [role=menu][aria-label="Workspace"]')!;
+    expect([...wsMenu.querySelectorAll('[role=menuitemradio]')].map((b) => b.getAttribute('aria-checked'))).toEqual(['true']);
     await u.click(row);
     expect(row.getAttribute('aria-expanded')).toBe('false');
-    expect(u.panel('project').hasAttribute('hidden')).toBe(false);
-    expect(u.panel('workspace').hasAttribute('hidden')).toBe(true);
+    expect(u.el.querySelector('.explorer [role=menu][aria-label="Workspace"]')).toBeNull();
+    await u.click(row);
+    await u.click(u.el.querySelector('[data-ws-manage]')!);
+    expect(page()!.textContent).toContain('이 브라우저의 작업 묶음. 다른 PC와 자동 공유되지 않습니다.');
+    expect(page()!.textContent).toContain('+ 새 Workspace');
+    expect(page()!.textContent).toContain('파일 묶음');
+    expect(page()!.textContent).toContain('공통 탐색');
+    expect(page()!.textContent).toContain('작업 시작 화면');
+    expect(u.panel('project').querySelector('[role=tree]')).not.toBeNull();
+    await u.click(u.btn('닫기', page()!));
+    expect(page()).toBeNull();
   });
 
   it('AC5: the work line shows Workspace, Project, rev, and flips between 저장됨 and ● 저장 안 됨', async () => {
@@ -144,29 +149,21 @@ describe('TURN-008 explorer', () => {
     expect(chip().textContent).toBe('저장됨');
     expect(dot()).toBeNull();
     await u.click(bar.querySelectorAll('.work-crumb')[0]);
-    expect(u.el.querySelector('#explorer-workspace')!.getAttribute('aria-expanded')).toBe('true');
-    expect(u.panel('workspace').hasAttribute('hidden')).toBe(false);
+    expect(u.el.querySelector('[data-shell-page="workspaces"]')).not.toBeNull();
     await u.click(bar.querySelectorAll('.work-crumb')[1]);
-    expect(u.panel('project').hasAttribute('hidden')).toBe(false);
-    expect(u.el.querySelector('#explorer-workspace')!.getAttribute('aria-expanded')).toBe('false');
+    expect(u.panel('project').querySelector('[role=tree]')).not.toBeNull();
   });
 
-  it('AC7: the explorer tab stays after a remount and is not written into the project JSON', async () => {
+  it('AC7: opening workspace settings writes nothing into the project JSON', async () => {
     const u = await mount();
     const before = serializeProject(u.history().present);
-    expect(loadView(localStorage).explorerTab).toBe('project');
-    await u.click(u.el.querySelector('#explorer-workspace')!);
-    expect(JSON.parse(localStorage.getItem('ecd.v1.userView')!).explorerTab).toBe('workspace');
+    await u.click(u.el.querySelector('[data-sb="workspaces"]')!);
+    expect(u.el.querySelector('[data-shell-page="workspaces"]')).not.toBeNull();
     expect(serializeProject(u.history().present)).toBe(before);
     expect(before).not.toContain('explorerTab');
     await u.click(u.el.querySelector('[data-jump="save"]')!);
     const projectKey = Object.keys(localStorage).find((k) => k.startsWith('ecd.v1.project.'))!;
     expect(localStorage.getItem(projectKey)).not.toContain('explorerTab');
-    await act(async () => { root!.unmount(); });
-    root = null;
-    const again = await mount({ fresh: false });
-    expect(again.el.querySelector('#explorer-workspace')!.getAttribute('aria-expanded')).toBe('true');
-    expect(again.panel('project').hasAttribute('hidden')).toBe(true);
-    expect(loadView(localStorage).explorerTab).toBe('workspace');
+    expect(loadView(localStorage).explorerTab).toBe('project');
   });
 });

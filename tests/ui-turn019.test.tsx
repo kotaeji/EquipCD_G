@@ -11,6 +11,7 @@ import { App } from '../src/ui/App';
 import { buildSampleProject } from '../src/model/sample';
 import { DIAGRAM_SLOT_H, DIAGRAM_SLOT_W, DIAGRAM_SLOTS, LibraryWorkspace, slotSvgHtml, Visual } from '../src/ui/Library';
 import { THEMES } from '../src/ui/viewSettings';
+import { pickTheme } from './helpers/theme';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -164,7 +165,7 @@ describe('TURN-019 dark card diagrams', () => {
     const rev = el.querySelector('.work-rev')!.textContent;
     expect(ids).toHaveLength(14);
     expect(el.querySelectorAll('.libmain .slot-stroke').length).toBeGreaterThan(0);
-    await act(async () => { el.querySelector<HTMLButtonElement>('[data-theme-choice="dark"]')!.click(); });
+    await pickTheme(el, 'dark');
     expect(el.querySelector('.app')!.getAttribute('data-appearance')).toBe('dark');
     expect(el.querySelector('.app')!.getAttribute('data-theme')).toBe('B');
     const painted = el.querySelector('.libmain .slot-stroke') as Element;
@@ -172,7 +173,7 @@ describe('TURN-019 dark card diagrams', () => {
     expect(rgbHex(getComputedStyle(painted).stroke)).toBe(stroke);
     expect([...el.querySelectorAll('.libmain .card-id')].map((n) => n.textContent)).toEqual(ids);
     expect(el.querySelector('.work-rev')!.textContent).toBe(rev);
-    await act(async () => { el.querySelector<HTMLButtonElement>('[data-theme-choice="light"]')!.click(); });
+    await pickTheme(el, 'light');
     expect(el.querySelector('.app')!.getAttribute('data-appearance')).toBe('light');
     expect(rgbHex(getComputedStyle(el.querySelector('.libmain .slot-stroke')!).stroke)).not.toBe(stroke);
     expect(el.querySelector('.work-rev')!.textContent).toBe(rev);

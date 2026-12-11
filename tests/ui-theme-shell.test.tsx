@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { History } from '../src/model/history';
 import { App } from '../src/ui/App';
 import { appearanceOf, loadView, paletteTheme, THEMES } from '../src/ui/viewSettings';
+import { pickTheme } from './helpers/theme';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | null = null;
@@ -46,7 +47,7 @@ describe('theme shell (jsdom)', () => {
     expect(u.app().style.getPropertyValue('--accent')).not.toBe(THEMES.C.vars.accent);
     expect(JSON.parse(localStorage.getItem('ecd.v1.userView')!).theme).toBe('C');
     const rev = u.history().present.revision;
-    await u.click(u.btn('다크'));
+    await pickTheme(u.el, 'dark');
     expect(u.app().dataset.theme).toBe('B');
     expect(u.app().dataset.appearance).toBe('dark');
     expect(u.history().present.revision).toBe(rev);
@@ -71,7 +72,7 @@ describe('theme shell (jsdom)', () => {
     const lightBg = headerBg(light.app(), 'A');
     expect(light.app().dataset.theme).toBe('A');
     const rev = light.history().present.revision;
-    await light.click(light.el.querySelector('[data-theme-choice="dark"]')!);
+    await pickTheme(light.el, 'dark');
     expect(light.app().dataset.theme).toBe('B');
     expect(light.app().dataset.appearance).toBe('dark');
     expect(headerBg(light.app(), 'B')).not.toBe(lightBg);

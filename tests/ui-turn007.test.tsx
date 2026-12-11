@@ -7,6 +7,7 @@ import type { History } from '../src/model/history';
 import { serializeProject } from '../src/storage/fileFormat';
 import { App } from '../src/ui/App';
 import { clampPanel, loadView, PANEL_LIMITS, PANEL_MAIN_MIN, THEMES } from '../src/ui/viewSettings';
+import { pickTheme } from './helpers/theme';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -271,7 +272,7 @@ describe('TURN-007 folds', () => {
       palette.dispatchEvent(new Event('toggle'));
     });
     expect(palette.open).toBe(false);
-    await u.click(u.btn('다크'));
+    await pickTheme(u.el, 'dark');
     expect(palette.open).toBe(false);
     expect(u.history().present.revision).toBe(rev0);
 

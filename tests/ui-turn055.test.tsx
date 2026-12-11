@@ -175,7 +175,7 @@ describe('TURN-055 bundle screen', () => {
     await act(async () => { root!.render(<App onHistory={(h) => { seen.h = h; }} />); });
     const click = async (node: Element) => { await act(async () => { node.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); };
     const find = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === label)!;
-    await click(el.querySelector('#explorer-workspace')!);
+    await click(el.querySelector('[data-sb="workspaces"]')!);
     await click(find('파일 묶음'));
     expect(el.textContent).not.toContain('준비 중');
     const projectsBefore = localStorage.getItem(PROJECT_KEY('prj-in'));

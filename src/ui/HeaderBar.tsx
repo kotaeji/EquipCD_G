@@ -25,6 +25,9 @@ interface Props {
   lead: ReactNode;
   /** Account menu, when signed in to the Aurora CD server. Sits last in the title bar. */
   account?: ReactNode;
+  /** Theme cycle button and, when signed in, the bell. They sit before help, as in Software Genome. */
+  themeButton?: ReactNode;
+  bell?: ReactNode;
   undo: ReactNode;
   redo: ReactNode;
   /** Undo history. Folds into 「더 보기」 after export. */
@@ -41,7 +44,7 @@ interface Props {
 }
 
 export function HeaderBar({
-  viewportWidth, banner, bannerOverlay, dirty, helpOpen, lead, account, undo, redo, history,
+  viewportWidth, banner, bannerOverlay, dirty, helpOpen, lead, account, themeButton, bell, undo, redo, history,
   onSave, exportOpen, onToggleExport, onExport, onPrint, onViewSettings, onHelp,
   fileRef, onImportFile,
 }: Props) {
@@ -107,9 +110,10 @@ export function HeaderBar({
         {!banner.on && subtitle}
         <span className="grow" />
         <span className="header-tools">
-          <button type="button" className="icon" aria-label="보기 설정" title="보기 설정" onClick={onViewSettings}><AppIcon id="view-settings" /></button>
+          {themeButton}
           <button type="button" className="icon" data-help-toggle aria-expanded={helpOpen} aria-label="도움말" title="도움말" onClick={(e) => onHelp(e.currentTarget)}><AppIcon id="help" /></button>
-          {account}
+          {bell}
+          {account ?? <button type="button" className="icon" aria-label="보기 설정" title="보기 설정" onClick={onViewSettings}><AppIcon id="view-settings" /></button>}
         </span>
       </header>
       <div ref={barRef} className="workbar" aria-label="현재 작업">

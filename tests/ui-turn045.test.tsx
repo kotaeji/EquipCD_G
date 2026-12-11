@@ -182,6 +182,7 @@ describe('TURN-045 danger buttons and quantities', () => {
     await u.click(u.el.querySelector('.stepper [data-stepid="run"]')!);
     const reset = u.btn('⟲ 초기화');
     expect(reset.classList.contains('danger')).toBe(false);
+    await u.click(u.el.querySelector('[data-sb="workspaces"]')!);
     const words = [...u.el.querySelectorAll('button.danger')].map((b) => (b.textContent ?? '').trim());
     expect(words.length).toBeGreaterThan(0);
     for (const word of words) expect(word).toMatch(/[가-힣]/);

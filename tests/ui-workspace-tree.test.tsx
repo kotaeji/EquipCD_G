@@ -20,6 +20,8 @@ async function mount() {
   const seen: { h: History | null } = { h: null };
   root = createRoot(el);
   await act(async () => { root!.render(<App onHistory={(h) => { seen.h = h; }} />); });
+  // Workspace management lives on the 「Workspace 설정」 page. These tests work on it, so open it first.
+  await act(async () => { el.querySelector<HTMLElement>('[data-sb="workspaces"]')!.click(); });
   const all = (sel: string) => [...el.querySelectorAll<HTMLElement>(sel)];
   const btn = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll<HTMLButtonElement>('button')].find((b) => (b.textContent ?? '').trim() === label || b.getAttribute('aria-label') === label)!;
   const click = async (b: Element) => { await act(async () => { (b as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true })); }); };

@@ -122,8 +122,8 @@ describe('TURN-038 step badges', () => {
       expect(badge.querySelector('.st-count')!.textContent).toMatch(/^\d+$/);
       expect(badge.textContent).toContain(word);
     }
-    expect(u.el.querySelector('.explorer .sb-foot .theme-toggle')).not.toBeNull();
-    expect(u.el.querySelector('.stepper .theme-toggle')).toBeNull();
+    expect(u.el.querySelector('.header [data-theme-cycle]')).not.toBeNull();
+    expect(u.el.querySelector('.explorer [data-theme-cycle], .stepper [data-theme-cycle]')).toBeNull();
   });
 
   it('AC3 a badge opens that step’s list and leaves the current step', async () => {

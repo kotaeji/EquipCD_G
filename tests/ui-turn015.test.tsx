@@ -9,6 +9,7 @@ import { APP_VERSION, PRODUCT_NAME } from '../src/model/types';
 import { App } from '../src/ui/App';
 import { BRAND } from '../src/ui/tokens';
 import { paletteTheme, THEMES } from '../src/ui/viewSettings';
+import { pickTheme } from './helpers/theme';
 
 const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#A20034"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20L12 4l7.5 16"/><circle cx="8.3" cy="13.5" r="1.7" fill="#fff"/><circle cx="15.7" cy="13.5" r="1.7"/></g></svg>';
 
@@ -99,7 +100,7 @@ describe('TURN-015 brand mark', () => {
     expect(used(header, 'height')).toBe('40px');
     expect(getComputedStyle(header).alignItems).toBe('center');
     const light = tile.outerHTML;
-    await act(async () => { el.querySelector<HTMLButtonElement>('[data-theme-choice="dark"]')!.click(); });
+    await pickTheme(el, 'dark');
     expect(mark(el).parentElement!.outerHTML).toBe(light);
     expect(el.querySelector('.app')!.getAttribute('data-appearance')).toBe('dark');
   });
