@@ -23,8 +23,9 @@
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  padding: var(--sp-2);
+  border-radius: var(--radius-md);
+  padding: var(--space-12);
+  font: var(--body-md);
 }
 
 .toast-stack .toast-card[data-toast-kind="info"] { border-color: var(--status-pending); }
@@ -65,9 +66,9 @@
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  padding: var(--sp-2) var(--sp-3);
-  font-size: var(--fs-sm);
+  border-radius: var(--radius-md);
+  padding: var(--space-12);
+  font: var(--body-md);
 }
 
 .notice-log-head {

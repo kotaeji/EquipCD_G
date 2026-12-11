@@ -62,8 +62,8 @@ describe('TURN-107 sidebar and step list', () => {
   it('AC1 AC2 the shell is title, body, status, and a new sidebar is 240px', async () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
     const shell = css.slice(css.indexOf('/* Aurora shell'));
-    expect(shell).toMatch(/grid-template-rows:\s*var\(--size-titlebar-h\)\s+minmax\(0,\s*1fr\)\s+48px/);
-    expect(shell).toMatch(/\.app\[data-banner="on"\]\s*\{[^}]*grid-template-rows:\s*var\(--size-header-banner-h\)\s+minmax\(0,\s*1fr\)\s+48px/);
+    expect(shell).toMatch(/grid-template-rows:\s*var\(--size-titlebar-h\)\s+minmax\(0,\s*1fr\)\s+var\(--size-row-h\)/);
+    expect(shell).toMatch(/\.app\[data-banner="on"\]\s*\{[^}]*grid-template-rows:\s*var\(--size-header-banner-h\)\s+minmax\(0,\s*1fr\)\s+var\(--size-row-h\)/);
     expect(shell).toMatch(/\.app\[data-banner="on"\] > \.header\s*\{[^}]*height:\s*var\(--size-header-banner-h\)/);
     expect(shell).toMatch(/\.app > \.explorer \{[^}]*grid-row:\s*2/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*grid-column:\s*2/);

@@ -56,7 +56,7 @@
 .run3d-bar-fill { display: block; height: 8px; background: var(--accent); }
 .run3d-bars li.is-longest .run3d-bar-fill { background: var(--warning); }
 .run3d-lock { color: var(--danger); font-weight: 700; }
-.run3d-field, .run3d-check { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-1) 0; font-size: var(--fs-md); }
+.run3d-field, .run3d-check { display: flex; flex-direction: row; align-items: center; gap: var(--space-8); margin: var(--space-4) 0; font: var(--body-md); }
 .run3d-field select { height: 32px; }
 .run3d-unit { margin: var(--sp-1) 0; border-top: 1px solid var(--border); }
 .run3d-unit > summary { cursor: pointer; font-weight: 600; padding: var(--sp-1) 0; }

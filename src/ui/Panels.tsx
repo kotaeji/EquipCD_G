@@ -256,7 +256,7 @@ export function GapPanel({ p, gaps, analyzedRevision, onReanalyze, onGo, onRevie
         {analyzedRevision !== null && analyzedRevision !== p.revision && <Badge kind="warn">모델 변경됨 — 재분석 필요</Badge>}
         <span className="grow" />
         {kinds.map((k) => <Badge key={k}>{GAP_KIND_LABEL[k]} {gaps.filter((g) => g.kind === k && review[g.id]?.status !== 'hidden').length}</Badge>)}
-        <label style={{ fontSize: 'var(--fs-sm)' }}><input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />해결 행 펼치기 ({resolved.length})</label>
+        <label className="check-line"><input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />해결 행 펼치기 ({resolved.length})</label>
       </div>
       <div className="notice">규칙 기반 경량 판정 (시제품 규칙, 임계값·심각도 미확정). 간섭 후보는 2D 도식 중첩/Interlock 후보일 뿐 정밀 물리·안전 검증이 아니며 자동 종료하지 않습니다.</div>
       <table className={`grid ${ECD_TABLE}`}>

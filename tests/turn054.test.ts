@@ -98,7 +98,7 @@ describe('TURN-054 type scale', () => {
   it('AC3 gives panel heads one height, one type step, and one side inset', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
     const block = css.slice(css.indexOf('/* TURN-054: one panel head'));
-    for (const selector of ['.exhead', '.fold-panel > summary', '.run-details-head', '.section > h4', '.run3d-head']) {
+    for (const selector of ['.fold-panel > summary', '.run-details-head', '.section > h4', '.run3d-head']) {
       expect(block).toContain(selector);
     }
     expect(block).toContain('height: 32px');

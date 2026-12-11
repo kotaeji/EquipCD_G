@@ -182,7 +182,7 @@ describe('TURN-109 workspace home', () => {
     expect(badge(blankName)).toBe('저장 안 됨');
     const marks = [...u.home().querySelectorAll('.status-mark')].map((node) => `${node.querySelector('.status-sym')!.textContent}${node.querySelector('.status-word')!.textContent}`);
     expect(marks).toContain('▶작업 중');
-    expect(marks).toContain('?저장 안 됨');
+    expect(marks).toContain('●저장 안 됨');
 
     const closed = { ...emptyProject('닫힌 라인'), id: 'prj-closed' };
     expect(saveProject(localStorage, closed, new Date('2026-08-01T00:00:00Z')).ok).toBe(true);
@@ -244,7 +244,7 @@ describe('TURN-109 workspace home', () => {
     await act(async () => { gallery.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     expect(seen).toContain('flow');
     expect(projectHomeStatus(row({ id: 'a', name: '지금', current: true, open: true, dirty: true }))).toEqual({ status: 'active', word: '작업 중' });
-    expect(projectHomeStatus(row({ id: 'b', name: '고침', current: false, open: true, dirty: true, savedRevision: null, savedAt: null }))).toEqual({ status: 'undetermined', word: '저장 안 됨' });
+    expect(projectHomeStatus(row({ id: 'b', name: '고침', current: false, open: true, dirty: true, savedRevision: null, savedAt: null }))).toEqual({ status: 'undetermined', word: '저장 안 됨', mark: '●' });
     expect(projectHomeStatus(row({ id: 'c', name: '보관', current: false, open: false, dirty: false }))).toEqual({ status: 'pending', word: '저장됨' });
   });
 

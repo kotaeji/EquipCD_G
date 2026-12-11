@@ -275,7 +275,7 @@ describe('TURN-048 screen room', () => {
     expect(narrow.clipped).toBe(true);
     expect(narrow.palette).toBeLessThan(PALETTE_NATURAL.w1280);
     expect(stage2OverlayClears(narrow.diagram)).toBe(true);
-    expect(css).toMatch(/\.app \.ws-canvas > \.stage\.layout-stage \{[^}]*padding:\s*2px var\(--sp-4\)/);
+    expect(css).toMatch(/\.app \.ws-canvas > \.stage\.layout-stage \{[^}]*padding:\s*var\(--space-24\)/);
     expect(css).toMatch(/\.app \.ws-canvas > \.stage\.layout-stage \{[^}]*gap:\s*var\(--sp-1\)/);
     expect(css).toMatch(/\.layout-stage \.layout-tabs \.diagram-canvas \{[^}]*min-height:\s*320px/);
     expect(css).not.toMatch(/\.layout-stage \.palette-fold \.palette \{[^}]*max-height:\s*40px/);
