@@ -2,18 +2,18 @@
 import {
   Activity, AlignHorizontalSpaceBetween, AlignJustify, AlignLeft, AlignStartVertical, AlignVerticalSpaceBetween,
   ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BetweenHorizontalStart, Blocks, Bolt, BookOpen, BookmarkPlus, Box, BoxSelect, Boxes, Cable, ChartGantt,
-  ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleAlert, CircleCheck, CircleDashed, CircleHelp,
+  ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleAlert, CircleCheck, CircleDashed, CircleHelp, CircleUser,
   CirclePlay, ClipboardCheck, ClipboardPaste, ClockPlus, Columns2, Compass, Copy, CopyPlus, CornerDownRight, CornerUpLeft, Cpu, Download,
   Bookmark, DraftingCompass, Ellipsis, Expand, Eye, EyeOff, FileCode, FileCode2, FileInput, FileOutput, FilePlus,
   FileSpreadsheet, FileText, FlaskConical, Folder,
   Folders, GalleryHorizontalEnd, GalleryVerticalEnd, Gauge, GitFork, Grid2x2, GripVertical, History, Home, Hourglass, Image, ImagePlus, Keyboard, Layers,
   LayoutDashboard, LayoutGrid, LayoutTemplate, Library, List, ListChecks, ListOrdered, ListPlus, ListTree,
-  Lock, LockKeyhole, LockKeyholeOpen, LockOpen, Map, MapPin, Moon, MousePointer2, MoveHorizontal, MoveRight,
+  Lock, LockKeyhole, LockKeyholeOpen, LockOpen, LogOut, Map, MapPin, Moon, MousePointer2, MoveHorizontal, MoveRight,
   Network, OctagonAlert, Package, Package2, PanelLeft, PanelRightOpen, Pause, PenTool, Pencil, Play, Plus, Puzzle,
   Printer, Radio, RadioReceiver, Redo2, Repeat, RotateCcw, RotateCw, Rows3, Save, Scaling, ScanSearch, Scroll, ScrollText, Search,
   SearchX, Settings, Shapes, Shield, SkipForward, SlidersHorizontal, SlidersVertical, Split, Square, SquareStack, SquareX,
   Stethoscope, Sun, Table, Table2, Tag, TriangleAlert, Undo2, UnfoldHorizontal, UnfoldVertical, Ungroup, Upload,
-  UserRound, Users, Workflow, X, Zap, ZoomIn, ZoomOut,
+  UserCog, UserRound, Users, Workflow, X, Zap, ZoomIn, ZoomOut,
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode, SVGProps } from 'react';
@@ -23,18 +23,18 @@ import './icons.css';
 export const ICONS = {
   Activity, AlignHorizontalSpaceBetween, AlignJustify, AlignLeft, AlignStartVertical, AlignVerticalSpaceBetween,
   ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BetweenHorizontalStart, Blocks, Bolt, BookOpen, BookmarkPlus, Box, BoxSelect, Boxes, Cable, ChartGantt,
-  ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleAlert, CircleCheck, CircleDashed, CircleHelp,
+  ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleAlert, CircleCheck, CircleDashed, CircleHelp, CircleUser,
   CirclePlay, ClipboardCheck, ClipboardPaste, ClockPlus, Columns2, Compass, Copy, CopyPlus, CornerDownRight, CornerUpLeft, Cpu, Download,
   Bookmark, DraftingCompass, Ellipsis, Expand, Eye, EyeOff, FileCode, FileCode2, FileInput, FileOutput, FilePlus,
   FileSpreadsheet, FileText, FlaskConical, Folder,
   Folders, GalleryHorizontalEnd, GalleryVerticalEnd, Gauge, GitFork, Grid2x2, GripVertical, History, Home, Hourglass, Image, ImagePlus, Keyboard, Layers,
   LayoutDashboard, LayoutGrid, LayoutTemplate, Library, List, ListChecks, ListOrdered, ListPlus, ListTree,
-  Lock, LockKeyhole, LockKeyholeOpen, LockOpen, Map, MapPin, Moon, MousePointer2, MoveHorizontal, MoveRight,
+  Lock, LockKeyhole, LockKeyholeOpen, LockOpen, LogOut, Map, MapPin, Moon, MousePointer2, MoveHorizontal, MoveRight,
   Network, OctagonAlert, Package, Package2, PanelLeft, PanelRightOpen, Pause, PenTool, Pencil, Play, Plus, Puzzle,
   Printer, Radio, RadioReceiver, Redo2, Repeat, RotateCcw, RotateCw, Rows3, Save, Scaling, ScanSearch, Scroll, ScrollText, Search,
   SearchX, Settings, Shapes, Shield, SkipForward, SlidersHorizontal, SlidersVertical, Split, Square, SquareStack, SquareX,
   Stethoscope, Sun, Table, Table2, Tag, TriangleAlert, Undo2, UnfoldHorizontal, UnfoldVertical, Ungroup, Upload,
-  UserRound, Users, Workflow, X, Zap, ZoomIn, ZoomOut,
+  UserCog, UserRound, Users, Workflow, X, Zap, ZoomIn, ZoomOut,
 } satisfies Record<string, LucideIcon>;
 
 type SvgExtra = Pick<SVGProps<SVGSVGElement>, 'width' | 'height' | 'strokeWidth'>;

@@ -12,7 +12,8 @@ export default defineConfig({
   // (noncharacter-in-input-stream → HTTP 500 when the release HTML is served through the dev server). Behaviour unchanged.
   esbuild: { charset: 'ascii' },
   build: { modulePreload: { polyfill: false }, outDir: 'dist', assetsInlineLimit: 100000000, cssCodeSplit: false },
-  server: { host: '0.0.0.0', port: 5173, strictPort: true },
+  // `/api` goes to the Aurora CD server when one runs (server/run_server.sh). Without it the app runs standalone.
+  server: { host: '0.0.0.0', port: 5173, strictPort: true, proxy: { '/api': { target: 'http://127.0.0.1:8610', changeOrigin: false } } },
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],

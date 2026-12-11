@@ -1,0 +1,114 @@
+// The Aurora CD server, when there is one. Opened as a file or from a static host, the app runs standalone:
+// no sign-in, browser storage only. Served by the server, `/api/session` answers and sign-in turns on.
+import { createContext, useContext } from 'react';
+
+export interface ServerUser {
+  id: number;
+  username: string;
+  displayName: string;
+  role: 'admin' | 'user';
+  email: string;
+  team: string;
+  lang: string;
+}
+
+export type SignupMode = 'approval' | 'open' | 'closed';
+
+export interface ServerInfo {
+  version: string;
+  authOn: boolean;
+  setupNeeded: boolean;
+  signupMode: SignupMode;
+  user: ServerUser | null;
+}
+
+export interface ApiResult<T> {
+  ok: boolean;
+  status: number;
+  /** Error code from the server, such as `bad_login`. `network` when the request did not arrive. */
+  error?: string;
+  data: T;
+}
+
+const SESSION_TIMEOUT_MS = 2500;
+
+/** Every write carries this header. A page on another site cannot add it without a CORS preflight. */
+const WRITE_HEADERS = { 'Content-Type': 'application/json', 'X-Aurora-Request': '1' };
+
+export async function api<T = Record<string, unknown>>(path: string, body?: unknown): Promise<ApiResult<T>> {
+  try {
+    const res = await fetch(path, body === undefined
+      ? { credentials: 'same-origin' }
+      : { method: 'POST', credentials: 'same-origin', headers: WRITE_HEADERS, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({})) as T & { ok?: boolean; error?: string };
+    return { ok: res.ok && data.ok !== false, status: res.status, error: data.error, data };
+  } catch {
+    return { ok: false, status: 0, error: 'network', data: {} as T };
+  }
+}
+
+/** `null` means standalone: no server answered as the Aurora CD server. */
+export async function fetchServerInfo(): Promise<ServerInfo | null> {
+  if (typeof window === 'undefined' || typeof fetch !== 'function' || window.location.protocol === 'file:') return null;
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), SESSION_TIMEOUT_MS) : null;
+  try {
+    const res = await fetch('/api/session', { credentials: 'same-origin', signal: ctl?.signal });
+    if (!res.ok) return null;
+    const d = await res.json() as Partial<ServerInfo> & { server?: boolean };
+    if (d.server !== true) return null;
+    return {
+      version: String(d.version ?? ''),
+      authOn: d.authOn !== false,
+      setupNeeded: d.setupNeeded === true,
+      signupMode: d.signupMode === 'open' || d.signupMode === 'closed' ? d.signupMode : 'approval',
+      user: d.user ?? null,
+    };
+  } catch {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export interface ServerSession {
+  /** Signed-in user. `null` when standalone or when the server runs with sign-in off. */
+  user: ServerUser | null;
+  /** True when the Aurora CD server serves this page. */
+  server: boolean;
+  logout: () => Promise<void>;
+  /** Read the account again after it changed. */
+  refresh: () => Promise<void>;
+}
+
+export const STANDALONE: ServerSession = { user: null, server: false, logout: async () => {}, refresh: async () => {} };
+
+export const ServerSessionContext = createContext<ServerSession>(STANDALONE);
+
+export function useServerSession(): ServerSession {
+  return useContext(ServerSessionContext);
+}
+
+/** Wording for server error codes. The server sends codes so the screen owns the words. */
+export function errorText(code: string | undefined, wait?: number): string {
+  switch (code) {
+    case 'bad_login': return '아이디 또는 비밀번호가 맞지 않습니다.';
+    case 'locked': return `로그인 시도가 너무 많습니다. ${wait ?? 30}초 뒤에 다시 시도하세요.`;
+    case 'pending': return '가입 승인 대기 중입니다. 관리자가 승인하면 로그인할 수 있습니다.';
+    case 'rejected': return '가입이 승인되지 않았습니다. 관리자에게 문의하세요.';
+    case 'bad_username': return '아이디는 2 ~ 40자의 글자, 숫자, 점(.), 밑줄(_), 붙임표(-), @ 만 쓸 수 있습니다.';
+    case 'short_password': return '비밀번호는 8자 이상이어야 합니다.';
+    case 'bad_email': return '이메일 주소를 확인하세요.';
+    case 'email_domain': return '이 이메일 도메인으로는 가입할 수 없습니다.';
+    case 'username_taken': return '이미 쓰고 있는 아이디입니다.';
+    case 'signup_closed': return '지금은 가입을 받지 않습니다. 관리자에게 문의하세요.';
+    case 'setup_done': return '관리자 계정이 이미 있습니다. 로그인하세요.';
+    case 'setup_needed': return '먼저 관리자 계정을 만들어야 합니다.';
+    case 'bad_password': return '지금 비밀번호가 맞지 않습니다.';
+    case 'self': return '자기 계정에는 할 수 없습니다.';
+    case 'admin': return '관리자만 할 수 있습니다.';
+    case 'auth': return '로그인이 필요합니다.';
+    case 'network': return '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도하세요.';
+    default: return '처리하지 못했습니다. 다시 시도하세요.';
+  }
+}
