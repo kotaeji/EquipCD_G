@@ -55,7 +55,7 @@ describe('TURN-044 copy paste UI', () => {
     expect(u.el.querySelector('.toast')?.textContent).toContain('Unit 1개');
     expect(u.history().present.revision).toBe(rev);
 
-    await u.click(u.el.querySelector('[aria-label="프로젝트 추가"]')!);
+    await u.click(u.el.querySelector('[aria-label="새 프로젝트"]')!);
     await u.click(u.btn('빈 프로젝트'));
     expect(u.history().present.units).toHaveLength(0);
     await u.key(window, { key: 'v', ctrlKey: true });

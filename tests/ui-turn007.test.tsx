@@ -87,7 +87,7 @@ describe('TURN-007 clamp', () => {
     expect(v.theme).toBe('B');
     expect(v.panels).toEqual({ explorer: 420, library: 256, canvas: 240, run: 300 });
     kv.setItem('ecd.v1.userView', JSON.stringify({ theme: 'A', home: false }));
-    expect(loadView(kv).panels).toEqual({ explorer: 224, library: 256, canvas: 256, run: 380 });
+    expect(loadView(kv).panels).toEqual({ explorer: 240, library: 256, canvas: 256, run: 380 });
   });
 });
 
@@ -149,9 +149,9 @@ describe('TURN-007 panel resize', () => {
     const explorer = split(u.el, 'explorer');
     expect(explorer.getAttribute('role')).toBe('separator');
     expect(explorer.getAttribute('aria-orientation')).toBe('vertical');
-    expect(explorer.getAttribute('aria-valuenow')).toBe('224');
     expect(explorer.getAttribute('aria-valuemin')).toBe('180');
     expect(explorer.getAttribute('aria-valuemax')).toBe('420');
+    expect(explorer.getAttribute('aria-valuenow')).toBe('240');
     expect(parseFloat(getComputedStyle(explorer).width)).toBeGreaterThanOrEqual(6);
     expect(getComputedStyle(explorer).cursor).toBe('col-resize');
     expect(css).toMatch(/\.vsplit \{[^}]*width:\s*6px/);
@@ -159,14 +159,14 @@ describe('TURN-007 panel resize', () => {
     expect(css).toMatch(/\.vsplit:hover::after[^{]*\{[^}]*background:\s*var\(--accent\)/);
 
     await pointerDrag(explorer, 300, 340);
-    expect(explorer.getAttribute('aria-valuenow')).toBe('264');
-    expect(u.app().style.getPropertyValue('--exw')).toBe('264px');
-    await act(async () => { explorer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); });
     expect(explorer.getAttribute('aria-valuenow')).toBe('280');
+    expect(u.app().style.getPropertyValue('--exw')).toBe('280px');
+    await act(async () => { explorer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); });
+    expect(explorer.getAttribute('aria-valuenow')).toBe('296');
     await act(async () => { explorer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); });
-    expect(explorer.getAttribute('aria-valuenow')).toBe('264');
+    expect(explorer.getAttribute('aria-valuenow')).toBe('280');
     await act(async () => { explorer.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); });
-    expect(explorer.getAttribute('aria-valuenow')).toBe('224');
+    expect(explorer.getAttribute('aria-valuenow')).toBe('240');
 
     await pointerDrag(explorer, 0, 1000);
     expect(explorer.getAttribute('aria-valuenow')).toBe('420');
@@ -212,10 +212,10 @@ describe('TURN-007 panel resize', () => {
     const u = await mount();
     const before = serializeProject(u.history().present);
     await pointerDrag(split(u.el, 'explorer'), 10, 50);
-    expect(split(u.el, 'explorer').getAttribute('aria-valuenow')).toBe('264');
+    expect(split(u.el, 'explorer').getAttribute('aria-valuenow')).toBe('280');
     expect(serializeProject(u.history().present)).toBe(before);
     const saved = JSON.parse(localStorage.getItem('ecd.v1.userView')!);
-    expect(saved.panels.explorer).toBe(264);
+    expect(saved.panels.explorer).toBe(280);
     await u.click(u.btn('저장'));
     const projectKey = Object.keys(localStorage).find((k) => k.startsWith('ecd.v1.project.'))!;
     expect(localStorage.getItem(projectKey)).not.toContain('"panels"');
@@ -223,15 +223,16 @@ describe('TURN-007 panel resize', () => {
     await act(async () => { root!.unmount(); });
     root = null;
     const again = await mount({ fresh: false });
-    expect(again.app().style.getPropertyValue('--exw')).toBe('264px');
-    expect(split(again.el, 'explorer').getAttribute('aria-valuenow')).toBe('264');
+    expect(again.app().style.getPropertyValue('--exw')).toBe('280px');
+    expect(split(again.el, 'explorer').getAttribute('aria-valuenow')).toBe('280');
   });
 });
 
 describe('TURN-007 folds', () => {
   it('AC7: the Project tab keeps the equipment tree fully rendered', async () => {
     const block = css.slice(css.lastIndexOf('Project-tab tree'));
-    expect(block).toMatch(/\.app > \.explorer \{ overflow-x: hidden; overflow-y: auto; \}/);
+    expect(block).toMatch(/\.app > \.explorer \{ overflow: hidden;/);
+    expect(block).toMatch(/\.sb-tree \{[^}]*overflow:\s*auto/);
     expect(block).toMatch(/\.canvas-rail \{ flex: 0 0 auto; height: auto; min-height: auto; overflow: visible; \}/);
     expect(block).toMatch(/\.canvas-rail \.tree \{ flex: none; min-height: auto; overflow: visible; \}/);
     const u = await mount();

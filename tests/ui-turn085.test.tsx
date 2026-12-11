@@ -119,7 +119,7 @@ describe('TURN-085 tiers', () => {
     expect(v.layoutByTier.normal.runDetailsOpen).toBe(true);
     expect(v.layoutByTier.narrow.explorerOpen).toBe(false);
     expect(v.layoutByTier.narrow.propsFolded).toBe(true);
-    expect(v.layoutByTier.narrow.panels.explorer).toBe(224);
+    expect(v.layoutByTier.narrow.panels.explorer).toBe(240);
     expect(v.layoutByTier.wide.explorerOpen).toBe(true);
     expect(v.layoutByTier.wide.panels.canvas).toBe(256);
     const changed = {
@@ -168,7 +168,7 @@ describe('TURN-085 tiers', () => {
     expect(back.helpSide).toBe('right');
     expect(back.helpFolded).toBe(false);
     expect(back.explorerOpen).toBe(true);
-    expect(back.panels.explorer).toBe(224);
+    expect(back.panels.explorer).toBe(240);
     expect(back.layoutByTier.narrow.propsFolded).toBe(true);
     expect(restoreLayout(back, {
       layoutByTier: custom.layoutByTier,

@@ -22,9 +22,6 @@ interface Props {
   redo: ReactNode;
   /** Undo history. Folds into 「더 보기」 after export. */
   history: ReactNode;
-  paletteLabel: string;
-  paletteShortcut: string;
-  onPalette: () => void;
   onSave: () => void;
   exportOpen: boolean;
   onToggleExport: () => void;
@@ -38,7 +35,7 @@ interface Props {
 
 export function HeaderBar({
   viewportWidth, dirty, helpOpen, lead, undo, redo, history,
-  paletteLabel, paletteShortcut, onPalette, onSave, exportOpen, onToggleExport, onExport, onPrint, onViewSettings, onHelp,
+  onSave, exportOpen, onToggleExport, onExport, onPrint, onViewSettings, onHelp,
   fileRef, onImportFile,
 }: Props) {
   const barRef = useRef<HTMLDivElement>(null);
@@ -64,7 +61,7 @@ export function HeaderBar({
     const ro = new ResizeObserver(apply);
     ro.observe(bar);
     return () => ro.disconnect();
-  }, [viewportWidth, dirty, helpOpen, paletteShortcut]);
+  }, [viewportWidth, dirty, helpOpen]);
 
   const hidden = (id: string) => collapsed.includes(id);
   const cls = (base: string, id: string) => (hidden(id) ? `${base} header-overflow` : base);
@@ -89,9 +86,6 @@ export function HeaderBar({
         <span className="brand" aria-label={`${PRODUCT_NAME} ${APP_VERSION}`}><BrandMark /><span className="title">{PRODUCT_NAME}</span></span>
         <span className="subtitle">논리 시뮬레이션 · v{APP_VERSION}</span>
         <span className="grow" />
-        <button type="button" className="btn-main secondary cmd-open" aria-label={paletteLabel} title={paletteLabel} onClick={onPalette}>
-          <IconLabel id="palette"><span className="cmd-label">{paletteLabel}</span></IconLabel><span className="cmd-key">{paletteShortcut}</span>
-        </button>
         <button type="button" className="icon" aria-label="보기 설정" title="보기 설정" onClick={onViewSettings}><AppIcon id="view-settings" /></button>
         <button type="button" className="icon" data-help-toggle aria-expanded={helpOpen} aria-label="도움말" title="도움말" onClick={(e) => onHelp(e.currentTarget)}><AppIcon id="help" /></button>
       </header>

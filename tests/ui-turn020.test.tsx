@@ -144,7 +144,7 @@ describe('TURN-020 search inside the app', () => {
     const json = seen.json;
     const selected = () => [...el.querySelectorAll('[role="treeitem"]')].filter((n) => n.getAttribute('aria-selected') === 'true').map((n) => n.getAttribute('data-tree-id'));
     expect(selected()).toEqual([]);
-    await click(btn('Workspace', el.querySelector('[aria-label="탐색기"]')!));
+    await click(el.querySelector('#explorer-workspace')!);
     await click(btn('공통 탐색'));
     const viewBefore = localStorage.getItem('ecd.v1.userView');
     const input = searchInput(el);

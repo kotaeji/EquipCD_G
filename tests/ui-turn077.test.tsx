@@ -63,8 +63,8 @@ function region(el: Element): string | null {
   if (el.closest('.modal-bg, .toast, .itemspop, .help-panel, .tour-pop, .cmd-panel')) return null;
   if (el.closest('.header')) return 'header';
   if (el.closest('.workbar')) return 'workbar';
-  if (el.closest('.stepper')) return 'stepper';
   if (el.closest('.explorer')) return 'explorer';
+  if (el.closest('.stepper')) return 'stepper';
   if (el.closest('.statusbar')) return 'status';
   if (el.closest('.right, .libdetail, .run-conditions')) return 'props';
   if (el.closest('.workspace')) return 'center';
@@ -119,11 +119,11 @@ describe('TURN-077 focus ring and press size', () => {
 });
 
 describe('TURN-077 tab order', () => {
-  it('AC6 walks header, step bar, explorer, center, properties, then the status bar, and skips closed panes', async () => {
+  it('AC6 walks header, top bar, sidebar, center, properties, then the status bar, and skips closed panes', async () => {
     const u = await mount();
     await u.click([...u.el.querySelectorAll('button')].find((b) => (b.textContent ?? '').includes('시작하기')));
     await u.click(u.el.querySelector('.stepper [data-stepid="canvas"]'));
-    const order = ['header', 'workbar', 'stepper', 'explorer', 'center', 'props', 'status'];
+    const order = ['header', 'workbar', 'explorer', 'center', 'props', 'status'];
     const seen: string[] = [];
     for (const el of focusables(u.el)) {
       const name = region(el);

@@ -1,7 +1,7 @@
 /** TURN-002 — live dialogs for Workspace / project management (re-render with current props, unlike the static modal). */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NAME_MAX, normalizeName, type Workspace } from '../storage/workspaces';
-import { IconLabel } from './Icon';
+import { AppIcon, IconLabel } from './Icon';
 
 /** true while any dialog layer (management overlay or static confirm) is open — background shortcuts must not act */
 export const dialogOpen = () => typeof document !== 'undefined' && document.querySelector('.modal-bg') !== null;
@@ -147,10 +147,12 @@ function saveStatus(row: ProjectListRow, kv: boolean): string {
  * Open tabs come first, then saved projects of this workspace that are not already open.
  * `+` creates or imports. `…` opens the detail popup. The list itself scrolls after six rows.
  */
-export function ProjectList({ rows, kv, wsName, onActivate, onCreate, onImport, onFiles, onSwitch, onOpen, onRenameOpen, onRenameSaved, onClose, onDelete }: {
+export function ProjectList({ rows, kv, wsName, onActivate, onCreate, onImport, onFiles, onSwitch, onOpen, onRenameOpen, onRenameSaved, onClose, onDelete, afterCurrent }: {
   rows: ProjectListRow[];
   kv: boolean;
   wsName: string;
+  /** Rendered under the open project row. The step list lives here. */
+  afterCurrent?: ReactNode;
   onActivate: (row: ProjectListRow) => void;
   onCreate: (kind: 'blank' | 'sample' | 'parallel' | 'flow') => void;
   onImport: () => void;
@@ -181,8 +183,8 @@ export function ProjectList({ rows, kv, wsName, onActivate, onCreate, onImport, 
   const openDetail = (id: string, opener: HTMLElement) => { opener.focus(); setMenu(false); setDetailId(id); };
   return <div className="proj-sec" ref={box}>
     <div className="proj-head">
-      <div className="exlabel">프로젝트 ({rows.length})</div>
-      <button type="button" className="proj-add" aria-label="프로젝트 추가" aria-haspopup="menu" aria-expanded={menu} title="새 프로젝트, 가져오기" onClick={() => setMenu((v) => !v)}>+</button>
+      <div className="exlabel">프로젝트</div>
+      <button type="button" className="proj-add icon" aria-label="새 프로젝트" aria-haspopup="menu" aria-expanded={menu} title="새 프로젝트" onClick={() => setMenu((v) => !v)}><AppIcon id="new-project" /></button>
     </div>
     {menu && <div className="proj-menu" role="menu" aria-label="프로젝트 추가">
       <button type="button" role="menuitem" title="빈 프로젝트로 시작" onClick={() => pick(() => onCreate('blank'))}>빈 프로젝트</button>
@@ -193,14 +195,25 @@ export function ProjectList({ rows, kv, wsName, onActivate, onCreate, onImport, 
       <button type="button" role="menuitem" onClick={() => pick(onFiles)}>프로젝트 파일</button>
     </div>}
     <div className="proj-list" role="listbox" aria-label="프로젝트">
-      {rows.map((row) => <div key={row.id} role="option" tabIndex={0} data-project-id={row.id} data-open={row.open ? 'true' : 'false'} data-current={row.current ? 'true' : 'false'} data-dirty={row.dirty ? 'true' : 'false'}
-        aria-selected={row.current} className={`exitem ${row.current ? 'on' : ''}`} title={row.id}
-        onClick={() => onActivate(row)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onActivate(row); }}>
-        <span className="nm">{row.name}</span>
-        {row.open && !row.current && <span className="open-dot" role="img" aria-label="열림" title="열림" />}
-        {row.dirty && <span className="dirty" title="미저장" aria-label="미저장">●</span>}
-        <button type="button" className="x" aria-label={`${row.name} 프로젝트 상세`} title="프로젝트 상세" onClick={(e) => { e.stopPropagation(); openDetail(row.id, e.currentTarget); }}>…</button>
-      </div>)}
+      {(() => {
+        const at = rows.findIndex((r) => r.current);
+        const head = at < 0 ? rows : rows.slice(0, at + 1);
+        const tail = at < 0 ? [] : rows.slice(at + 1);
+        const rowEl = (row: ProjectListRow, i: number) => <div key={row.id} role="option" tabIndex={0} data-project-id={row.id} data-open={row.open ? 'true' : 'false'} data-current={row.current ? 'true' : 'false'} data-dirty={row.dirty ? 'true' : 'false'}
+          aria-selected={row.current} className={`exitem ${row.current ? 'on' : ''}`} title={row.id}
+          onClick={() => onActivate(row)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onActivate(row); }}>
+          <span className="proj-dot" data-level={String((i % 4) + 1)} aria-hidden="true" />
+          <span className="nm">{row.name}</span>
+          {row.open && !row.current && <span className="open-dot" role="img" aria-label="열림" title="열림" />}
+          {row.dirty && <span className="dirty" title="미저장" aria-label="미저장">●</span>}
+          <button type="button" className="x" aria-label={`${row.name} 프로젝트 상세`} title="프로젝트 상세" onClick={(e) => { e.stopPropagation(); openDetail(row.id, e.currentTarget); }}>…</button>
+        </div>;
+        return <>
+          {head.map((row, i) => rowEl(row, i))}
+          {at >= 0 ? afterCurrent : null}
+          {tail.length > 0 && <div className="proj-more">{tail.map((row, i) => rowEl(row, head.length + i))}</div>}
+        </>;
+      })()}
     </div>
     {detail && <Overlay className="proj-pop" title={`프로젝트 — ${detail.name}`} onClose={() => setDetailId(null)}>
       <dl className="proj-detail">

@@ -40,7 +40,7 @@ async function mount() {
   const rows = () => [...panel().querySelectorAll<HTMLElement>('.proj-list [data-project-id]')];
   const dialogs = () => [...el.querySelectorAll<HTMLElement>('[role=dialog]')];
   const top = () => dialogs()[dialogs().length - 1];
-  const openMenu = async () => { await click(btn('프로젝트 추가', panel())); return panel().querySelector('[role=menu]') as HTMLElement; };
+  const openMenu = async () => { await click(btn('새 프로젝트', panel())); return panel().querySelector('[role=menu]') as HTMLElement; };
   const openDetail = async (name: string) => { const b = btn(`${name} 프로젝트 상세`, panel()); b.focus(); await click(b); return top(); };
   return { el, click, key, type, btn, panel, rows, dialogs, top, openMenu, openDetail, history: () => seen.h! };
 }
@@ -56,9 +56,8 @@ describe('TURN-010 project tab', () => {
     const u = await mount();
     const text = u.panel().textContent ?? '';
     const at = (s: string) => text.indexOf(s);
-    expect(at('Workspace:')).toBeGreaterThanOrEqual(0);
-    expect(at('프로젝트 (')).toBeGreaterThan(at('Workspace:'));
-    expect(at('장비 구조')).toBeGreaterThan(at('프로젝트 ('));
+    expect(at('프로젝트')).toBeGreaterThanOrEqual(0);
+    expect(at('장비 구조')).toBeGreaterThan(at('프로젝트'));
     expect(text).not.toContain('저장된 프로젝트');
     expect(text).not.toContain('현재 Workspace에 저장된 프로젝트만 보입니다');
     expect(text).not.toContain('+ 빈 프로젝트');
@@ -70,8 +69,8 @@ describe('TURN-010 project tab', () => {
     expect(text).toContain('모두 펼치기');
     expect(text).toContain('모두 접기');
     expect(text).toContain('접기는 모델을 바꾸지 않습니다');
-    expect(css).toMatch(/\.proj-list \{[^}]*max-height:\s*168px/);
-    expect(css).toMatch(/\.proj-list \{[^}]*overflow:\s*auto/);
+    expect(css).toMatch(/\.proj-more \{[^}]*max-height:\s*192px/);
+    expect(css).toMatch(/\.proj-more \{[^}]*overflow:\s*auto/);
   });
 
   it('AC2: open tabs then saved projects, one row per id, with editing / open / unsaved marks', async () => {

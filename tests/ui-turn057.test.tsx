@@ -85,7 +85,7 @@ describe('TURN-057 my template UI', () => {
     await u.click(u.el.querySelector('[data-tree-id="U-S1"]')!);
     await u.click(u.el.querySelector('[data-save-template]')!);
     await u.click(u.btn('저장', u.el.querySelector('[aria-label="내 템플릿으로 저장"]')!));
-    await u.click(u.el.querySelector('[aria-label="프로젝트 추가"]')!);
+    await u.click(u.el.querySelector('[aria-label="새 프로젝트"]')!);
     await u.click(u.btn('빈 프로젝트'));
     expect(u.history().present.units).toHaveLength(0);
     const token = u.el.querySelector('.palette [data-template-id]')!;

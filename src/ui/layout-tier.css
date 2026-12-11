@@ -55,14 +55,14 @@
 }
 .app[data-width-tier="narrow"]:not(.ex-collapsed) > .explorer {
   position: absolute;
-  top: 180px;
+  top: var(--size-titlebar-h);
   bottom: 48px;
   left: 0;
-  width: var(--ex-panel, 224px);
+  width: var(--ex-panel, var(--size-sidebar-w));
   z-index: 24;
   overflow: hidden;
-  background: var(--panel);
-  border-right: 1px solid var(--border);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-default);
   box-shadow: var(--sp-1) 0 var(--sp-4) color-mix(in srgb, var(--text) 18%, transparent);
 }
 

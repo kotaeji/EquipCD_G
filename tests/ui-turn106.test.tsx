@@ -63,7 +63,8 @@ describe('TURN-106 title bar and top bar', () => {
     expect(used(tile, 'height')).toBe('24px');
     const radius = getComputedStyle(tile).borderRadius;
     expect(radius === '6px' || radius === 'var(--radius-md)').toBe(true);
-    expect(labels(header)).toEqual([PALETTE_LABEL, '보기 설정', '도움말']);
+    expect(labels(header)).toEqual(['보기 설정', '도움말']);
+    expect(header.querySelector(`[aria-label="${PALETTE_LABEL}"]`)).toBeNull();
     for (const name of ['보기 설정', '도움말']) {
       const button = u.btn(name, header);
       expect(button.getAttribute('aria-label')).toBe(name);
@@ -73,10 +74,9 @@ describe('TURN-106 title bar and top bar', () => {
       expect(used(button, 'height')).toBe('28px');
       expect(used(button.querySelector('svg')!, 'width')).toBe('16px');
     }
-    const search = u.btn(PALETTE_LABEL, header);
-    expect(search.getAttribute('title')).toBe(PALETTE_LABEL);
-    expect(search.textContent).toContain(PALETTE_LABEL);
-    expect(search.querySelector('.cmd-key')!.textContent?.trim().length).toBeGreaterThan(0);
+    const search = u.btn(PALETTE_LABEL);
+    expect(search.closest('.header')).toBeNull();
+    expect(search.closest('.explorer')).not.toBeNull();
   });
 
   it('AC2 AC3 the top bar is 48px and keeps project actions, with save filled on the right', async () => {
@@ -110,21 +110,21 @@ describe('TURN-106 title bar and top bar', () => {
   it('AC4 the shell rows read title, top, and banner heights from size tokens', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
     const shell = css.slice(css.indexOf('/* Aurora shell'));
-    expect(shell).toMatch(/grid-template-rows:\s*var\(--size-titlebar-h\)\s+var\(--size-topbar-h\)\s+var\(--size-header-banner-h\)\s+minmax\(0,\s*1fr\)\s+48px/);
+    expect(shell).toMatch(/grid-template-rows:\s*var\(--size-titlebar-h\)\s+minmax\(0,\s*1fr\)\s+48px/);
     expect(shell).toMatch(/\.app > \.header \{[^}]*height:\s*var\(--size-titlebar-h\)/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*height:\s*var\(--size-topbar-h\)/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*background:\s*var\(--bg-canvas\)/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*border-bottom:\s*1px solid var\(--border-default\)/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*overflow:\s*visible/);
     expect(shell).not.toMatch(/\.app > \.workbar \{[^}]*overflow:\s*hidden/);
-    expect(shell).toMatch(/\.app > \.stepper \{[^}]*height:\s*var\(--size-header-banner-h\)/);
+    expect(shell).toMatch(/\.app > \.workbar \{[^}]*grid-column:\s*2/);
   });
 
   it('AC5 1024 folds export then history into 더 보기, and 1440 keeps both', async () => {
     const narrow = await mount(1024);
     const header = narrow.el.querySelector('.header') as HTMLElement;
     expect(header.dataset.headerTier).toBe('compact');
-    expect(getComputedStyle(narrow.btn(PALETTE_LABEL, header).querySelector('.cmd-label')!).display).toBe('none');
+    expect(header.querySelector(`[aria-label="${PALETTE_LABEL}"]`)).toBeNull();
     const hidden = [...narrow.el.querySelectorAll<HTMLButtonElement>('.workbar [data-overflow]')].filter((b) => b.classList.contains('header-overflow')).map((b) => b.dataset.overflow);
     expect(hidden).toEqual(['undo-history', 'export-json']);
     expect(narrow.btn('저장', narrow.el.querySelector('.workbar')!).classList.contains('header-overflow')).toBe(false);
@@ -139,7 +139,7 @@ describe('TURN-106 title bar and top bar', () => {
     document.body.innerHTML = '';
     const wide = await mount(1440);
     expect(wide.el.querySelector('.header')!.getAttribute('data-header-tier')).toBe('wide');
-    expect(getComputedStyle(wide.btn(PALETTE_LABEL).querySelector('.cmd-label')!).display).not.toBe('none');
+    expect(wide.el.querySelector('.header')!.querySelector(`[aria-label="${PALETTE_LABEL}"]`)).toBeNull();
     const wideHidden = [...wide.el.querySelectorAll<HTMLButtonElement>('.workbar [data-overflow]')].filter((b) => b.classList.contains('header-overflow'));
     expect(wideHidden).toEqual([]);
     expect(wide.btn('더 보기').classList.contains('header-overflow')).toBe(true);

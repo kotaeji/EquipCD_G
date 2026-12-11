@@ -253,6 +253,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const [rightTab, setRightTab] = useState('props');
   const [subTab, setSubTab] = useState<Record<StepId, string>>({ library: 'cards', canvas: '', attributes: '', sequence: 'sequence', check: 'gap', run: '' });
   const [itemsStep, setItemsStep] = useState<StepId | null>(null);
+  const [itemsBox, setItemsBox] = useState<{ top: number; left: number; width: number } | null>(null);
   const [actionFocus, setActionFocus] = useState<string | null>(null);
   const [jumpTick, setJumpTick] = useState(0);
   const jumpRef = useRef<StepItem['jump']>(null);
@@ -273,8 +274,24 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     } else if (s !== 'run') setNextBlocker(false);
   };
   const pickRight = (k: string) => { setHelpScope('main'); setRightTab(k); };
-  const toggleItems = (s: StepId) => setItemsStep((cur) => (cur === s ? null : s));
+  const toggleItems = (s: StepId, anchor?: HTMLElement | null) => {
+    if (itemsStep === s) { setItemsStep(null); return; }
+    const el = anchor ?? document.querySelector<HTMLElement>(`[data-step-badge="${s}"]`);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      const side = document.querySelector('.explorer')?.getBoundingClientRect();
+      const left = Math.max(r.right + 8, (side?.right ?? r.right) + 8);
+      const width = Math.min(480, Math.max(220, (window.innerWidth || 1280) - left - 12));
+      const top = Math.min(Math.max(8, r.top), Math.max(8, (window.innerHeight || 800) - 240));
+      setItemsBox({ top, left, width });
+    }
+    setItemsStep(s);
+  };
   const chooseTheme = (mode: 'light' | 'dark') => { const next = mode === 'dark' ? 'B' as const : 'A' as const; setView((v) => (v.theme === next ? v : { ...v, theme: next })); };
+  const onThemeKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); chooseTheme('dark'); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); chooseTheme('light'); }
+  };
   const setBottomTab = (k: string) => {
     const map: Record<string, [StepId, string]> = { runtime: ['run', ''], material: ['sequence', 'material'], sequence: ['sequence', 'sequence'], diag: ['check', 'diag'], gap: ['check', 'gap'] };
     const m = map[k]; if (m) goStep(m[0], m[1]);
@@ -1918,6 +1935,34 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const selDev = p.devices.find((d) => d.id === selection[0]);
   const selUnitOnly = p.units.find((u) => u.id === selection[0]);
   const selCaption = selDev?.name ?? (selUnitOnly ? `${selUnitOnly.code} ${selUnitOnly.name}` : '없음');
+  const macShortcut = usesMacShortcut();
+  const paletteShortcut = shortcutText(commandById('palette')!, macShortcut);
+  const wsMark = Array.from(curWs.name.trim())[0] || 'W';
+  const onWorkspaceRow = () => {
+    if (view.explorerTab === 'workspace' && explorerOpen) openExplorerTab('project');
+    else openExplorerTab('workspace');
+  };
+  const stepList = <div className="stepper" role="navigation" aria-label="단계" data-tour="stepbar" data-sb="steps">
+    {STEPS.map((s) => {
+      const b = stepBadge(evals[s.id], confirmed[s.id]);
+      const n = s.id === 'run' ? checkRunReadiness(p).blockers.length : evals[s.id].items.length;
+      const on = !view.home && step === s.id;
+      const badgeLabel = s.id === 'run' ? `${s.no} ${s.label} ${BADGE_WORD[b]}, 차단 ${n}` : `${s.no} ${s.label} ${BADGE_WORD[b]}, 남은 항목 ${n}`;
+      return (
+        <div key={s.id} className={`st ${on ? 'on' : ''}`} data-stepid={s.id} onClick={(e) => { if ((e.target as HTMLElement).closest('[data-step-badge]')) return; goStep(s.id); }}>
+          <button type="button" className="st-go" title={`${s.no} ${s.label}`} aria-label={`${s.no} ${s.label}`} aria-current={on ? 'step' : undefined}>{s.no} <span className="st-full"><Terms text={s.label} /></span><span className="st-short">{s.short}</span></button>
+          <button type="button" className={`badge st-badge status-${WIZARD_BADGE_STATUS[b]}`} data-step-badge={s.id} data-status={WIZARD_BADGE_STATUS[b]} aria-haspopup="dialog" aria-expanded={itemsStep === s.id}
+            aria-label={badgeLabel} title={badgeLabel}
+            onClick={(e) => { e.stopPropagation(); toggleItems(s.id, e.currentTarget); }}
+            onKeyDown={(e) => onItemKey(e, () => toggleItems(s.id, e.currentTarget))}>
+            <span aria-hidden="true">{BADGE_MARK[b]}</span>
+            <span className="st-word">{BADGE_WORD[b]}</span>
+            <span className="st-count">{n}</span>
+          </button>
+        </div>
+      );
+    })}
+  </div>;
   const workspacePanel = <div className="ex-panel">
     <WorkspaceManager workspaces={reg.workspaces} activeId={reg.activeId} counts={Object.fromEntries(reg.workspaces.map((w) => [w.id, savedCount(w.id)]))}
       deleteBlock={(id) => W.deleteBlockReason(reg, id, savedCount(id))} onSwitch={requestSwitch} onCreate={createWs} onRename={renameWs} onDelete={deleteWs} disabled={!kv}
@@ -1925,30 +1970,51 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
       onSearch={() => { setGuide('search'); setView((v) => ({ ...v, home: false })); }}
       onHome={() => setView((v) => ({ ...v, home: true }))} />
   </div>;
-  const projectPanel = <div className="ex-panel">
-    <div className="proj-line"><button type="button" className="work-crumb" onClick={() => openExplorerTab('workspace')}>Workspace: {curWs.name}</button></div>
-    <ProjectList rows={projectRows} kv={!!kv} wsName={curWs.name}
-      onActivate={(row) => { if (row.tabKey) switchTab(row.tabKey); else openSaved(row.id); }}
-      onCreate={newProject} onImport={() => fileRef.current?.click()}
-      onFiles={() => { setGuide('files'); setView((v) => ({ ...v, home: false })); }}
-      onSwitch={switchTab} onOpen={openSaved} onRenameOpen={renameOpenProject} onRenameSaved={renameSaved} onClose={closeTab} onDelete={deleteSaved} />
-    <div className="canvas-rail">
-      <div className="rail-tools"><span>장비 구조</span>
-        <button type="button" className="small" aria-label="트리 모두 펼치기" onClick={() => setCollapsed([])}>모두 펼치기</button>
-        <button type="button" className="small" aria-label="트리 모두 접기" onClick={() => setCollapsed(collapseAllIds(p))}>모두 접기</button>
-      </div>
-      <div className="rail-station">Station · {p.equipment.name}</div>
-      {tree}
-      <p className="muted">선택: {selCaption}<br />접기는 모델을 바꾸지 않습니다.</p>
-    </div>
-  </div>;
-  const explorer = <aside className={`explorer ${explorerOpen ? '' : 'collapsed'}`} aria-label="Workspace / Project 탐색기">
+  const foldLabel = explorerOpen ? '탐색기 접기' : '탐색기 펼치기';
+  const explorer = <aside className={`explorer ${explorerOpen ? '' : 'collapsed'}`} aria-label="Workspace / Project 탐색기" data-tour="explorer">
     {explorerOpen && <PanelSplit kind="explorer" tier={tier} value={slice.panels.explorer} onChange={(n) => setPanel('explorer', n)} label="탐색기 너비" />}
-    <div className="exhead"><button className="small icon" onClick={toggleExplorer} aria-expanded={explorerOpen} aria-label={explorerOpen ? '탐색기 접기' : '탐색기 펼치기'} title={explorerOpen ? '탐색기 접기' : '탐색기 펼치기'}><IconLabel id="explorer" glyph={explorerOpen ? '⟨' : '⟩'} /></button>{explorerOpen && <b>탐색기</b>}</div>
-    {explorerOpen && <Tabs label="탐색기" idBase="explorer" value={view.explorerTab} onChange={openExplorerTab} tabs={[
-      { id: 'workspace', label: 'Workspace', icon: 'workspace', panel: workspacePanel },
-      { id: 'project', label: 'Project', icon: 'project', panel: projectPanel },
-    ]} />}
+    <div className="sb-top">
+      {explorerOpen ? <div className="sb-ws">
+        <button type="button" className="sb-row sb-ws-main" id="explorer-workspace" data-sb="workspace" aria-expanded={view.explorerTab === 'workspace'} aria-controls="explorer-panel-workspace" onClick={onWorkspaceRow}>
+          <span className="sb-mark" aria-hidden="true">{wsMark}</span>
+          <span className="sb-ws-name">{curWs.name}</span>
+          <AppIcon id={view.explorerTab === 'workspace' ? 'fold' : 'unfold'} />
+        </button>
+        <button type="button" className="small icon" onClick={toggleExplorer} aria-expanded={explorerOpen} aria-label={foldLabel} title={foldLabel}><IconLabel id="explorer" glyph="⟨" /></button>
+      </div> : <button type="button" className="sb-rail" onClick={toggleExplorer} aria-expanded={false} aria-label={foldLabel} title={foldLabel}><IconLabel id="explorer" glyph="⟩" /></button>}
+      <button type="button" className={explorerOpen ? 'sb-search' : 'sb-rail'} data-sb="search" aria-label={PALETTE_LABEL} title={PALETTE_LABEL} onClick={() => setPaletteOpen(true)}>
+        <AppIcon id="palette" />
+        {explorerOpen && <><span>검색</span><span className="cmd-key">{paletteShortcut}</span></>}
+      </button>
+      <button type="button" className={`sb-row sb-home${view.home ? ' on' : ''}`} data-sb="home" aria-label="홈" title="홈" aria-current={view.home ? 'page' : undefined} onClick={() => setView((v) => (v.home ? v : { ...v, home: true }))}>
+        <AppIcon id="home" />
+        {explorerOpen && <span>홈</span>}
+      </button>
+    </div>
+    {explorerOpen && <div id="explorer-panel-workspace" hidden={view.explorerTab !== 'workspace'}>{workspacePanel}</div>}
+    {explorerOpen && <div id="explorer-panel-project" className="sb-project" hidden={view.explorerTab !== 'project'}>
+      <ProjectList rows={projectRows} kv={!!kv} wsName={curWs.name} afterCurrent={stepList}
+        onActivate={(row) => { if (row.tabKey) switchTab(row.tabKey); else openSaved(row.id); }}
+        onCreate={newProject} onImport={() => fileRef.current?.click()}
+        onFiles={() => { setGuide('files'); setView((v) => ({ ...v, home: false })); }}
+        onSwitch={switchTab} onOpen={openSaved} onRenameOpen={renameOpenProject} onRenameSaved={renameSaved} onClose={closeTab} onDelete={deleteSaved} />
+      <div className="sb-tree canvas-rail" data-sb="tree">
+        <div className="rail-tools sb-sec-head"><span className="exlabel">장비 구조</span>
+          <button type="button" className="small" aria-label="트리 모두 펼치기" onClick={() => setCollapsed([])}>모두 펼치기</button>
+          <button type="button" className="small" aria-label="트리 모두 접기" onClick={() => setCollapsed(collapseAllIds(p))}>모두 접기</button>
+        </div>
+        <div className="rail-station">Station · {p.equipment.name}</div>
+        {tree}
+        <p className="muted">선택: {selCaption}<br />접기는 모델을 바꾸지 않습니다.</p>
+      </div>
+    </div>}
+    {!explorerOpen && stepList}
+    {explorerOpen && <div className="sb-foot" data-sb="theme">
+      <div className="theme-toggle" role="radiogroup" aria-label="테마" onKeyDown={onThemeKey}>
+        <button type="button" role="radio" aria-checked={appearance === 'light'} aria-label="라이트 테마" title="라이트 테마" className={appearance === 'light' ? 'on' : ''} data-theme-choice="light" onClick={() => chooseTheme('light')}>라이트</button>
+        <button type="button" role="radio" aria-checked={appearance === 'dark'} aria-label="다크 테마" title="다크 테마" className={appearance === 'dark' ? 'on' : ''} data-theme-choice="dark" onClick={() => chooseTheme('dark')}>다크</button>
+      </div>
+    </div>}
   </aside>;
   const visualToggle = <>
     <button className={view.visualMode === 'schematic' ? 'on' : ''} onClick={() => setView({ ...view, visualMode: 'schematic' })}><IconLabel id="schematic">도식</IconLabel></button>
@@ -2041,11 +2107,6 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     onDelete={requestDelete} confirmDelete={confirmDelete} onReparent={requestReparent} tab={rightTab} setTab={pickRight} visualMode={view.visualMode} />;
 
   const screen = screenOf({ home: !!view.home, step, sub, rightTab, runMode, groupBlocked: false, stationError: rt?.status === 'error' || (rt?.blockers.length ?? 0) > 0, libDetail, guide });
-  const onThemeKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); chooseTheme('dark'); }
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); chooseTheme('light'); }
-  };
-  const macShortcut = usesMacShortcut();
   const commandState: CommandState = {
     step, home: !!view.home, locked, running, paused: rt?.status === 'paused',
     idle: !rt || rt.status === 'idle', hasRuntime: !!tab.runtime,
@@ -2153,9 +2214,6 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         undo={<button className="icon" onClick={doUndo} disabled={!tab.history.past.length || locked} title={undoTooltip(tab.history)} aria-label="실행 취소"><HistoryIcon dir="undo" /></button>}
         redo={<button className="icon" onClick={doRedo} disabled={!tab.history.future.length || locked} title={redoTooltip(tab.history)} aria-label="다시 실행"><HistoryIcon dir="redo" /></button>}
         history={<HistoryMenu history={tab.history} locked={locked} open={historyOpen} onOpenChange={setHistoryOpen} onJump={doJump} />}
-        paletteLabel={PALETTE_LABEL}
-        paletteShortcut={shortcutText(commandById('palette')!, macShortcut)}
-        onPalette={() => setPaletteOpen(true)}
         onSave={doSave}
         exportOpen={exportOpen}
         onToggleExport={() => setExportOpen((v) => !v)}
@@ -2166,26 +2224,8 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         fileRef={fileRef}
         onImportFile={onImportFile}
       />
-      <div className="stepper" role="navigation" aria-label="단계" data-tour="stepbar">
-        {STEPS.map((s) => { const b = stepBadge(evals[s.id], confirmed[s.id]); const n = s.id === 'run' ? checkRunReadiness(p).blockers.length : evals[s.id].items.length; const on = !view.home && step === s.id; return (
-          <div key={s.id} className={`st ${on ? 'on' : ''}`} data-stepid={s.id} onClick={(e) => { if ((e.target as HTMLElement).closest('[data-step-badge]')) return; goStep(s.id); }}>
-            <button type="button" className="st-go" title={`${s.no} ${s.label}`} aria-label={`${s.no} ${s.label}`} aria-current={on ? 'step' : undefined}>{s.no} <span className="st-full"><Terms text={s.label} /></span><span className="st-short">{s.short}</span></button>
-            <button type="button" className={`badge st-badge status-${WIZARD_BADGE_STATUS[b]}`} data-step-badge={s.id} data-status={WIZARD_BADGE_STATUS[b]} aria-haspopup="dialog" aria-expanded={itemsStep === s.id}
-              aria-label={s.id === 'run' ? `${s.no} ${s.label} ${BADGE_WORD[b]}, 차단 ${n}` : `${s.no} ${s.label} ${BADGE_WORD[b]}, 남은 항목 ${n}`}
-              onClick={(e) => { e.stopPropagation(); toggleItems(s.id); }}
-              onKeyDown={(e) => onItemKey(e, () => toggleItems(s.id))}>
-              <span aria-hidden="true">{BADGE_MARK[b]}</span>
-              <span className="st-word">{BADGE_WORD[b]}</span>
-              <span className="st-count">{n}</span>
-            </button>
-          </div>); })}
-        <div className="theme-toggle" role="radiogroup" aria-label="테마" onKeyDown={onThemeKey}>
-          <button role="radio" aria-checked={appearance === 'light'} aria-label="라이트 테마" className={appearance === 'light' ? 'on' : ''} data-theme-choice="light" onClick={() => chooseTheme('light')}>라이트</button>
-          <button role="radio" aria-checked={appearance === 'dark'} aria-label="다크 테마" className={appearance === 'dark' ? 'on' : ''} data-theme-choice="dark" onClick={() => chooseTheme('dark')}>다크</button>
-        </div>
-      </div>
       {explorer}
-      {listEval && listMeta && <div className="itemspop" style={style} role="dialog" aria-label={`${listMeta.no} ${listMeta.label} 남은 항목`} data-items-step={listMeta.id}>
+      {listEval && listMeta && <div className="itemspop" style={{ ...style, top: itemsBox?.top ?? 88, left: itemsBox?.left ?? 248, width: itemsBox?.width ?? 420, right: 'auto' }} role="dialog" aria-label={`${listMeta.no} ${listMeta.label} 남은 항목`} data-items-step={listMeta.id}>
         <div className="row" style={{ justifyContent: 'space-between' }}><b>{listMeta.no} {listMeta.label} — 남은 항목 (실제 데이터 기준 재계산)</b><button className="small" onClick={() => setItemsStep(null)}><IconLabel id="close">닫기</IconLabel></button></div>
         {listEval.items.length === 0 && <div className="muted">남은 항목 없음</div>}
         {listEval.items.map((it, i) => <div key={i} className="item-row" data-item-kind={it.kind}>
@@ -2652,7 +2692,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         <label className="draft-toggle"><input type="checkbox" checked={view.autoDraft} onChange={(e) => setView((v) => ({ ...v, autoDraft: e.target.checked }))} />자동 임시 저장</label>
         <p className="muted">켜 두면 마지막 편집 후 5초 뒤에 이 브라우저에만 임시 저장합니다. 「저장」한 내용과 저장 목록은 바꾸지 않습니다.</p>
         <label className="draft-toggle"><input type="checkbox" data-term-hints checked={view.termHints} onChange={(e) => setView((v) => ({ ...v, termHints: e.target.checked }))} />용어 밑줄</label>
-        <p className="muted">켜 두면 제목, 탭, 단계 바, 표 머리에 용어 풀이가 붙습니다. 끄면 밑줄과 풀이가 사라집니다. 모델은 바뀌지 않습니다.</p>
+        <p className="muted">켜 두면 제목, 탭, 왼쪽 단계 목록, 표 머리에 용어 풀이가 붙습니다. 끄면 밑줄과 풀이가 사라집니다. 모델은 바뀌지 않습니다.</p>
         <label className="confirm-field">확인자 이름
           <input data-confirmer-name maxLength={60} value={view.confirmerName} aria-label="확인자 이름" onChange={(e) => setView((v) => ({ ...v, confirmerName: e.target.value.slice(0, 60) }))} />
         </label>

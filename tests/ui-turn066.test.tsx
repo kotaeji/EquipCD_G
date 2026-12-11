@@ -70,7 +70,8 @@ describe('TURN-066 find objects', () => {
   it('AC1 an empty query stays commands, and text adds object kinds', async () => {
     const u = await mount();
     await u.click(u.btn('시작하기'));
-    expect(u.btn(PALETTE_LABEL)!.textContent).toContain(PALETTE_LABEL);
+    expect(u.btn(PALETTE_LABEL)!.getAttribute('aria-label')).toBe(PALETTE_LABEL);
+    expect(u.btn(PALETTE_LABEL)!.textContent).toContain('검색');
     await u.key(window, { key: 'k', ctrlKey: true });
     expect(u.palette()!.querySelector('[data-object]')).toBeNull();
     expect(u.palette()!.querySelector('[data-find-section]')).toBeNull();

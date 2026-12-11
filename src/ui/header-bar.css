@@ -8,18 +8,6 @@
 .app > .workbar button.header-overflow,
 .app > .workbar button.hist-open.header-overflow { display: none; }
 
-/* Below 1280 the command search keeps its name for assistive tech and shows only the icon. */
-.app > .header[data-header-tier="compact"] button.cmd-open {
-  width: var(--size-control-h);
-  min-width: var(--size-control-h);
-  padding: 0;
-  justify-content: center;
-}
-.app > .header[data-header-tier="compact"] button.cmd-open .cmd-label,
-.app > .header[data-header-tier="compact"] button.cmd-open .cmd-key {
-  display: none;
-}
-
 /* Project name ellipsizes first. Workspace, rev, the save chip, and the action row stay whole. */
 .app > .workbar .work-lead {
   display: flex;
