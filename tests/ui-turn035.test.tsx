@@ -339,7 +339,7 @@ describe('TURN-035 unified run layout', () => {
     const u = await mount();
     const app = () => u.el.querySelector('.app') as HTMLElement;
     const width = () => app().style.getPropertyValue('--exw');
-    expect(width()).toBe('224px');
+    expect(width()).toBe('240px');
     await u.click(u.el.querySelector('.stepper [data-stepid="canvas"]')!);
     await u.click(u.btn('탐색기 접기'));
     expect(app().className).toContain('ex-collapsed');
@@ -353,7 +353,7 @@ describe('TURN-035 unified run layout', () => {
     expect(width()).toBe('40px');
     expect(u.el.querySelector('.run-canvas .run-stage')).not.toBeNull();
     await u.click(u.btn('탐색기 펼치기'));
-    expect(width()).toBe('224px');
+    expect(width()).toBe('240px');
     expect(u.el.querySelector('[aria-label="탐색기 접기"]')!.getAttribute('aria-expanded')).toBe('true');
     await u.click(u.btn('탐색기 접기'));
     expect(loadView(localStorage).explorerOpen).toBe(false);

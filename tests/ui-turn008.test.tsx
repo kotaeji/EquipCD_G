@@ -78,21 +78,21 @@ describe('TURN-008 shared tabs', () => {
 });
 
 describe('TURN-008 explorer', () => {
-  it('AC1 AC3: Workspace then Project, click and arrows swap the visible panel, Project holds the project tools and the tree', async () => {
+  it('AC1 AC3: the workspace row opens workspace content and a second press returns to the project list', async () => {
     const u = await mount();
-    const tabs = [...u.el.querySelectorAll('.explorer [role=tab]')];
-    expect(tabs.map((t) => t.textContent)).toEqual(['Workspace', 'Project']);
-    expect(u.tab('project').getAttribute('aria-selected')).toBe('true');
+    expect(u.el.querySelector('.explorer [role=tablist]')).toBeNull();
+    const row = u.el.querySelector('#explorer-workspace') as HTMLButtonElement;
+    expect(row.getAttribute('aria-expanded')).toBe('false');
     expect(u.panel('project').hasAttribute('hidden')).toBe(false);
     expect(u.panel('workspace').hasAttribute('hidden')).toBe(true);
-    expect(u.panel('project').textContent).toContain('Workspace:');
-    expect(u.panel('project').textContent).toContain('프로젝트 (');
+    expect(u.panel('project').textContent).toContain('프로젝트');
     expect(u.panel('project').textContent).toContain('장비 구조');
     expect(u.panel('project').textContent).not.toContain('저장된 프로젝트');
     expect(u.panel('project').textContent).not.toContain('+ 빈 프로젝트');
     expect(u.panel('project').querySelector('[role=tree]')).not.toBeNull();
+    expect(u.panel('project').querySelector('.stepper')).not.toBeNull();
     expect(u.panel('project').textContent).toContain('모두 펼치기');
-    await u.click(u.btn('프로젝트 추가', u.panel('project')));
+    await u.click(u.btn('새 프로젝트', u.panel('project')));
     const menu = u.panel('project').querySelector('[role=menu]')!;
     expect(menu.textContent).toContain('빈 프로젝트');
     expect(menu.textContent).toContain('5공정 예제');
@@ -100,8 +100,8 @@ describe('TURN-008 explorer', () => {
     expect(menu.textContent).toContain('JSON 가져오기');
     expect(menu.textContent).toContain('프로젝트 파일');
     await u.key(menu, 'Escape');
-    await u.click(u.tab('workspace'));
-    expect(u.tab('workspace').getAttribute('aria-selected')).toBe('true');
+    await u.click(row);
+    expect(row.getAttribute('aria-expanded')).toBe('true');
     expect(u.panel('workspace').hasAttribute('hidden')).toBe(false);
     expect(u.panel('project').hasAttribute('hidden')).toBe(true);
     expect(u.panel('workspace').textContent).toContain('이 브라우저의 작업 묶음. 다른 PC와 자동 공유되지 않습니다.');
@@ -109,11 +109,10 @@ describe('TURN-008 explorer', () => {
     expect(u.panel('workspace').textContent).toContain('파일 묶음');
     expect(u.panel('workspace').textContent).toContain('공통 탐색');
     expect(u.panel('workspace').textContent).toContain('작업 시작 화면');
-    await u.key(u.tab('workspace'), 'ArrowRight');
-    expect(u.tab('project').getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(u.tab('project'));
-    await u.key(u.tab('project'), 'ArrowLeft');
-    expect(u.tab('workspace').getAttribute('aria-selected')).toBe('true');
+    await u.click(row);
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(u.panel('project').hasAttribute('hidden')).toBe(false);
+    expect(u.panel('workspace').hasAttribute('hidden')).toBe(true);
   });
 
   it('AC5: the work line shows Workspace, Project, rev, and flips between 저장됨 and ● 저장 안 됨', async () => {
@@ -144,16 +143,18 @@ describe('TURN-008 explorer', () => {
     expect(chip().textContent).toBe('저장됨');
     expect(dot()).toBeNull();
     await u.click(bar.querySelectorAll('.work-crumb')[0]);
-    expect(u.tab('workspace').getAttribute('aria-selected')).toBe('true');
+    expect(u.el.querySelector('#explorer-workspace')!.getAttribute('aria-expanded')).toBe('true');
+    expect(u.panel('workspace').hasAttribute('hidden')).toBe(false);
     await u.click(bar.querySelectorAll('.work-crumb')[1]);
-    expect(u.tab('project').getAttribute('aria-selected')).toBe('true');
+    expect(u.panel('project').hasAttribute('hidden')).toBe(false);
+    expect(u.el.querySelector('#explorer-workspace')!.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('AC7: the explorer tab stays after a remount and is not written into the project JSON', async () => {
     const u = await mount();
     const before = serializeProject(u.history().present);
     expect(loadView(localStorage).explorerTab).toBe('project');
-    await u.click(u.tab('workspace'));
+    await u.click(u.el.querySelector('#explorer-workspace')!);
     expect(JSON.parse(localStorage.getItem('ecd.v1.userView')!).explorerTab).toBe('workspace');
     expect(serializeProject(u.history().present)).toBe(before);
     expect(before).not.toContain('explorerTab');
@@ -163,7 +164,7 @@ describe('TURN-008 explorer', () => {
     await act(async () => { root!.unmount(); });
     root = null;
     const again = await mount({ fresh: false });
-    expect(again.tab('workspace').getAttribute('aria-selected')).toBe('true');
+    expect(again.el.querySelector('#explorer-workspace')!.getAttribute('aria-expanded')).toBe('true');
     expect(again.panel('project').hasAttribute('hidden')).toBe(true);
     expect(loadView(localStorage).explorerTab).toBe('workspace');
   });

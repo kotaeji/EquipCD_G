@@ -90,6 +90,7 @@ export const COMMAND_ICONS = {
   tour: 'Compass',
   shortcuts: 'Keyboard',
   palette: 'Search',
+  home: 'Home',
 
   props: 'PanelRightOpen',
   'props-view': 'Eye',

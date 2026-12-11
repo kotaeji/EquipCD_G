@@ -1,6 +1,6 @@
 /* TURN-056 help dock. TURN-069: beside the workspace from 1440, overlay below that. */
 .app.help-open[data-help-layout="beside"] {
-  grid-template-columns: var(--exw, 224px) minmax(0, 1fr) 320px;
+  grid-template-columns: var(--exw, var(--size-sidebar-w)) minmax(0, 1fr) 320px;
 }
 .help-panel {
   box-sizing: border-box;
@@ -26,7 +26,7 @@
   outline-offset: 2px;
 }
 .app[data-help-layout="beside"] > .help-panel {
-  grid-row: 4;
+  grid-row: 2;
   grid-column: 3;
   position: relative;
   width: 320px;
@@ -34,7 +34,7 @@
 .app[data-help-layout="overlay"] > .help-panel {
   position: fixed;
   z-index: 35;
-  top: 180px;
+  top: calc(var(--size-titlebar-h) + var(--size-topbar-h));
   right: 0;
   bottom: 48px;
   left: auto;

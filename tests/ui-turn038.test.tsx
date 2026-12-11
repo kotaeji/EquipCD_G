@@ -108,8 +108,7 @@ describe('TURN-038 step badges', () => {
   it('AC1 AC2 the six badges show a status word and a count, and the bar does not scroll', async () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
     const rule = css.slice(css.lastIndexOf('/* TURN-038'));
-    expect(rule).toMatch(/\.app > \.stepper \{ overflow: hidden;/);
-    expect(rule).toMatch(/\.app > \.stepper \.st \.badge \{[^}]*position: static/);
+    expect(rule).toMatch(/\.explorer \.stepper \.st \.badge \{[^}]*position: static/);
     expect(rule).not.toMatch(/clip:\s*rect/);
     const u = await mount();
     await u.click(u.btn('시작하기'));
@@ -123,7 +122,8 @@ describe('TURN-038 step badges', () => {
       expect(badge.querySelector('.st-count')!.textContent).toMatch(/^\d+$/);
       expect(badge.textContent).toContain(word);
     }
-    expect(u.el.querySelector('.stepper .theme-toggle')).not.toBeNull();
+    expect(u.el.querySelector('.explorer .sb-foot .theme-toggle')).not.toBeNull();
+    expect(u.el.querySelector('.stepper .theme-toggle')).toBeNull();
   });
 
   it('AC3 a badge opens that step’s list and leaves the current step', async () => {

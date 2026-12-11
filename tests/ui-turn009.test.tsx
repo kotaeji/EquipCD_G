@@ -180,6 +180,6 @@ describe('TURN-009 layout tabs', () => {
     expect(again.tab('diagram').getAttribute('aria-selected')).toBe('true');
     expect(again.panel('board').hasAttribute('hidden')).toBe(true);
     expect(loadView(localStorage).layoutTab).toBe('diagram');
-    expect(again.el.querySelector('#explorer-tab-project')!.getAttribute('aria-selected')).toBe('true');
+    expect(again.el.querySelector('#explorer-panel-project')!.hasAttribute('hidden')).toBe(false);
   });
 });

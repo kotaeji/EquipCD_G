@@ -67,12 +67,17 @@ describe('TURN-069 header', () => {
     const top = workbar(u.el);
     expect(bar.dataset.headerTier).toBe('compact');
     expect(bar.querySelector('.brand .title')!.textContent).toBe('Aurora Concept Designer');
-    for (const label of [PALETTE_LABEL, '보기 설정', '도움말']) {
+    for (const label of ['보기 설정', '도움말']) {
       const button = u.btn(label, bar);
       expect(button, label).toBeTruthy();
       expect(button.classList.contains('header-overflow')).toBe(false);
       expect(button.hidden).toBe(false);
     }
+    const search = u.btn(PALETTE_LABEL, u.el.querySelector('.explorer')!);
+    expect(search, PALETTE_LABEL).toBeTruthy();
+    expect(search.closest('.header')).toBeNull();
+    expect(search.classList.contains('header-overflow')).toBe(false);
+    expect(search.hidden).toBe(false);
     for (const label of ['저장', '실행 취소', '다시 실행']) {
       const button = u.btn(label, top);
       expect(button, label).toBeTruthy();

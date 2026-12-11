@@ -175,7 +175,7 @@ describe('TURN-055 bundle screen', () => {
     await act(async () => { root!.render(<App onHistory={(h) => { seen.h = h; }} />); });
     const click = async (node: Element) => { await act(async () => { node.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); };
     const find = (label: string, scope: ParentNode = el) => [...scope.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === label)!;
-    await click(el.querySelector('#explorer-tab-workspace')!);
+    await click(el.querySelector('#explorer-workspace')!);
     await click(find('파일 묶음'));
     expect(el.textContent).not.toContain('준비 중');
     const projectsBefore = localStorage.getItem(PROJECT_KEY('prj-in'));
@@ -188,7 +188,7 @@ describe('TURN-055 bundle screen', () => {
     const closeFresh = find('닫고 전환');
     if (closeFresh) await click(closeFresh);
     await click(find('닫기'));
-    await click(el.querySelector('#explorer-tab-project')!);
+    await click(el.querySelector('.workbar [data-project-name]')!);
     expect(el.querySelector('.save-chip')!.textContent).toBe('저장됨');
     expect(el.textContent).toContain('들어온 설계');
     const detailBtn = el.querySelector('[aria-label="들어온 설계 프로젝트 상세"]') as HTMLButtonElement;

@@ -206,7 +206,7 @@ describe('TURN-047 autosave and recovery', () => {
     const u = await mount();
     await u.rename('첫째 작업');
     await advance(DRAFT_DELAY_MS);
-    await u.click(u.btn('프로젝트 추가'));
+    await u.click(u.btn('새 프로젝트'));
     await u.click(u.btn('5공정 예제'));
     await u.rename('둘째 작업');
     await advance(DRAFT_DELAY_MS);
@@ -249,7 +249,7 @@ describe('TURN-047 autosave and recovery', () => {
     await u.save();
     const savedId = u.history().present.id;
     const savedName = u.history().present.name;
-    await u.click(u.btn('프로젝트 추가'));
+    await u.click(u.btn('새 프로젝트'));
     await u.click(u.btn('빈 프로젝트'));
     await u.click(u.btn(`${savedName} 프로젝트 상세`));
     await u.click(u.btn(`${savedName} 닫기`));
@@ -347,7 +347,7 @@ describe('TURN-047 autosave and recovery', () => {
       await advance(DRAFT_DELAY_MS);
       expect(draftKeys()).toHaveLength(1);
 
-      await u.click(u.btn('프로젝트 추가'));
+      await u.click(u.btn('새 프로젝트'));
       await u.click(u.btn('5공정 예제'));
       await u.rename('둘째 탭');
       await advance(DRAFT_DELAY_MS);

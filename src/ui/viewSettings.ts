@@ -108,7 +108,7 @@ export type LayoutTab = 'board' | 'diagram';
 export type RunDetailsTab = 'summary' | 'log' | 'signals' | 'timing';
 export interface PanelWidths { explorer: number; library: number; canvas: number; run: number }
 export const PANEL_LIMITS: Record<PanelKey, { min: number; max: number; def: number }> = {
-  explorer: { min: 180, max: 420, def: 224 },
+  explorer: { min: 180, max: 420, def: 240 },
   library: { min: 240, max: 560, def: 256 },
   canvas: { min: 240, max: 560, def: 256 },
   run: { min: 240, max: 560, def: 380 },

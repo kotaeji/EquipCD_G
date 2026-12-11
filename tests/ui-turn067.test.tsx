@@ -119,7 +119,7 @@ describe('TURN-067 history list UI', () => {
     await u.click(u.btn('신호 기다림 추가'));
     await u.openList();
     expect(u.rows().some((row) => row.getAttribute('data-history-label') === '신호 기다림 추가')).toBe(true);
-    await u.click(u.el.querySelector('[aria-label="프로젝트 추가"]'));
+    await u.click(u.el.querySelector('[aria-label="새 프로젝트"]'));
     await u.click(u.btn('빈 프로젝트'));
     await u.openList();
     expect(u.rows().map((row) => row.getAttribute('data-history-label'))).toEqual(['처음']);
