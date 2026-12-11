@@ -26,7 +26,8 @@ button { appearance: none; background-color: var(--panel); border: 1px solid var
 button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button.on { background-color: var(--selected); border-color: var(--accent); color: var(--accent); font-weight: 600; }
-button.primary { background-color: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button.primary { background-color: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
+button.primary:hover:not(:disabled) { background-color: color-mix(in srgb, black 8%, var(--accent-fill)); border-color: color-mix(in srgb, black 8%, var(--accent-fill)); }
 button.small { height: 22px; padding: 1px var(--sp-1); font-size: var(--fs-xs); }
 button.danger { color: var(--danger); }
 input, select, textarea { background: var(--canvas); border: 1px solid var(--border); border-radius: 4px; padding: 3px var(--sp-1); height: 26px; }
@@ -161,10 +162,10 @@ body { font-size: var(--fs-md); line-height: 1.4; -webkit-font-smoothing: antial
 .app > .statusbar { grid-row: 4; grid-column: 1 / 3; overflow: hidden; white-space: nowrap; }
 .header { gap: var(--sp-2); padding: 0 var(--sp-3); min-width: 0; }
 .header .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
-/* TURN-016: white tile, crimson mark. Colors follow header tokens, not a hardcoded hex. */
-.header .brand .logo-tile { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border: none; border-radius: 7px; background: var(--header-fg); }
-.header .brand .logo-tile svg { display: block; width: 22px; height: 22px; flex: none; stroke: var(--header-bg); }
-.header .brand .logo-tile svg .dot { fill: var(--header-bg); }
+/* TURN-105: crimson tile, white mark. Brand is the only crimson; the header itself uses titlebar tokens. */
+.header .brand .logo-tile { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border: none; border-radius: 7px; background: var(--brand); }
+.header .brand .logo-tile svg { display: block; width: 22px; height: 22px; flex: none; stroke: var(--text-on-accent); }
+.header .brand .logo-tile svg .dot { fill: var(--text-on-accent); }
 .header .title { font-size: var(--fs-md); font-weight: 650; letter-spacing: .1px; }
 .header .crumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); color: var(--text); }
 /* focus & interaction */
@@ -271,7 +272,7 @@ details.history summary { cursor: pointer; color: var(--muted); font-size: var(-
 .header .save-hint { color: var(--text); }
 button.btn-main { height: 44px; padding: 0 var(--sp-4); border-radius: 6px; font-size: var(--fs-md); font-weight: 700; }
 button.btn-main.secondary { background-color: var(--selected); color: var(--text); border-color: var(--border); }
-button.btn-main.primary { background-color: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+button.btn-main.primary { background-color: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
 button.btn-main:disabled { opacity: .5; }
 .tabbar .ptab { height: 44px; padding: 0 var(--sp-4); border-radius: 6px; background: var(--panel); border: 1px solid transparent; font-size: var(--fs-md); }
 .tabbar .ptab.on { background: var(--selected); color: var(--text); font-weight: 400; }
@@ -333,24 +334,14 @@ table.export-diff th, table.export-diff td { height: auto; font-size: var(--fs-s
 .tree .twisty img { width: 16px; height: 16px; display: block; }
 .statusbar b { color: var(--muted); font-weight: 400; }
 .statusbar .btn-main { height: 44px; }
-/* Light controls follow the theme tokens. Dark keeps its own literals so a chip does not linger on the other palette. */
-.app[data-appearance="light"] button.primary,
-.app[data-appearance="light"] button.btn-main.primary { background-color: var(--accent); color: var(--on-accent); }
-.app[data-appearance="dark"] button.primary,
-.app[data-appearance="dark"] button.btn-main.primary { background-color: #42d6cc; color: #102c2d; }
-.app[data-appearance="light"] button.btn-main.secondary { background-color: var(--selected); color: var(--text); }
-.app[data-appearance="dark"] button.btn-main.secondary { background-color: #203d4c; color: #eff5fd; }
-.app[data-appearance="light"] .theme-toggle button[data-theme-choice="light"] { background-color: var(--theme-light-bg); color: var(--theme-light-fg); }
-.app[data-appearance="light"] .theme-toggle button[data-theme-choice="dark"] { background-color: var(--theme-dark-bg); color: var(--theme-dark-fg); }
-.app[data-appearance="dark"] .theme-toggle button[data-theme-choice="light"] { background-color: #19283a; color: #eff5fd; }
-.app[data-appearance="dark"] .theme-toggle button[data-theme-choice="dark"] { background-color: #42d6cc; color: #102c2d; }
 .app .ws-canvas { grid-template-columns: minmax(0, 1fr) 256px; grid-template-rows: minmax(0, 1fr); }
 .app .ws-canvas > .stage { grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; overflow: auto; padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); background: var(--bg); }
 .app .ws-canvas > .right { grid-column: 2; grid-row: 1; width: 256px; overflow: auto; }
 .stage-title { margin: 0; font-size: var(--fs-h1); font-weight: 700; line-height: 1.55; }
 .tool-pills { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
 .tool-pills > button, .zoom-pill { height: 44px; border-radius: 6px; font-size: var(--fs-md); font-weight: 700; }
-.tool-pills > button.on { background-color: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tool-pills > button.on { background-color: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
+.tool-pills > button.on:hover:not(:disabled) { background-color: color-mix(in srgb, black 8%, var(--accent-fill)); border-color: color-mix(in srgb, black 8%, var(--accent-fill)); }
 .tool-pills > button:not(.on) { background-color: var(--selected); color: var(--text); }
 .zoom-pill { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-2); background: var(--selected); border: 1px solid var(--border); }
 .zoom-pill button { height: 32px; border: 0; background: transparent; width: 28px; }
@@ -411,28 +402,17 @@ table.grid.plain td, table.grid.plain th { font-size: var(--fs-md); height: 46px
   .libws { grid-template-columns: minmax(0, 1fr) 256px; }
 }
 
-/* TURN-004: 헤더만 브랜드색. 라이트, 다크, 저장값 C가 같은 토큰을 쓴다. 헤더 밖 버튼은 이 블록에 없다. */
+/* TURN-105: header uses titlebar tokens. Buttons follow the same color rules as outside the header. */
 .app > .header {
-  --focus: #FFFFFF;
   background: var(--header-bg);
   color: var(--header-fg);
-  border-bottom: 1px solid #7A0027;
+  border-bottom: 1px solid var(--header-border);
 }
 .header .title { color: var(--header-fg); }
 .header .subtitle,
 .header .save-hint { color: var(--header-muted); }
-.app > .header button.btn-main.primary {
-  background-color: #FFFFFF;
-  color: #A20034;
-  border-color: #FFFFFF;
-}
-.app > .header button.btn-main.secondary {
-  background-color: transparent;
-  color: #FFFFFF;
-  border-color: #FFFFFF;
-}
 .app > .header button.icon {
-  color: #FFFFFF;
+  color: var(--text);
   background-color: transparent;
   border-color: transparent;
   box-sizing: border-box;
@@ -452,34 +432,12 @@ table.grid.plain td, table.grid.plain th { font-size: var(--fs-md); height: 46px
   height: 24px;
   flex: none;
 }
-.app > .header button:disabled { opacity: .5; }
-.app > .header button.icon:disabled {
-  opacity: 1;
-  color: #F5D6DE;
-}
-.app > .header button:hover:not(:disabled) {
-  border-color: #FFFFFF;
-}
-.app > .header button.btn-main.primary:hover:not(:disabled) {
-  background-color: #F5D6DE;
-  color: #A20034;
-  border-color: #FFFFFF;
-}
-.app > .header button.btn-main.secondary:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, .12);
-  color: #FFFFFF;
-  border-color: #FFFFFF;
-}
-.app > .header button.icon:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, .12);
-  border-color: transparent;
-}
 .header :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-/* TURN-008: underline tabs (shared), work line, unsaved mark. Header save stays white, so its dot is a fixed brown. */
+/* TURN-008: underline tabs (shared), work line, unsaved mark. The save dot sits on the filled button. */
 .ui-tabs { display: flex; flex-shrink: 0; border-bottom: 1px solid var(--border); background: var(--panel); }
 .ui-tabs [role="tab"] {
   flex: 1; margin: 0; height: 36px; padding: 0 var(--sp-2);
@@ -509,7 +467,7 @@ table.grid.plain td, table.grid.plain th { font-size: var(--fs-md); height: 46px
 .save-chip.dirty { color: var(--warning); }
 .save-chip.saved { color: var(--muted); }
 .app > .header button.btn-main.primary { position: relative; }
-.save-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #8b4800; }
+.save-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--on-accent); }
 
 /* TURN-005 canvas — tokens only; the shadow literals below are the only new colors. */
 .diagram-canvas .rf-host,

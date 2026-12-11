@@ -8,9 +8,6 @@ const lum = (hex: string) => {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-const HEADER = { bg: '#A20034', fg: '#FFFFFF', muted: '#F5D6DE', border: '#FFFFFF' };
-const hex = (v: string) => v.toUpperCase();
-
 describe('theme colors', () => {
   it('base text color is applied on .app (where theme vars live), not only on body', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
@@ -27,44 +24,34 @@ describe('theme colors', () => {
         expect(ratio(v.muted, bg)).toBeGreaterThanOrEqual(3);
         expect(ratio(v.accent, bg)).toBeGreaterThanOrEqual(3);
       }
-      expect(ratio(v['on-accent'], v.accent)).toBeGreaterThanOrEqual(3);
+      const fill = v['accent-fill'] ?? v.accent;
+      expect(ratio(v['on-accent'], fill)).toBeGreaterThanOrEqual(3);
       expect(v.scheme).toBe(t === 'B' ? 'dark' : 'light');
     });
-    it(`theme ${t}: header tokens are the same brand colors and clear the header background`, () => {
+    it(`theme ${t}: header text clears the header background at 4.5:1`, () => {
       const v = THEMES[t].vars;
-      expect(hex(v['header-bg'])).toBe(HEADER.bg);
-      expect(hex(v['header-fg'])).toBe(HEADER.fg);
-      expect(hex(v['header-muted'])).toBe(HEADER.muted);
-      expect(hex(v['header-border'])).toBe(HEADER.border);
-      // AC2: product name and muted header text sit on the header background.
       expect(ratio(v['header-fg'], v['header-bg'])).toBeGreaterThanOrEqual(4.5);
       expect(ratio(v['header-muted'], v['header-bg'])).toBeGreaterThanOrEqual(4.5);
-      // Button edge and the white focus outline use the same white as header-border.
-      expect(ratio(v['header-border'], v['header-bg'])).toBeGreaterThanOrEqual(3);
-      // Active white labels (secondary, icon) on the header background.
-      expect(ratio('#FFFFFF', v['header-bg'])).toBeGreaterThanOrEqual(4.5);
-      // Save label is brand-on-white, then brand-on-#F5D6DE while hovered. Measured against the button fill.
-      expect(ratio('#A20034', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
-      expect(ratio('#A20034', '#F5D6DE')).toBeGreaterThanOrEqual(4.5);
     });
   }
 
-  it('AC8: header focus ring is a white 2px outline with 2px offset, and the global accent ring stays', () => {
+  it('header focus ring matches the global focus ring, and header rules contain no hex', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
     const block = css.match(/\.header :focus-visible \{[\s\S]*?\}/)?.[0] ?? '';
     expect(block).toMatch(/outline:\s*2px solid var\(--focus\)/);
     expect(block).toMatch(/outline-offset:\s*2px/);
     expect(block).not.toMatch(/--accent/);
-    expect(css).toMatch(/\.app > \.header \{\s*--focus:\s*#FFFFFF/);
     expect(css).toMatch(/:where\(button, a, select, input, textarea, \[tabindex\]\):focus-visible \{ outline: 2px solid var\(--focus\); outline-offset: 2px/);
     const headerRule = css.slice(css.lastIndexOf('.app > .header {'));
     expect(headerRule).toMatch(/background:\s*var\(--header-bg\)/);
     expect(headerRule).toMatch(/color:\s*var\(--header-fg\)/);
-    expect(headerRule).toMatch(/border-bottom:\s*1px solid #7A0027/);
-    expect(css).toMatch(/\.app\[data-appearance="light"\] button\.btn-main\.primary \{ background-color: var\(--accent\); color: var\(--on-accent\); \}/);
-    expect(css).toMatch(/\.app\[data-appearance="dark"\] button\.btn-main\.primary \{ background-color: #42d6cc; color: #102c2d; \}/);
-    expect(css).toMatch(/\.app\[data-appearance="light"\] button\.btn-main\.secondary \{ background-color: var\(--selected\); color: var\(--text\); \}/);
-    expect(css).toMatch(/\.app\[data-appearance="dark"\] button\.btn-main\.secondary \{ background-color: #203d4c; color: #eff5fd; \}/);
+    expect(headerRule).toMatch(/border-bottom:\s*1px solid var\(--header-border\)/);
+    expect(headerRule).not.toMatch(/--focus:\s*#/);
+    const headerBlock = css.slice(css.indexOf('/* TURN-105: header'), css.indexOf('/* TURN-008'));
+    expect(headerBlock).not.toMatch(/#[0-9A-Fa-f]{3,8}/);
+    expect(css).not.toMatch(/#42d6cc/i);
+    expect(css).toMatch(/button\.btn-main\.primary \{ background-color: var\(--accent-fill\); color: var\(--on-accent\); border-color: var\(--accent-fill\); \}/);
+    expect(css).toMatch(/button\.btn-main\.secondary \{ background-color: var\(--selected\); color: var\(--text\); border-color: var\(--border\); \}/);
   });
 
   it('AC8 canvas: node text ≥ 4.5:1 and port/edge colors ≥ 3:1 on panel and canvas', () => {
@@ -99,9 +86,12 @@ describe('theme colors', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
     const chip = css.match(/\.save-chip\.dirty \{[^}]*\}/)?.[0] ?? '';
     expect(chip).toMatch(/color:\s*var\(--warning\)/);
-    // The header save button is white in both themes, so its dot is a fixed brown rather than the dark-theme warning.
-    expect(css).toMatch(/\.save-dot \{[^}]*background:\s*#8b4800/);
-    expect(ratio('#8b4800', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    // The save dot sits on the filled button, so it uses the on-accent ink.
+    expect(css).toMatch(/\.save-dot \{[^}]*background:\s*var\(--on-accent\)/);
+    for (const t of ['A', 'B'] as const) {
+      const v = THEMES[t].vars;
+      expect(ratio(v['on-accent'], v['accent-fill']), `${t} save dot`).toBeGreaterThanOrEqual(3);
+    }
     for (const t of ['A', 'B'] as const) {
       const v = THEMES[t].vars;
       expect(ratio(v.warning, v.bg), `${t} warning on bg`).toBeGreaterThanOrEqual(4.5);
@@ -109,22 +99,17 @@ describe('theme colors', () => {
     }
   });
 
-  it('header icon buttons are transparent with white text, and hover rules do not draw an outline', () => {
+  it('header icon buttons are transparent with text color, and the header block has no hex', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
-    const header = css.slice(css.lastIndexOf('/* TURN-004'));
+    const header = css.slice(css.lastIndexOf('/* TURN-105: header'), css.indexOf('/* TURN-008'));
     const icon = header.match(/\.app > \.header button\.icon \{[\s\S]*?\}/)?.[0] ?? '';
-    expect(icon).toMatch(/color:\s*#FFFFFF/);
+    expect(icon).toMatch(/color:\s*var\(--text\)/);
     expect(icon).toMatch(/background-color:\s*transparent/);
     expect(icon).toMatch(/border-color:\s*transparent/);
-    const iconHover = header.match(/\.app > \.header button\.icon:hover:not\(:disabled\) \{[\s\S]*?\}/)?.[0] ?? '';
-    expect(iconHover).toMatch(/background-color:\s*rgba\(255,\s*255,\s*255,\s*\.12\)/);
-    expect(iconHover).toMatch(/border-color:\s*transparent/);
-    const hoverBlocks = [...header.matchAll(/:hover:not\(:disabled\) \{[\s\S]*?\}/g)].map((m) => m[0]);
-    expect(hoverBlocks.length).toBeGreaterThanOrEqual(4);
-    for (const block of hoverBlocks) expect(block).not.toMatch(/outline/);
+    expect(header).not.toMatch(/#[0-9A-Fa-f]{3,8}/);
     expect(header).toMatch(/\.header :focus-visible \{[\s\S]*?outline:\s*2px solid var\(--focus\)/);
     expect(header).toMatch(/\.header :focus-visible \{[\s\S]*?outline-offset:\s*2px/);
-    expect(header).toMatch(/--focus:\s*#FFFFFF/);
+    expect(header).not.toMatch(/--focus:\s*#/);
   });
 
   it('TURN-091 material kind colors clear the background at 3:1 and the text at 4.5:1', () => {

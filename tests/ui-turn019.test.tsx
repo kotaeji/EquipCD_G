@@ -14,8 +14,6 @@ import { THEMES } from '../src/ui/viewSettings';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const PANEL = '#19283a';
-const SELECTED = '#203d4c';
 const LIGHT_STROKE = '#2C2C2C';
 const LIGHT_FILL = '#E6E6E6';
 
@@ -80,14 +78,14 @@ describe('TURN-019 dark card diagrams', () => {
   const fill = cssHex('fill');
 
   it('AC1 AC5: the dark stroke clears 3:1 on both card surfaces and is declared once', () => {
-    expect(THEMES.B.vars.panel.toLowerCase()).toBe(PANEL);
-    expect(THEMES.B.vars.selected.toLowerCase()).toBe(SELECTED);
-    expect(ratio(stroke, PANEL)).toBeGreaterThanOrEqual(3);
-    expect(ratio(stroke, SELECTED)).toBeGreaterThanOrEqual(3);
-    expect(lum(fill)).toBeGreaterThan(lum(PANEL));
+    const panel = THEMES.B.vars.panel;
+    const selected = THEMES.B.vars.selected;
+    expect(ratio(stroke, panel)).toBeGreaterThanOrEqual(3);
+    expect(ratio(stroke, selected)).toBeGreaterThanOrEqual(3);
+    expect(lum(fill)).toBeGreaterThan(lum(panel));
     expect(lum(fill)).toBeLessThan(lum(stroke));
     expect(ratio(stroke, fill)).toBeGreaterThanOrEqual(3);
-    expect(ratio(fill, PANEL)).toBeLessThan(2);
+    expect(ratio(fill, panel)).toBeLessThan(2);
     const css = readFileSync('src/ui/slot-theme.css', 'utf8');
     expect(css).not.toMatch(/\bfilter\s*:/);
     expect(css).not.toMatch(/https?:/);

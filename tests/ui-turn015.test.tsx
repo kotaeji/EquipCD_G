@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-// TURN-015 favicon data URI stays. TURN-016 put the same paths on a 32px white tile,
-// so the header assertions below follow that shape. jsdom, not a browser.
+// TURN-015 favicon data URI stays. TURN-105 paints the header tile crimson with a white mark.
+// jsdom, not a browser.
 import { readFileSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { APP_VERSION, PRODUCT_NAME } from '../src/model/types';
 import { App } from '../src/ui/App';
+import { BRAND } from '../src/ui/tokens';
+import { paletteTheme, THEMES } from '../src/ui/viewSettings';
 
 const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#A20034"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20L12 4l7.5 16"/><circle cx="8.3" cy="13.5" r="1.7" fill="#fff"/><circle cx="15.7" cy="13.5" r="1.7"/></g></svg>';
 
@@ -69,15 +71,16 @@ describe('TURN-015 brand mark', () => {
     expect(getComputedStyle(tile).height).toBe('32px');
     expect(getComputedStyle(tile).borderRadius).toBe('7px');
     const tileRule = /\.header \.brand \.logo-tile \{[^}]*\}/.exec(css.textContent!)?.[0] ?? '';
-    expect(tileRule).toMatch(/background:\s*var\(--header-fg\)/);
+    expect(tileRule).toMatch(/background:\s*var\(--brand\)/);
     expect(tileRule).toMatch(/border:\s*none/);
     const svgRule = /\.header \.brand \.logo-tile svg \{[^}]*\}/.exec(css.textContent!)?.[0] ?? '';
     const dotRule = /\.header \.brand \.logo-tile svg \.dot \{[^}]*\}/.exec(css.textContent!)?.[0] ?? '';
-    expect(svgRule).toMatch(/stroke:\s*var\(--header-bg\)/);
-    expect(dotRule).toMatch(/fill:\s*var\(--header-bg\)/);
+    expect(svgRule).toMatch(/stroke:\s*var\(--text-on-accent\)/);
+    expect(dotRule).toMatch(/fill:\s*var\(--text-on-accent\)/);
     const app = el.querySelector('.app') as HTMLElement;
-    expect(app.style.getPropertyValue('--header-fg').toUpperCase()).toBe('#FFFFFF');
-    expect(app.style.getPropertyValue('--header-bg').toUpperCase()).toBe('#A20034');
+    expect(app.style.getPropertyValue('--brand').toUpperCase()).toBe(BRAND);
+    expect(app.style.getPropertyValue('--header-bg')).toBe(THEMES.A.vars['header-bg']);
+    expect(app.style.getPropertyValue('--text-on-accent').toUpperCase()).toBe('#FFFFFF');
     expect(getComputedStyle(svg).width).toBe('22px');
     expect(getComputedStyle(svg).height).toBe('22px');
     expect(getComputedStyle(brand).gap).toBe('10px');
@@ -103,8 +106,9 @@ describe('TURN-015 brand mark', () => {
     expect(svg.querySelector('circle')!.getAttribute('fill')).toBeNull();
     expect(svg.querySelector('circle')!.getAttribute('class')).toBe('dot');
     expect(svg.querySelector('path')!.getAttribute('d')).toBe('M4.5 20L12 4l7.5 16');
-    expect(app.style.getPropertyValue('--header-fg').toUpperCase()).toBe('#FFFFFF');
-    expect(app.style.getPropertyValue('--header-bg').toUpperCase()).toBe('#A20034');
+    expect(app.getAttribute('data-appearance')).toBe('light');
+    expect(app.style.getPropertyValue('--header-bg')).toBe(THEMES[paletteTheme('C')].vars['header-bg']);
+    expect(app.style.getPropertyValue('--brand').toUpperCase()).toBe(BRAND);
   });
 
   it('AC4: favicon is the header-color mark as a data URI, with no file and no dash', () => {

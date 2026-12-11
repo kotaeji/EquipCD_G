@@ -3,6 +3,7 @@
 // Station words (대기 · 실행 중 · 일시정지 · 완료 · 오류) stay in runStatusLabel.
 import { stepStatusLabel } from '../runtime/runSummary';
 import { runStatusLabel } from './labels';
+import { color } from './tokens';
 
 export const STATUS_KEYS = ['active', 'done', 'error', 'pending', 'undetermined', 'assumption'] as const;
 export type StatusKey = (typeof STATUS_KEYS)[number];
@@ -35,7 +36,7 @@ export const STATUS_COLOR: Record<'light' | 'dark', Record<StatusKey, string>> =
     assumption: '#8b4800',
   },
   dark: {
-    active: '#42d6cc',
+    active: color('dark', 'accent/hover'),
     done: '#88dfb1',
     error: '#ff9fab',
     pending: '#b3c4d9',
@@ -46,8 +47,8 @@ export const STATUS_COLOR: Record<'light' | 'dark', Record<StatusKey, string>> =
 
 /** Backgrounds a status chip or mark sits on. The contrast test uses these. */
 export const STATUS_SURFACES: Record<'light' | 'dark', Record<'panel' | 'canvas' | 'selected' | 'bg', string>> = {
-  light: { panel: '#ffffff', canvas: '#f6f6f6', selected: '#e6e6e6', bg: '#f3f3f3' },
-  dark: { panel: '#19283a', canvas: '#101b2a', selected: '#203d4c', bg: '#101b2a' },
+  light: { panel: color('light', 'bg/canvas'), canvas: color('light', 'bg/sidebar'), selected: color('light', 'bg/selected'), bg: color('light', 'bg/subtle') },
+  dark: { panel: color('dark', 'bg/canvas'), canvas: color('dark', 'bg/sidebar'), selected: color('dark', 'bg/selected'), bg: color('dark', 'bg/sidebar') },
 };
 
 export function statusCssVars(appearance: 'light' | 'dark'): Record<string, string> {

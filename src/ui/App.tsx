@@ -61,6 +61,7 @@ import { checkRunReadiness, type Diagnostic } from '../model/validate';
 import { conditionsFormula, runBlockFormula } from '../model/conditionFormula';
 import type { ConditionFinding } from '../model/conditionCheck';
 import { confirmedCaption, gapConfirmationChange, normalizeConfirmerName, quantityOf } from '../model/confirmationLog';
+import { tokenCssVars } from './tokens';
 import { appearanceOf, loadView, paletteTheme, saveView, THEMES, type ExplorerTab, type LayerId, type LayoutTab, type PanelKey, type RunDetailsTab, type UserView } from './viewSettings';
 import { captureLayout, columnWidths, patchLayout, resetLayout, restoreLayout, useLayoutWidth, viewportTooNarrow, widthTier, workColumnWidth, type LayoutSnapshot } from './layoutTier';
 import { OverflowRow } from './OverflowRow';
@@ -1605,6 +1606,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   });
   const cols = columnWidths(tier, slice);
   const style = { ...Object.fromEntries(Object.entries(themeVars).map(([k, v]) => [`--${k}`, v])),
+    ...tokenCssVars(appearance),
     ...statusCssVars(appearance),
     '--exw': `${cols.explorer}px`, '--ex-panel': `${slice.panels.explorer}px`, '--libw': `${slice.panels.library}px`, '--propw': `${cols.props}px`, '--runw': `${slice.panels.run}px`,
     '--steps-col': `${cols.steps}px`, '--cond-col': `${cols.cond}px` } as React.CSSProperties;
