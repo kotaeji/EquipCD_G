@@ -103,6 +103,9 @@ export const COMMAND_ICONS = {
   'nav-status': 'ChartColumn',
   'nav-workspaces': 'Building2',
   'nav-admin': 'ShieldCheck',
+  'nav-feedback': 'MessageSquare',
+  'fb-write': 'MessageSquareText',
+  'fb-back': 'ArrowLeft',
 
   props: 'PanelRightOpen',
   'props-view': 'Eye',

@@ -78,6 +78,7 @@ import { DraftDiffToggle, ProjectDiffPanel } from './ProjectDiffView';
 import { SavePoints } from './SavePoints';
 import * as W from '../storage/workspaces';
 import { collapseAllIds, ProjectTree } from './ProjectTree';
+import { FeedbackPage } from './FeedbackPage';
 import { AccountMenu } from './server/AccountMenu';
 import { WorkspaceRequestForm } from './PortalPanels';
 import { BellMenu, ThemeCycleButton, useAdminTodo, WorkspaceSwitcher, type ThemeMode } from './ShellMenus';
@@ -276,7 +277,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const goStep = (s: StepId, sub?: string) => {
     setHelpScope('main');
     // A shell page (status, workspace settings, admin) covers the step. Picking a step leaves it.
-    setGuide((g) => (g === 'workspaces' || g === 'status' || g === 'admin' ? null : g));
+    setGuide((g) => (g === 'workspaces' || g === 'status' || g === 'admin' || g === 'feedback' ? null : g));
     setView((v) => ({ ...v, step: s, home: false }));
     if (sub) setSubTab((t) => ({ ...t, [s]: sub }));
     setItemsStep(null);
@@ -353,7 +354,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const runMode = 'station' as const;
   const explorerOpen = slice.explorerOpen;
   const [libDetail, setLibDetail] = useState(false);
-  const [guide, setGuide] = useState<'files' | 'bundle' | 'search' | 'workspaces' | 'status' | 'admin' | null>(null);
+  const [guide, setGuide] = useState<'files' | 'bundle' | 'search' | 'workspaces' | 'status' | 'admin' | 'feedback' | null>(null);
   /** Home shows the start view (tour, gallery) or only the project list, as the sidebar's 홈 / 프로젝트 pick. */
   const [homeTab, setHomeTab] = useState<'start' | 'projects'>('start');
   const [adminTab, setAdminTab] = useState<AdminTab>('users');
@@ -1978,7 +1979,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     {STEPS.map((s) => {
       const b = stepBadge(evals[s.id], confirmed[s.id]);
       const n = s.id === 'run' ? checkRunReadiness(p).blockers.length : evals[s.id].items.length;
-      const on = !view.home && step === s.id && guide !== 'workspaces' && guide !== 'status' && guide !== 'admin';
+      const on = !view.home && step === s.id && guide !== 'workspaces' && guide !== 'status' && guide !== 'admin' && guide !== 'feedback';
       const badgeLabel = s.id === 'run' ? `${s.no} ${s.label} ${BADGE_WORD[b]}, 차단 ${n}` : `${s.no} ${s.label} ${BADGE_WORD[b]}, 남은 항목 ${n}`;
       return (
         <div key={s.id} className={`st ${on ? 'on' : ''}`} data-stepid={s.id} onClick={(e) => { if ((e.target as HTMLElement).closest('[data-step-badge]')) return; goStep(s.id); }}>
@@ -2058,6 +2059,11 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         <AppIcon id="nav-status" />
         {explorerOpen && <span>현황</span>}
       </button>
+      {serverSession.user && <button type="button" className={`sb-row${guide === 'feedback' ? ' on' : ''}`} data-sb="feedback" aria-label="의견" title="의견" aria-current={guide === 'feedback' ? 'page' : undefined} onClick={() => openPage('feedback')}>
+        <AppIcon id="nav-feedback" />
+        {explorerOpen && <span>의견</span>}
+        {explorerOpen && adminTodo.todo.feedback > 0 && <span className="sb-badge" data-sb-badge="">{adminTodo.todo.feedback}</span>}
+      </button>}
       <button type="button" className={`sb-row${guide === 'workspaces' ? ' on' : ''}`} data-sb="workspaces" aria-label="Workspace 설정" title="Workspace 설정" aria-current={guide === 'workspaces' ? 'page' : undefined} onClick={() => openPage('workspaces')}>
         <AppIcon id="nav-workspaces" />
         {explorerOpen && <span>Workspace 설정</span>}
@@ -2261,7 +2267,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         account={serverSession.user ? <AccountMenu onViewSettings={() => setViewOpen(true)} onAdmin={() => openPage('admin')} /> : undefined}
         themeButton={<ThemeCycleButton mode={themeMode} onMode={setThemeMode} />}
         bell={serverSession.user ? <BellMenu todo={adminTodo.todo} onRefresh={adminTodo.refresh}
-          onSignups={() => { setAdminTab('users'); openPage('admin'); }} onWorkspaces={() => { setAdminTab('workspaces'); openPage('admin'); }} /> : null}
+          onSignups={() => { setAdminTab('users'); openPage('admin'); }} onWorkspaces={() => { setAdminTab('workspaces'); openPage('admin'); }} onFeedback={() => openPage('feedback')} /> : null}
         lead={<>
           <button type="button" className="work-crumb work-ws" title={`Workspace ${curWs.name}`} onClick={() => openPage('workspaces')}><Terms text="Workspace" /> {curWs.name}</button>
           <span className="work-sep" aria-hidden="true">/</span>
@@ -2304,6 +2310,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         numbers={{ workspaces: reg.workspaces.length, projects: projectRows.length, openTabs: tabs.length,
           unsaved: tabs.filter((t) => t.savedRevision !== t.history.present.revision).length,
           current: { name: p.name, units: p.units.length, devices: p.devices.length, steps: p.sequence.steps.length } }} />}
+      {guide === 'feedback' && <FeedbackPage onClose={() => setGuide(null)} onChanged={adminTodo.refresh} />}
       {guide === 'admin' && <AdminPage tab={adminTab} onTab={setAdminTab} onChanged={adminTodo.refresh} onClose={() => setGuide(null)} />}
       {guide === 'files' && <div className="workspace ws-full"><div className="bbody sparse-page"><button type="button" onClick={() => setGuide(null)}><IconLabel id="close">닫기</IconLabel></button><FilesSheet entries={savedList.map((e) => ({ id: e.id, name: e.name, revision: e.revision }))} onImport={() => fileRef.current?.click()} onExport={() => download(`${p.name}.json`, serializeProject(p))} onOpen={(id) => { setGuide(null); openSaved(id); }} onNew={() => { setGuide(null); newProject('blank'); }} onSample={() => { setGuide(null); newProject('sample'); }} /></div></div>}
       {guide === 'bundle' && <div className="workspace ws-full"><div className="bbody sparse-page"><button type="button" onClick={() => setGuide(null)}><IconLabel id="close">닫기</IconLabel></button><BundleSheet kv={kv} reg={reg} dirtyNames={tabs.filter((t) => t.savedRevision !== t.history.present.revision).map((t) => t.history.present.name)} openIds={[...openIds]} storageReason={kv ? null : storage.reason ?? '저장소 없음'} onDownload={(name, text) => download(name, text)} onCommitted={(r) => { setReg(r.reg); if (r.quarantine.length) setQlist((list) => r.quarantine.reduce((acc, entry) => quarantine(kv, entry, acc), list)); }} onSwitch={requestSwitch} /></div></div>}

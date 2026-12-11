@@ -232,7 +232,7 @@ describe('TURN-007 panel resize', () => {
 describe('TURN-007 folds', () => {
   it('AC7: the Project tab keeps the equipment tree fully rendered', async () => {
     const block = css.slice(css.lastIndexOf('Project-tab tree'));
-    expect(block).toMatch(/\.app > \.explorer \{ overflow: hidden;/);
+    expect(block).toMatch(/\.app > \.explorer \{ overflow: clip;/);
     expect(block).toMatch(/\.sb-tree \{[^}]*overflow:\s*auto/);
     expect(block).toMatch(/\.canvas-rail \{ flex: 0 0 auto; height: auto; min-height: auto; overflow: visible; \}/);
     expect(block).toMatch(/\.canvas-rail \.tree \{ flex: none; min-height: auto; overflow: visible; \}/);
