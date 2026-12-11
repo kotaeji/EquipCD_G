@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
 import { App } from '../src/ui/App';
 import { holdRuntimeClock } from './holdRuntimeClock';
+import { pickTheme } from './helpers/theme';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -70,8 +71,8 @@ describe('UI smoke (jsdom)', () => {
     expect(appEl.dataset.theme).toBe('A');
     expect(appEl.dataset.appearance).toBe('light');
     const revBeforeTheme = rev();
-    await click(btn('다크')); expect(appEl.dataset.theme).toBe('B'); expect(appEl.dataset.appearance).toBe('dark');
-    await click(btn('라이트')); expect(appEl.dataset.theme).toBe('A'); expect(appEl.dataset.appearance).toBe('light');
+    await pickTheme(el, 'dark'); expect(appEl.dataset.theme).toBe('B'); expect(appEl.dataset.appearance).toBe('dark');
+    await pickTheme(el, 'light'); expect(appEl.dataset.theme).toBe('A'); expect(appEl.dataset.appearance).toBe('light');
     expect(rev()).toBe(revBeforeTheme);
     // save → stored; UserView keeps the step separately from the project
     await click(btn('저장'));

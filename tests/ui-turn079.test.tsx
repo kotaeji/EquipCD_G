@@ -10,6 +10,7 @@ import { APP_VERSION } from '../src/model/types';
 import type { History } from '../src/model/history';
 import { App } from '../src/ui/App';
 import { PALETTE_LABEL } from '../src/ui/CommandPalette';
+import { pickTheme } from './helpers/theme';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -152,7 +153,7 @@ describe('TURN-079 print view', () => {
 
   it('AC3 the sheet stays light when the app is dark', async () => {
     const u = await mount();
-    await u.click(u.btn('다크 테마'));
+    await pickTheme(u.el, 'dark');
     expect(u.el.querySelector('.app')!.getAttribute('data-appearance')).toBe('dark');
     await u.openPrint();
     const sheet = u.view()!.querySelector('[data-print-sheet]') as HTMLElement;

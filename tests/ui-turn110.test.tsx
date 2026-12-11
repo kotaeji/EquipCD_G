@@ -9,6 +9,7 @@ import { App } from '../src/ui/App';
 import { PALETTE_LABEL } from '../src/ui/CommandPalette';
 import { SIZE } from '../src/ui/tokens';
 import { VIEW_KEY } from '../src/storage/localStore';
+import { pickTheme } from './helpers/theme';
 import {
   cleanBanner, loadView, paintedAppearance, paintedBannerOverlay, THEMES,
   type BannerSettings,
@@ -205,16 +206,15 @@ describe('TURN-110 view settings', () => {
     expect(stored().theme).toBe('B');
   });
 
-  it('AC3 the sidebar theme clears follow-system, and an old save opens with both new keys off', async () => {
+  it('AC3 the title-bar theme button clears follow-system, and an old save opens with both new keys off', async () => {
     const scheme = installScheme(true);
     const u = await mount();
     await u.click(u.btn('보기 설정'));
     await u.radio('appearance-theme', 'system');
     expect(u.app().dataset.appearance).toBe('dark');
-    expect((u.el.querySelector('[data-theme-choice="dark"]') as HTMLButtonElement).getAttribute('aria-checked')).toBe('true');
-    expect((u.el.querySelector('[data-theme-choice="light"]') as HTMLButtonElement).getAttribute('aria-checked')).toBe('false');
+    expect(u.el.querySelector('.header [data-theme-cycle]')!.getAttribute('data-theme-cycle')).toBe('system');
     await u.click(u.btn('닫기', u.modal()));
-    await u.click(u.el.querySelector('[data-theme-choice="light"]'));
+    await pickTheme(u.el, 'light');
     expect(stored().followSystem).toBe(false);
     expect(stored().theme).toBe('A');
     expect(u.app().dataset.appearance).toBe('light');

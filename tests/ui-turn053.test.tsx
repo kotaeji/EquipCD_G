@@ -10,6 +10,7 @@ import { NO_FLOW_ROW, shortcutText, usesMacShortcut, commandById } from '../src/
 import { EDIT_LOCKED } from '../src/ui/contextMenuModel';
 import { App } from '../src/ui/App';
 import { holdRuntimeClock } from './holdRuntimeClock';
+import { pickTheme } from './helpers/theme';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -164,7 +165,7 @@ describe('TURN-053 command palette UI', () => {
     expect(u.el.querySelector('.app')!.getAttribute('data-appearance')).toBe('dark');
     const themeRev = u.rev();
     const themeUndo = u.undoN();
-    await u.click(u.btn('라이트'));
+    await pickTheme(u.el, 'light');
     expect(u.el.querySelector('.app')!.getAttribute('data-appearance')).toBe('light');
     await u.key(window, { key: 'k', ctrlKey: true });
     await u.typeQuery('다크');

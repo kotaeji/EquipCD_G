@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../src/ui/App';
 import { ACCENT_FILL, BRAND, COLOR, color, RADIUS, shellVars, SIZE, SPACE, tokenCssVars, TYPE, type TokenMode } from '../src/ui/tokens';
 import { THEMES } from '../src/ui/viewSettings';
+import { pickTheme } from './helpers/theme';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -121,7 +122,7 @@ describe('TURN-105 template tokens', () => {
     };
     expect(app().dataset.appearance).toBe('light');
     expectMode('light');
-    await act(async () => { el.querySelector<HTMLButtonElement>('[data-theme-choice="dark"]')!.click(); });
+    await pickTheme(el, 'dark');
     expect(app().dataset.appearance).toBe('dark');
     expectMode('dark');
   });

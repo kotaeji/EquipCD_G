@@ -90,7 +90,7 @@ describe('TURN-056 help panel', () => {
     await u.click(u.el.querySelector('[data-tab-id="diagram"]')!);
     expect(topic(u.el)).toBe('canvas:diagram');
     expect(panel(u.el)!.textContent).toContain('도면 도식');
-    await u.click(u.el.querySelector('#explorer-workspace')!);
+    await u.click(u.el.querySelector('[data-sb="workspaces"]')!);
     expect(topic(u.el)).toBe('workspace');
     await u.click(u.el.querySelector('[data-stepid="run"] .st-go')!);
     expect(u.el.querySelector('.app')!.getAttribute('data-step')).toBe('run');
@@ -188,12 +188,12 @@ describe('TURN-056 glossary tip stays finite when a tab takes focus', () => {
       return button;
     };
 
-    const workspace = await press('#explorer-workspace');
-    expect(workspace.getAttribute('aria-expanded')).toBe('true');
+    const workspace = await press('[data-sb="workspaces"]');
+    expect(workspace.getAttribute('aria-current')).toBe('page');
     const project = await press('.workbar [data-project-name]');
     expect(project.getAttribute('data-project-name')).toBeTruthy();
     expect(u.el.querySelector('#explorer-panel-project')!.hasAttribute('hidden')).toBe(false);
-    await press('#explorer-workspace');
+    await press('[data-sb="workspaces"]');
     await press('.stepper [data-stepid="attributes"] .st-go');
     expect(u.el.querySelector('.app')!.getAttribute('data-step')).toBe('attributes');
     await press('.stepper [data-stepid="sequence"] .st-go');

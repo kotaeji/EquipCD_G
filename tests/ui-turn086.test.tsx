@@ -10,6 +10,7 @@ import { describeScene } from '../src/scene/describe';
 import { buildSampleProject } from '../src/model/sample';
 import { loadView } from '../src/ui/viewSettings';
 import { compassRotationDeg, type SceneViewpoint } from '../src/scene/viewQuality';
+import { pickTheme } from './helpers/theme';
 
 const VIEW_WAIT = 320;
 
@@ -179,12 +180,12 @@ describe('TURN-086 3D view controls', () => {
     expect(ui.el.querySelector('.run-stage')!.getAttribute('data-floor-grid')).toBe('on');
     expect(ui.el.querySelector('.run-stage')!.getAttribute('data-shadow-map')).toBe('off');
     expect(ui.el.querySelector('.scene3d-fallback')).not.toBeNull();
-    await ui.click(ui.el.querySelector('[aria-label="다크 테마"]')!);
+    await pickTheme(ui.el, 'dark');
     expect(ui.el.querySelector('.app')!.getAttribute('data-appearance')).toBe('dark');
     expect(ui.el.querySelector('[aria-label="시점 등각"]')).not.toBeNull();
     await ui.click(ui.btn('도식'));
     expect(ui.el.querySelector('.run-stage')!.getAttribute('data-visual-style')).toBe('schematic');
-    await ui.click(ui.el.querySelector('[aria-label="라이트 테마"]')!);
+    await pickTheme(ui.el, 'light');
     expect(ui.el.querySelector('.app')!.getAttribute('data-appearance')).toBe('light');
     expect(ui.el.querySelector('.scene3d-fallback')!.textContent).toContain('도면으로 보기');
   });

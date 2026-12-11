@@ -1,0 +1,85 @@
+/* Shell menus and pages that follow Software Genome. Tokens only. */
+.shell-pop-wrap, .sb-ws-wrap { position: relative; display: flex; min-width: 0; }
+.sb-ws-wrap { flex: 1; }
+.shell-pop {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  left: var(--space-8);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 224px;
+  max-width: 320px;
+  padding: var(--space-4);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 var(--space-8) var(--space-24) color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+.shell-pop.right { left: auto; right: 0; }
+.shell-pop-label { padding: var(--space-6) var(--space-8) var(--space-4); font: var(--label-section); color: var(--text-secondary); }
+.shell-pop-sep { height: 1px; margin: var(--space-4) 0; background: var(--border-default); }
+.shell-pop-empty { padding: var(--space-8) var(--space-12); font: var(--body-md); color: var(--text-secondary); white-space: nowrap; }
+.app .shell-pop button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: var(--size-row-h);
+  padding: 0 var(--space-8);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--body-md);
+  text-align: left;
+}
+.app .shell-pop button:hover:not(:disabled) { background: var(--bg-hover); }
+.app .shell-pop button.on { background: var(--bg-selected); color: var(--text-primary); font-weight: 400; }
+.shell-pop .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shell-pop-count { display: inline-flex; align-items: center; font: var(--body-sm); color: var(--text-secondary); }
+.sb-mark.sm { width: var(--space-16); height: var(--space-16); font: var(--caption); }
+
+/* Title-bar bell badge. */
+.app > .header button.bell { position: relative; }
+.bell-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: var(--space-12);
+  height: var(--space-12);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: var(--text-on-accent);
+  font: var(--caption);
+  line-height: var(--space-12);
+  text-align: center;
+}
+
+/* Sidebar menu rows: workspace-level items at the top, global items at the bottom. */
+.sb-nav { display: flex; flex-direction: column; flex: none; }
+.sb-nav .sb-row { width: calc(100% - (2 * var(--space-8))); margin: 0 var(--space-8); border-radius: var(--radius-md); }
+.sb-nav .sb-row.on { background: var(--bg-selected); }
+.sb-nav .sb-row:hover:not(.on) { background: var(--bg-hover); }
+.sb-nav .sb-count { margin-left: auto; font: var(--body-sm); color: var(--text-secondary); }
+.sb-sep { flex: none; height: 1px; margin: var(--space-4) var(--space-8); background: var(--border-default); }
+.sb-bottom { margin-top: auto; padding: var(--space-4) 0; border-top: 1px solid var(--border-default); }
+.explorer.collapsed .sb-nav .sb-row { width: 40px; margin: 0; padding: 0; justify-content: center; }
+.explorer.collapsed .sb-nav .sb-count, .explorer.collapsed .sb-sep { display: none; }
+
+/* Shell pages: status, workspace settings, admin settings. */
+.shell-page { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24); overflow: auto; }
+.shell-page-head { display: flex; align-items: center; gap: var(--space-12); }
+.shell-page-head h1 { margin: 0; font: var(--title-lg); }
+.shell-page-head .grow { flex: 1; }
+.shell-page-sub { margin: 0; font: var(--body-md); color: var(--text-secondary); }
+.status-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-16); }
+.status-card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-16); background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.status-card b { font: var(--title-lg); }
+.status-card span { font: var(--body-sm); color: var(--text-secondary); }
+.shell-section { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.shell-section h2 { margin: 0; font: var(--title-md); }
+
+/* The sidebar clips what leaves it, so the workspace menu keeps to the sidebar's width. */
+.sb-ws-pop { min-width: 0; max-width: none; width: calc(var(--exw) - (2 * var(--space-8))); box-sizing: border-box; }

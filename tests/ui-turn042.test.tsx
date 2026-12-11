@@ -182,7 +182,7 @@ describe('TURN-042 first-run tour', () => {
       document.body.innerHTML = '';
       const again = await mount(false);
       expect(pop(again.el)).toBeNull();
-      await again.click(again.el.querySelector('#explorer-workspace')!);
+      await again.click(again.el.querySelector('[data-sb="workspaces"]')!);
       await again.click(again.btn('작업 시작 화면'));
       const restart = again.el.querySelector('[data-tour-start]') as HTMLButtonElement;
       expect(restart.textContent).toBe(TOUR_AGAIN);

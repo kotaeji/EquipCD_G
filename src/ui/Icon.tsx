@@ -1,6 +1,6 @@
 // TURN-061. Named imports so the single-file build keeps only the icons we draw.
 import {
-  Activity, AlignHorizontalSpaceBetween, AlignJustify, AlignLeft, AlignStartVertical, AlignVerticalSpaceBetween,
+  Activity, AlignHorizontalSpaceBetween, Archive, Bell, Binoculars, Building2, ChartColumn, Check, FolderKanban, Monitor, ShieldCheck, AlignJustify, AlignLeft, AlignStartVertical, AlignVerticalSpaceBetween,
   ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BetweenHorizontalStart, Blocks, Bolt, BookOpen, BookmarkPlus, Box, BoxSelect, Boxes, Cable, ChartGantt,
   ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleAlert, CircleCheck, CircleDashed, CircleHelp, CircleUser,
   CirclePlay, ClipboardCheck, ClipboardPaste, ClockPlus, Columns2, Compass, Copy, CopyPlus, CornerDownRight, CornerUpLeft, Cpu, Download,
@@ -21,7 +21,7 @@ import { commandIcon, emptyIconId, ICON_PX, ICON_STROKE, type IconSize } from '.
 import './icons.css';
 
 export const ICONS = {
-  Activity, AlignHorizontalSpaceBetween, AlignJustify, AlignLeft, AlignStartVertical, AlignVerticalSpaceBetween,
+  Activity, AlignHorizontalSpaceBetween, Archive, Bell, Binoculars, Building2, ChartColumn, Check, FolderKanban, Monitor, ShieldCheck, AlignJustify, AlignLeft, AlignStartVertical, AlignVerticalSpaceBetween,
   ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, BetweenHorizontalStart, Blocks, Bolt, BookOpen, BookmarkPlus, Box, BoxSelect, Boxes, Cable, ChartGantt,
   ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, CircleAlert, CircleCheck, CircleDashed, CircleHelp, CircleUser,
   CirclePlay, ClipboardCheck, ClipboardPaste, ClockPlus, Columns2, Compass, Copy, CopyPlus, CornerDownRight, CornerUpLeft, Cpu, Download,

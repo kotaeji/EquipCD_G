@@ -204,6 +204,13 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         rows = db.q("SELECT * FROM users ORDER BY (status='pending') DESC, id")
         return {"ok": True, "users": [admin_user(r) for r in rows], "signup": signup_setting()}
 
+    @app.get("/api/admin/todo")
+    def admin_todo(request: Request):
+        """What waits for an admin decision. The title-bar bell shows the numbers."""
+        if not admin(request):
+            return err("admin", 403)
+        return {"ok": True, "signup": db.one("SELECT COUNT(*) n FROM users WHERE status='pending' AND disabled=0")["n"]}
+
     @app.post("/api/admin/users/{uid}")
     async def admin_user_save(uid: int, request: Request):
         me = admin(request)

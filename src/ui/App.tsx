@@ -78,6 +78,8 @@ import { SavePoints } from './SavePoints';
 import * as W from '../storage/workspaces';
 import { collapseAllIds, ProjectTree } from './ProjectTree';
 import { AccountMenu } from './server/AccountMenu';
+import { BellMenu, ThemeCycleButton, WorkspaceSwitcher, type ThemeMode } from './ShellMenus';
+import { AdminPage, ShellPage, StatusPage } from './ShellPages';
 import { useServerSession } from './server/session';
 import { dialogOpen, NameDialog, ProjectList, type ProjectListRow, StaticModalFrame, WorkspaceManager } from './WorkspacePanels';
 import { TourBubble } from './TourBubble';
@@ -269,6 +271,8 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const [nextBlocker, setNextBlocker] = useState(false);
   const goStep = (s: StepId, sub?: string) => {
     setHelpScope('main');
+    // A shell page (status, workspace settings, admin) covers the step. Picking a step leaves it.
+    setGuide((g) => (g === 'workspaces' || g === 'status' || g === 'admin' ? null : g));
     setView((v) => ({ ...v, step: s, home: false }));
     if (sub) setSubTab((t) => ({ ...t, [s]: sub }));
     setItemsStep(null);
@@ -296,10 +300,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     setView((v) => (v.theme === next && !v.followSystem ? v : { ...v, theme: next, followSystem: false }));
   };
   const followSystemTheme = () => setView((v) => (v.followSystem ? v : { ...v, followSystem: true }));
-  const onThemeKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); chooseTheme('dark'); }
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); chooseTheme('light'); }
-  };
+  const setThemeMode = (mode: ThemeMode) => { if (mode === 'system') followSystemTheme(); else chooseTheme(mode); };
   const setBottomTab = (k: string) => {
     const map: Record<string, [StepId, string]> = { runtime: ['run', ''], material: ['sequence', 'material'], sequence: ['sequence', 'sequence'], diag: ['check', 'diag'], gap: ['check', 'gap'] };
     const m = map[k]; if (m) goStep(m[0], m[1]);
@@ -348,7 +349,9 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const runMode = 'station' as const;
   const explorerOpen = slice.explorerOpen;
   const [libDetail, setLibDetail] = useState(false);
-  const [guide, setGuide] = useState<'files' | 'bundle' | 'search' | null>(null);
+  const [guide, setGuide] = useState<'files' | 'bundle' | 'search' | 'workspaces' | 'status' | 'admin' | null>(null);
+  /** Home shows the start view (tour, gallery) or only the project list, as the sidebar's 홈 / 프로젝트 pick. */
+  const [homeTab, setHomeTab] = useState<'start' | 'projects'>('start');
   const [gapFilter, setGapFilter] = useState<'all' | 'shortfall' | 'human' | 'hidden'>('all');
   const selUnit = (() => { const id = selection[0]; return p.units.find((u) => u.id === id)?.id ?? p.devices.find((d) => d.id === id)?.unitId; })();
   const subUnitId = (p.units.some((u) => u.id === subUnitPref) ? subUnitPref : selUnit ?? p.units.find((u) => (p.substationSequences ?? []).some((q) => q.unitId === u.id))?.id ?? p.units[0]?.id ?? '');
@@ -1948,16 +1951,15 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const selCaption = selDev?.name ?? (selUnitOnly ? `${selUnitOnly.code} ${selUnitOnly.name}` : '없음');
   const macShortcut = usesMacShortcut();
   const paletteShortcut = shortcutText(commandById('palette')!, macShortcut);
-  const wsMark = Array.from(curWs.name.trim())[0] || 'W';
-  const onWorkspaceRow = () => {
-    if (view.explorerTab === 'workspace' && explorerOpen) openExplorerTab('project');
-    else openExplorerTab('workspace');
-  };
+  const themeMode: ThemeMode = view.followSystem ? 'system' : appearance;
+  /** Open a shell page in the main area. Leaves the start screen so the page shows. */
+  const openPage = (page: NonNullable<typeof guide>) => { setGuide(page); setView((v) => (v.home ? { ...v, home: false } : v)); };
+  const goHome = (tabName: 'start' | 'projects') => { setGuide(null); setHomeTab(tabName); setView((v) => (v.home ? v : { ...v, home: true })); };
   const stepList = <div className="stepper" role="navigation" aria-label="단계" data-tour="stepbar" data-sb="steps">
     {STEPS.map((s) => {
       const b = stepBadge(evals[s.id], confirmed[s.id]);
       const n = s.id === 'run' ? checkRunReadiness(p).blockers.length : evals[s.id].items.length;
-      const on = !view.home && step === s.id;
+      const on = !view.home && step === s.id && guide !== 'workspaces' && guide !== 'status' && guide !== 'admin';
       const badgeLabel = s.id === 'run' ? `${s.no} ${s.label} ${BADGE_WORD[b]}, 차단 ${n}` : `${s.no} ${s.label} ${BADGE_WORD[b]}, 남은 항목 ${n}`;
       return (
         <div key={s.id} className={`st ${on ? 'on' : ''}`} data-stepid={s.id} onClick={(e) => { if ((e.target as HTMLElement).closest('[data-step-badge]')) return; goStep(s.id); }}>
@@ -1977,33 +1979,44 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const workspacePanel = <div className="ex-panel">
     <WorkspaceManager workspaces={reg.workspaces} activeId={reg.activeId} counts={Object.fromEntries(reg.workspaces.map((w) => [w.id, savedCount(w.id)]))}
       deleteBlock={(id) => W.deleteBlockReason(reg, id, savedCount(id))} onSwitch={requestSwitch} onCreate={createWs} onRename={renameWs} onDelete={deleteWs} disabled={!kv}
-      onBundle={() => { setGuide('bundle'); setView((v) => ({ ...v, home: false })); }}
-      onSearch={() => { setGuide('search'); setView((v) => ({ ...v, home: false })); }}
-      onHome={() => setView((v) => ({ ...v, home: true }))} />
+      onBundle={() => openPage('bundle')}
+      onSearch={() => openPage('search')}
+      onHome={() => goHome('start')} />
   </div>;
   const foldLabel = explorerOpen ? '탐색기 접기' : '탐색기 펼치기';
   const explorer = <aside className={`explorer ${explorerOpen ? '' : 'collapsed'}`} aria-label="Workspace / Project 탐색기" data-tour="explorer">
     {explorerOpen && <PanelSplit kind="explorer" tier={tier} value={slice.panels.explorer} onChange={(n) => setPanel('explorer', n)} label="탐색기 너비" />}
     <div className="sb-top">
       {explorerOpen ? <div className="sb-ws">
-        <button type="button" className="sb-row sb-ws-main" id="explorer-workspace" data-sb="workspace" aria-expanded={view.explorerTab === 'workspace'} aria-controls="explorer-panel-workspace" onClick={onWorkspaceRow}>
-          <span className="sb-mark" aria-hidden="true">{wsMark}</span>
-          <span className="sb-ws-name">{curWs.name}</span>
-          <AppIcon id={view.explorerTab === 'workspace' ? 'fold' : 'unfold'} />
-        </button>
+        <WorkspaceSwitcher workspaces={reg.workspaces.map((w) => ({ id: w.id, name: w.name, count: savedCount(w.id) }))} activeId={reg.activeId} disabled={!kv}
+          onSwitch={requestSwitch} onManage={() => openPage('workspaces')} />
         <button type="button" className="small icon" onClick={toggleExplorer} aria-expanded={explorerOpen} aria-label={foldLabel} title={foldLabel}><IconLabel id="explorer" glyph="⟨" /></button>
       </div> : <button type="button" className="sb-rail" onClick={toggleExplorer} aria-expanded={false} aria-label={foldLabel} title={foldLabel}><IconLabel id="explorer" glyph="⟩" /></button>}
       <button type="button" className={explorerOpen ? 'sb-search' : 'sb-rail'} data-sb="search" aria-label={PALETTE_LABEL} title={PALETTE_LABEL} onClick={() => setPaletteOpen(true)}>
         <AppIcon id="palette" />
         {explorerOpen && <><span>검색</span><span className="cmd-key">{paletteShortcut}</span></>}
       </button>
-      <button type="button" className={`sb-row sb-home${view.home ? ' on' : ''}`} data-sb="home" aria-label="홈" title="홈" aria-current={view.home ? 'page' : undefined} onClick={() => setView((v) => (v.home ? v : { ...v, home: true }))}>
-        <AppIcon id="home" />
-        {explorerOpen && <span>홈</span>}
-      </button>
+      <nav className="sb-nav" aria-label="Workspace 메뉴">
+        <button type="button" className={`sb-row sb-home${view.home && !guide && homeTab === 'start' ? ' on' : ''}`} data-sb="home" aria-label="홈" title="홈" aria-current={view.home && !guide && homeTab === 'start' ? 'page' : undefined} onClick={() => goHome('start')}>
+          <AppIcon id="home" />
+          {explorerOpen && <span>홈</span>}
+        </button>
+        <button type="button" className={`sb-row${view.home && !guide && homeTab === 'projects' ? ' on' : ''}`} data-sb="projects" aria-label="프로젝트" title="프로젝트" aria-current={view.home && !guide && homeTab === 'projects' ? 'page' : undefined} onClick={() => goHome('projects')}>
+          <AppIcon id="nav-projects" />
+          {explorerOpen && <><span>프로젝트</span><span className="sb-count">{projectRows.length}</span></>}
+        </button>
+        <button type="button" className={`sb-row${guide === 'search' ? ' on' : ''}`} data-sb="explore" aria-label="공통 탐색" title="공통 탐색" aria-current={guide === 'search' ? 'page' : undefined} onClick={() => openPage('search')}>
+          <AppIcon id="nav-explore" />
+          {explorerOpen && <span>공통 탐색</span>}
+        </button>
+        <button type="button" className={`sb-row${guide === 'bundle' ? ' on' : ''}`} data-sb="bundle" aria-label="파일 묶음" title="파일 묶음" aria-current={guide === 'bundle' ? 'page' : undefined} onClick={() => openPage('bundle')}>
+          <AppIcon id="nav-bundle" />
+          {explorerOpen && <span>파일 묶음</span>}
+        </button>
+      </nav>
+      <div className="sb-sep" />
     </div>
-    {explorerOpen && <div id="explorer-panel-workspace" hidden={view.explorerTab !== 'workspace'}>{workspacePanel}</div>}
-    {explorerOpen && <div id="explorer-panel-project" className="sb-project" hidden={view.explorerTab !== 'project'}>
+    {explorerOpen && <div id="explorer-panel-project" className="sb-project">
       <ProjectList rows={projectRows} kv={!!kv} wsName={curWs.name} afterCurrent={stepList}
         onActivate={(row) => { if (row.tabKey) switchTab(row.tabKey); else openSaved(row.id); }}
         onCreate={newProject} onImport={() => fileRef.current?.click()}
@@ -2020,12 +2033,20 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
       </div>
     </div>}
     {!explorerOpen && stepList}
-    {explorerOpen && <div className="sb-foot" data-sb="theme">
-      <div className="theme-toggle" role="radiogroup" aria-label="테마" onKeyDown={onThemeKey}>
-        <button type="button" role="radio" aria-checked={appearance === 'light'} aria-label="라이트 테마" title="라이트 테마" className={appearance === 'light' ? 'on' : ''} data-theme-choice="light" onClick={() => chooseTheme('light')}>라이트</button>
-        <button type="button" role="radio" aria-checked={appearance === 'dark'} aria-label="다크 테마" title="다크 테마" className={appearance === 'dark' ? 'on' : ''} data-theme-choice="dark" onClick={() => chooseTheme('dark')}>다크</button>
-      </div>
-    </div>}
+    <nav className="sb-nav sb-bottom" aria-label="전체 메뉴" data-sb="bottom">
+      <button type="button" className={`sb-row${guide === 'status' ? ' on' : ''}`} data-sb="status" aria-label="현황" title="현황" aria-current={guide === 'status' ? 'page' : undefined} onClick={() => openPage('status')}>
+        <AppIcon id="nav-status" />
+        {explorerOpen && <span>현황</span>}
+      </button>
+      <button type="button" className={`sb-row${guide === 'workspaces' ? ' on' : ''}`} data-sb="workspaces" aria-label="Workspace 설정" title="Workspace 설정" aria-current={guide === 'workspaces' ? 'page' : undefined} onClick={() => openPage('workspaces')}>
+        <AppIcon id="nav-workspaces" />
+        {explorerOpen && <span>Workspace 설정</span>}
+      </button>
+      {serverSession.user?.role === 'admin' && <button type="button" className={`sb-row${guide === 'admin' ? ' on' : ''}`} data-sb="admin" aria-label="관리자 설정" title="관리자 설정" aria-current={guide === 'admin' ? 'page' : undefined} onClick={() => openPage('admin')}>
+        <AppIcon id="nav-admin" />
+        {explorerOpen && <span>관리자 설정</span>}
+      </button>}
+    </nav>
   </aside>;
   const visualToggle = <>
     <button className={view.visualMode === 'schematic' ? 'on' : ''} onClick={() => setView({ ...view, visualMode: 'schematic' })}><IconLabel id="schematic">도식</IconLabel></button>
@@ -2117,7 +2138,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const inspectorEl = <Inspector project={p} selectedId={selectedId} locked={locked} gaps={tab.gaps} edit={edit} onAddStep={(id) => edit(C.addStep(p, id), '단계 추가')}
     onDelete={requestDelete} confirmDelete={confirmDelete} onReparent={requestReparent} tab={rightTab} setTab={pickRight} visualMode={view.visualMode} />;
 
-  const screen = screenOf({ home: !!view.home, step, sub, rightTab, runMode, groupBlocked: false, stationError: rt?.status === 'error' || (rt?.blockers.length ?? 0) > 0, libDetail, guide });
+  const screen = screenOf({ home: !!view.home, step, sub, rightTab, runMode, groupBlocked: false, stationError: rt?.status === 'error' || (rt?.blockers.length ?? 0) > 0, libDetail, guide: guide === 'files' || guide === 'bundle' || guide === 'search' ? guide : null });
   const commandState: CommandState = {
     step, home: !!view.home, locked, running, paused: rt?.status === 'paused',
     idle: !rt || rt.status === 'idle', hasRuntime: !!tab.runtime,
@@ -2199,7 +2220,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   };
 
   const helpId = resolveHelpId({
-    scope: helpScope, home: !!view.home, explorer: view.explorerTab, step, sub, layout: view.layoutTab,
+    scope: guide === 'workspaces' ? 'explorer' : helpScope, home: !!view.home, explorer: guide === 'workspaces' ? 'workspace' : 'project', step, sub, layout: view.layoutTab,
     right: rightTab, runView: view.runView, runBlocked: screen === 'S62', libDetail,
   });
   const closeHelp = () => setView((v) => (v.helpOpen ? { ...v, helpOpen: false } : v));
@@ -2216,9 +2237,11 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         bannerOverlay={bannerOverlay}
         dirty={dirty}
         helpOpen={view.helpOpen}
-        account={serverSession.user ? <AccountMenu /> : null}
+        account={serverSession.user ? <AccountMenu onViewSettings={() => setViewOpen(true)} onAdmin={() => openPage('admin')} /> : undefined}
+        themeButton={<ThemeCycleButton mode={themeMode} onMode={setThemeMode} />}
+        bell={serverSession.user ? <BellMenu onSignups={() => openPage('admin')} /> : null}
         lead={<>
-          <button type="button" className="work-crumb work-ws" title={`Workspace ${curWs.name}`} onClick={() => openExplorerTab('workspace')}><Terms text="Workspace" /> {curWs.name}</button>
+          <button type="button" className="work-crumb work-ws" title={`Workspace ${curWs.name}`} onClick={() => openPage('workspaces')}><Terms text="Workspace" /> {curWs.name}</button>
           <span className="work-sep" aria-hidden="true">/</span>
           <button type="button" className="work-crumb" data-project-name={p.name} title={`Project ${p.name}`} onClick={() => openExplorerTab('project')}>Project {p.name}</button>
           <span className="work-rev" title={`rev ${p.revision}`}><Terms text="rev" /> {p.revision}</span>
@@ -2252,6 +2275,13 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         {itemsStep && confirmed[itemsStep] && confirmed[itemsStep] !== listEval.fingerprint && <div className="notice warn">이 단계는 이전에 확인되었지만 관련 데이터가 바뀌었습니다 — 재확인 필요</div>}
       </div>}
 
+      {guide === 'workspaces' && <ShellPage title="Workspace 설정" page="workspaces" sub="Workspace 를 만들고, 이름을 바꾸고, 전환합니다." onClose={() => setGuide(null)}>{workspacePanel}</ShellPage>}
+      {guide === 'status' && <StatusPage onClose={() => setGuide(null)}
+        storageNote={kv ? '프로젝트는 이 브라우저에 저장됩니다.' : `브라우저 저장소를 쓸 수 없습니다${storage.reason ? ` — ${storage.reason}` : ''}.`}
+        numbers={{ workspaces: reg.workspaces.length, projects: projectRows.length, openTabs: tabs.length,
+          unsaved: tabs.filter((t) => t.savedRevision !== t.history.present.revision).length,
+          current: { name: p.name, units: p.units.length, devices: p.devices.length, steps: p.sequence.steps.length } }} />}
+      {guide === 'admin' && <AdminPage onClose={() => setGuide(null)} />}
       {guide === 'files' && <div className="workspace ws-full"><div className="bbody sparse-page"><button type="button" onClick={() => setGuide(null)}><IconLabel id="close">닫기</IconLabel></button><FilesSheet entries={savedList.map((e) => ({ id: e.id, name: e.name, revision: e.revision }))} onImport={() => fileRef.current?.click()} onExport={() => download(`${p.name}.json`, serializeProject(p))} onOpen={(id) => { setGuide(null); openSaved(id); }} onNew={() => { setGuide(null); newProject('blank'); }} onSample={() => { setGuide(null); newProject('sample'); }} /></div></div>}
       {guide === 'bundle' && <div className="workspace ws-full"><div className="bbody sparse-page"><button type="button" onClick={() => setGuide(null)}><IconLabel id="close">닫기</IconLabel></button><BundleSheet kv={kv} reg={reg} dirtyNames={tabs.filter((t) => t.savedRevision !== t.history.present.revision).map((t) => t.history.present.name)} openIds={[...openIds]} storageReason={kv ? null : storage.reason ?? '저장소 없음'} onDownload={(name, text) => download(name, text)} onCommitted={(r) => { setReg(r.reg); if (r.quarantine.length) setQlist((list) => r.quarantine.reduce((acc, entry) => quarantine(kv, entry, acc), list)); }} onSwitch={requestSwitch} /></div></div>}
       {guide === 'search' && <div className="workspace ws-full"><div className="bbody sparse-page"><button type="button" onClick={() => setGuide(null)}><IconLabel id="close">닫기</IconLabel></button>
@@ -2261,6 +2291,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
       </div></div>}
 
       {!guide && view.home && <WorkspaceHome
+        projectsOnly={homeTab === 'projects'}
         wsName={curWs.name}
         rows={projectRows}
         homeView={view.homeView}

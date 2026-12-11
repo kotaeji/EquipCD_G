@@ -77,9 +77,9 @@ describe('TURN-107 sidebar and step list', () => {
     expect(u.el.querySelector('.workbar')!.parentElement).toBe(app);
   });
 
-  it('AC3 AC5 AC6 the open sidebar is workspace, search, home, projects, steps, tree, then theme', async () => {
+  it('AC3 AC5 AC6 the open sidebar is workspace, search, home, projects, steps, tree, then the bottom menu', async () => {
     const u = await mount(1280);
-    expect(sidebarOrder(u.el)).toEqual(['workspace', 'search', 'home', 'steps', 'tree', 'theme']);
+    expect(sidebarOrder(u.el)).toEqual(['workspace', 'search', 'home', 'projects', 'explore', 'bundle', 'steps', 'tree', 'bottom', 'status', 'workspaces']);
     const side = u.el.querySelector('.explorer') as HTMLElement;
     expect(used(side.querySelector('.sb-ws-main')!, 'height')).toBe('32px');
     expect(used(side.querySelector('.sb-search')!, 'height')).toBe('28px');
@@ -110,16 +110,20 @@ describe('TURN-107 sidebar and step list', () => {
     expect(u.el.querySelector(`[role="dialog"][aria-label="${PALETTE_LABEL}"]`)).toBeNull();
 
     const row = u.el.querySelector('#explorer-workspace') as HTMLButtonElement;
+    expect(row.getAttribute('aria-haspopup')).toBe('menu');
     await u.click(row);
-    expect(u.el.querySelector('#explorer-panel-workspace')!.hasAttribute('hidden')).toBe(false);
-    expect(u.el.querySelector('#explorer-panel-project')!.hasAttribute('hidden')).toBe(true);
-    await u.click(u.el.querySelector('.workbar [data-project-name]')!);
-    expect(u.el.querySelector('#explorer-panel-project')!.hasAttribute('hidden')).toBe(false);
+    const wsMenu = side.querySelector('[role="menu"][aria-label="Workspace"]')!;
+    expect(wsMenu.querySelector('[role="menuitemradio"][aria-checked="true"]')!.textContent).toContain('기본 Workspace');
+    await u.click(wsMenu.querySelector('[data-ws-manage]')!);
+    expect(side.querySelector('[role="menu"][aria-label="Workspace"]')).toBeNull();
+    expect(u.el.querySelector('[data-shell-page="workspaces"]')).not.toBeNull();
+    expect(side.querySelector('[data-sb="workspaces"]')!.getAttribute('aria-current')).toBe('page');
+    await u.click(u.btn('닫기', u.el.querySelector('[data-shell-page="workspaces"]')!));
     await u.click(u.btn('새 프로젝트', side));
     expect(side.querySelector('[role="menu"]')!.textContent).toContain('JSON 가져오기');
   });
 
-  it('AC4 AC8 a step moves, the badge opens beside the sidebar, and theme arrows work', async () => {
+  it('AC4 AC8 a step moves, the badge opens beside the sidebar, and the theme button cycles', async () => {
     const u = await mount(1280);
     await u.click(u.btn('시작하기'));
     const go = u.el.querySelector('.stepper [data-stepid="canvas"] .st-go') as HTMLButtonElement;
@@ -138,12 +142,15 @@ describe('TURN-107 sidebar and step list', () => {
       await u.click(jump);
       expect(u.el.querySelector('.itemspop')).toBeNull();
     }
-    const theme = u.el.querySelector('.sb-foot .theme-toggle') as HTMLElement;
-    const light = theme.querySelector('[data-theme-choice="light"]') as HTMLButtonElement;
-    light.focus();
-    await act(async () => { theme.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); });
+    const theme = () => u.el.querySelector('.header [data-theme-cycle]') as HTMLButtonElement;
+    expect(theme().getAttribute('data-theme-cycle')).toBe('light');
+    await u.click(theme());
+    expect(theme().getAttribute('data-theme-cycle')).toBe('dark');
     expect(u.el.querySelector('.app')!.getAttribute('data-appearance')).toBe('dark');
-    await act(async () => { theme.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); });
+    await u.click(theme());
+    expect(theme().getAttribute('data-theme-cycle')).toBe('system');
+    await u.click(theme());
+    expect(theme().getAttribute('data-theme-cycle')).toBe('light');
     expect(u.el.querySelector('.app')!.getAttribute('data-appearance')).toBe('light');
   });
 

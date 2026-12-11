@@ -36,7 +36,7 @@ function onActivateKey(e: KeyboardEvent, run: () => void) {
 
 export function WorkspaceHome({
   wsName, rows, homeView, onHomeView, emphasizeTour, tourSeen, onTour, onBlank, onSample, onManage, onOpen,
-  templates, onOpenSample, onCreateStarter, unsaved,
+  templates, onOpenSample, onCreateStarter, unsaved, projectsOnly = false,
 }: {
   wsName: string;
   rows: ProjectListRow[];
@@ -53,6 +53,8 @@ export function WorkspaceHome({
   onOpenSample: (kind: SampleKind) => void;
   onCreateStarter: (spec: StarterSpec) => boolean;
   unsaved: ReactNode;
+  /** Sidebar 「프로젝트」: only the project list, without the tour, gallery and notes. */
+  projectsOnly?: boolean;
 }) {
   const [wizard, setWizard] = useState(false);
   const tour = <div className={`home-tour${emphasizeTour ? ' is-primary' : ''}`}>
@@ -61,7 +63,7 @@ export function WorkspaceHome({
       data-tour-start data-tour-offer={emphasizeTour ? 'primary' : tourSeen ? 'again' : 'quiet'}
       onClick={(e) => onTour(e.currentTarget)}>{tourSeen ? TOUR_AGAIN : TOUR_BUTTON}</button>
   </div>;
-  return <div className="workspace home-main" data-home-view={homeView}>
+  return <div className="workspace home-main" data-home-view={homeView} data-home-tab={projectsOnly ? 'projects' : 'start'}>
     <header className="home-head">
       <div className="home-head-copy">
         <h1 className="home-title">{wsName}</h1>
@@ -76,7 +78,7 @@ export function WorkspaceHome({
         <button type="button" className="btn-main primary" data-home-new="" onClick={onBlank}><IconLabel id="new-project">새 프로젝트</IconLabel></button>
       </div>
     </header>
-    {emphasizeTour && tour}
+    {emphasizeTour && !projectsOnly && tour}
     {unsaved}
     {wizard
       ? <StarterHome wizard templates={templates} onCancelWizard={() => setWizard(false)} onOpenSample={onOpenSample} onCreate={onCreateStarter} />
@@ -130,9 +132,9 @@ export function WorkspaceHome({
                 </tbody>
               </table>}
         </section>
-        <StarterHome wizard={false} templates={templates} onCancelWizard={() => setWizard(false)} onOpenSample={onOpenSample} onCreate={onCreateStarter} />
+        {!projectsOnly && <StarterHome wizard={false} templates={templates} onCancelWizard={() => setWizard(false)} onOpenSample={onOpenSample} onCreate={onCreateStarter} />}
       </>}
-    {!emphasizeTour && tour}
-    <p className="muted home-note">JSON 가져오기: 원본은 덮어쓰지 않고 새 탭으로 엽니다. Workspace 묶음은 「파일 묶음」에서 가져옵니다.</p>
+    {!emphasizeTour && !projectsOnly && tour}
+    {!projectsOnly && <p className="muted home-note">JSON 가져오기: 원본은 덮어쓰지 않고 새 탭으로 엽니다. Workspace 묶음은 「파일 묶음」에서 가져옵니다.</p>}
   </div>;
 }
