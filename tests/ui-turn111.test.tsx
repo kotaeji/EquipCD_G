@@ -188,6 +188,15 @@ describe('TURN-111 finishing', () => {
     }
   });
 
+  it('AC10 the run view pair does not shrink, so 도면 and 3D stay on one line', () => {
+    const css = readFileSync('src/ui/overflow-row.css', 'utf8');
+    const pair = ruleBody(css, '.overflow-row > [role="radiogroup"] {');
+    expect(pair).toMatch(/flex:\s*none/);
+    expect(pair).toMatch(/flex-wrap:\s*nowrap/);
+    expect(pair).toMatch(/white-space:\s*nowrap/);
+    expect(css).toMatch(/\.overflow-row\.tool-pills\s*\{\s*flex-wrap:\s*nowrap;/);
+  });
+
   it('AC11 stylesheet hex lines stay at 37', () => {
     let n = 0;
     for (const file of cssFiles()) {
