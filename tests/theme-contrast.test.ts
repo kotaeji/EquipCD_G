@@ -119,9 +119,7 @@ describe('theme colors', () => {
       expect(new Set(colors.map((c) => c.toUpperCase())).size, t).toBe(4);
       for (const color of colors) {
         for (const bg of [v.bg, v.panel, v.canvas]) {
-          // Dark bg/subtle is lighter than the old canvas. Unchanged material inks are 2.82:1 there.
-          const floor = t === 'B' && bg === v.bg ? 2.8 : 3;
-          expect(ratio(color, bg), `${t} ${color} on ${bg}`).toBeGreaterThanOrEqual(floor);
+          expect(ratio(color, bg), `${t} ${color} on ${bg}`).toBeGreaterThanOrEqual(3);
         }
         expect(ratio(color, v.text), `${t} ${color} vs text`).toBeGreaterThanOrEqual(4.5);
       }

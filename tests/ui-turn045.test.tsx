@@ -118,7 +118,7 @@ describe('TURN-077 diagram ink added to the TURN-045 contrast check', () => {
     expect(THEMES.A.vars.accent).toBe(color('light', 'accent/hover'));
     expect(THEMES.A.vars.selected).toBe(color('light', 'bg/selected'));
     expect(THEMES.A.vars.grid).toBe(color('light', 'border/default'));
-    expect(THEMES.B.vars.bg).toBe(color('dark', 'bg/subtle'));
+    expect(THEMES.B.vars.bg).toBe(color('dark', 'bg/sidebar'));
     expect(THEMES.B.vars.panel).toBe(color('dark', 'bg/canvas'));
     expect(THEMES.B.vars.accent).toBe(color('dark', 'accent/default'));
     expect(THEMES.B.vars.selected).toBe(color('dark', 'bg/selected'));

@@ -48,7 +48,7 @@ export const STATUS_COLOR: Record<'light' | 'dark', Record<StatusKey, string>> =
 /** Backgrounds a status chip or mark sits on. The contrast test uses these. */
 export const STATUS_SURFACES: Record<'light' | 'dark', Record<'panel' | 'canvas' | 'selected' | 'bg', string>> = {
   light: { panel: color('light', 'bg/canvas'), canvas: color('light', 'bg/sidebar'), selected: color('light', 'bg/selected'), bg: color('light', 'bg/subtle') },
-  dark: { panel: color('dark', 'bg/canvas'), canvas: color('dark', 'bg/sidebar'), selected: color('dark', 'bg/selected'), bg: color('dark', 'bg/subtle') },
+  dark: { panel: color('dark', 'bg/canvas'), canvas: color('dark', 'bg/sidebar'), selected: color('dark', 'bg/selected'), bg: color('dark', 'bg/sidebar') },
 };
 
 export function statusCssVars(appearance: 'light' | 'dark'): Record<string, string> {

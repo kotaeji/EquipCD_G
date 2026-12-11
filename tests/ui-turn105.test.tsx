@@ -131,7 +131,7 @@ describe('TURN-105 template tokens', () => {
       const theme = mode === 'light' ? THEMES.A.vars : THEMES.B.vars;
       const shell = shellVars(mode);
       for (const [key, value] of Object.entries(shell)) expect(theme[key], `${mode} ${key}`).toBe(value);
-      expect(theme.bg).toBe(color(mode, 'bg/subtle'));
+      expect(theme.bg).toBe(mode === 'dark' ? color('dark', 'bg/sidebar') : color('light', 'bg/subtle'));
       expect(theme.panel).toBe(color(mode, 'bg/canvas'));
       expect(theme.canvas).toBe(color(mode, 'bg/sidebar'));
       expect(theme.border).toBe(color(mode, 'border/default'));

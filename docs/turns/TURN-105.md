@@ -36,7 +36,7 @@ Headless Chrome. 기기 픽셀 배율 1. 콘솔 오류 0. 문서 스크롤 0 (`s
 |---|---|---|
 | AC1 | 충족 | `ui-turn105` 「AC1 color…」 · 「AC1 the same values are CSS variables」 |
 | AC2 | 충족 | `ui-turn105` 「AC2 light and dark shell values come from tokens」 |
-| AC3 | 충족 | `theme-contrast` 라이트 · 다크. 기준 숫자(글자 4.5, muted · accent 3, on-accent 3)는 그대로 |
+| AC3 | 충족 | `theme-contrast` 라이트 · 다크. 기준 숫자(글자 4.5, muted · accent 3, on-accent 3, 자재 종류 3)는 그대로. 다크 `bg` 는 bg/sidebar |
 | AC4 | 충족 | `theme-contrast` 「header rules contain no hex」 · 스크린샷의 로고 타일 |
 | AC5 | 충족 | `src/ui/*.css` hex 줄 57 → 37. `ui-turn105` 「AC5 css hex lines」 |
 | AC6 | 충족 | `ui-turn039` 「AC5 status ink is 4.5:1」 |
@@ -63,5 +63,5 @@ Headless Chrome. 기기 픽셀 배율 1. 콘솔 오류 0. 문서 스크롤 0 (`s
 - 템플릿 파랑 `#0D99FF` 는 흰 바탕에서 2.99:1 이라, 글자 · 포커스 · 채운 버튼은 `#007BE5` 다. 채운 버튼 위 흰 글자는 4.23:1 이라 예전 4.5:1 단정보다 낮다. 대비 테스트의 3:1 기준은 그대로다. 템플릿 그대로(`#0D99FF` + 흰 글자)를 원하면 대비 기준을 낮춰야 한다.
 - 라이트 상태 글자색은 템플릿 값(초록 2.9:1 · 노랑 2.95:1 · 빨강 4.06:1)이 4.5:1 에 못 미쳐 지금 값을 유지했다.
 - 템플릿 `border/default` 를 `border` · `grid` 에 그대로 이었다. 바탕과의 대비는 약 1.2:1 이라, 예전 테두리 · 도면 격자 3:1 단정은 유지할 수 없다. 도면 격자도 이 색이다.
-- 자재 종류 색(`MATERIAL_KIND_COLORS`)은 바꾸지 않았다. 다크 `bg/subtle`(`#2C2C2C`) 위에서 약 2.82:1 이라 3:1 에 0.18 모자란다. panel · canvas 와 글자 대비는 기준을 넘는다.
+- 자재 종류 색(`MATERIAL_KIND_COLORS`)은 바꾸지 않았다. 다크 `bg` 를 bg/subtle(`#2C2C2C`)에 이면 2.82:1 이라, 검토에 따라 다크 `bg` 만 bg/sidebar(`#252525`, 3.09:1)에 이었다. 라이트 `bg` 는 bg/subtle 이다. 자재 색 3:1 기준은 그대로다.
 - `tests/ui-theme-shell.test.tsx` 의 헤더 단정은 진홍 hex 를 직접 적고 있었다. AC7 은 단정을 바꾸지 말라고 했으나, 그 단정은 새 헤더 색과 동시에 참일 수 없어 칠해진 팔레트를 읽도록 고쳤다. 저장값 A/B/C 의 동작(C 는 라이트로 칠하고, 고르기 전까지 저장값을 바꾸지 않음)은 그대로다.

@@ -125,7 +125,7 @@ export function shellVars(mode: TokenMode): Record<string, string> {
   const text = c('text/primary');
   const kept = KEPT_INK[mode];
   return {
-    bg: c('bg/subtle'),
+    bg: mode === 'dark' ? c('bg/sidebar') : c('bg/subtle'),
     panel: canvas,
     canvas: c('bg/sidebar'),
     border: c('border/default'),
