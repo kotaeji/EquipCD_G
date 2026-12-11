@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NAME_MAX, normalizeName, type Workspace } from '../storage/workspaces';
 import { AppIcon, IconLabel } from './Icon';
+import { t as tr } from './i18n';
 
 /** true while any dialog layer (management overlay or static confirm) is open — background shortcuts must not act */
 export const dialogOpen = () => typeof document !== 'undefined' && document.querySelector('.modal-bg') !== null;
@@ -190,8 +191,8 @@ export function ProjectList({ rows, kv, wsName, onActivate, onCreate, onImport, 
   const openDetail = (id: string, opener: HTMLElement) => { opener.focus(); setMenu(false); setDetailId(id); };
   return <div className="proj-sec" ref={box}>
     <div className="proj-head">
-      <div className="exlabel">프로젝트</div>
-      <button type="button" className="proj-add icon" aria-label="새 프로젝트" aria-haspopup="menu" aria-expanded={menu} title="새 프로젝트" onClick={() => setMenu((v) => !v)}><AppIcon id="new-project" /></button>
+      <div className="exlabel">{tr('프로젝트')}</div>
+      <button type="button" className="proj-add icon" aria-label={tr('새 프로젝트')} aria-haspopup="menu" aria-expanded={menu} title={tr('새 프로젝트')} onClick={() => setMenu((v) => !v)}><AppIcon id="new-project" /></button>
     </div>
     {menu && <div className="proj-menu" role="menu" aria-label="프로젝트 추가">
       <button type="button" role="menuitem" title="빈 프로젝트로 시작" onClick={() => pick(() => onCreate('blank'))}>빈 프로젝트</button>

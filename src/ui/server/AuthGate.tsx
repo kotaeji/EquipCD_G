@@ -12,6 +12,9 @@ import {
   type ServerInfo, type ServerSession, type ServerUser,
 } from './session';
 import './auth.css';
+import '../shell-menus.css';
+import { LangButton } from '../LangButton';
+import { t, useLang } from '../i18n';
 
 type Phase = 'checking' | 'standalone' | 'ready';
 type Screen = 'login' | 'signup';
@@ -21,6 +24,7 @@ export function AuthGate({ children, probe = fetchServerInfo, openStore = openSe
   probe?: () => Promise<ServerInfo | null>;
   openStore?: () => Promise<ServerKV | null>;
 }) {
+  useLang(); // the cards below are created here, so this component must re-render on a language switch
   const [phase, setPhase] = useState<Phase>('checking');
   const [info, setInfo] = useState<ServerInfo | null>(null);
   const [screen, setScreen] = useState<Screen>('login');
@@ -59,8 +63,8 @@ export function AuthGate({ children, probe = fetchServerInfo, openStore = openSe
     };
   }, [info, load, setUser, signedIn, store]);
 
-  if (phase === 'checking') return <div className="auth-wait" role="status" aria-live="polite">불러오는 중…</div>;
-  if (signedIn && store?.userId !== signedIn.id) return <div className="auth-wait" role="status" aria-live="polite">불러오는 중…</div>;
+  if (phase === 'checking') return <div className="auth-wait" role="status" aria-live="polite">{t('불러오는 중…')}</div>;
+  if (signedIn && store?.userId !== signedIn.id) return <div className="auth-wait" role="status" aria-live="polite">{t('불러오는 중…')}</div>;
   if (phase === 'standalone' || !info || !info.authOn || info.user) {
     // The key remounts the app for each account, so one account's open tabs never show under another.
     return <ServerSessionContext.Provider value={session}><Fragment key={signedIn ? `user-${signedIn.id}` : 'standalone'}>{children}</Fragment></ServerSessionContext.Provider>;
@@ -69,12 +73,13 @@ export function AuthGate({ children, probe = fetchServerInfo, openStore = openSe
   if (screen === 'signup' && info.signupMode !== 'closed') {
     return <AuthPage><SignupCard mode={info.signupMode}
       onBack={() => setScreen('login')}
-      onDone={(status) => { setNotice(status === 'active' ? '가입했습니다. 로그인하세요.' : '가입 신청을 보냈습니다. 관리자가 승인하면 로그인할 수 있습니다.'); setScreen('login'); }} /></AuthPage>;
+      onDone={(status) => { setNotice(status === 'active' ? t('가입했습니다. 로그인하세요.') : t('가입 신청을 보냈습니다. 관리자가 승인하면 로그인할 수 있습니다.')); setScreen('login'); }} /></AuthPage>;
   }
   return <AuthPage><LoginCard notice={notice} canSignup={info.signupMode !== 'closed'} onSignup={() => { setNotice(''); setScreen('signup'); }} onDone={setUser} /></AuthPage>;
 }
 
 function AuthPage({ children }: { children: ReactNode }) {
+  useLang();
   const dark = useSystemDark();
   const mode = dark ? 'dark' : 'light';
   const style = {
@@ -89,8 +94,10 @@ function AuthPage({ children }: { children: ReactNode }) {
       <header className="auth-titlebar">
         <span className="brand" aria-label={`${PRODUCT_NAME} ${APP_VERSION}`}>
           <BrandMark />
-          <span className="brand-copy"><span className="title">{PRODUCT_NAME}</span><span className="subtitle">논리 시뮬레이션 · v{APP_VERSION}</span></span>
+          <span className="brand-copy"><span className="title">{PRODUCT_NAME}</span><span className="subtitle">{t('논리 시뮬레이션')} · v{APP_VERSION}</span></span>
         </span>
+        <span className="auth-grow" />
+        <LangButton />
       </header>
       <main className="auth-main">
         <AuthHero />
@@ -162,16 +169,16 @@ function LoginCard({ notice, canSignup, onSignup, onDone }: { notice: string; ca
     (d) => onDone(d.user),
   );
   return (
-    <form className="auth-card" data-auth-card="login" onSubmit={submit} aria-label="로그인">
-      <CardHead sub="로그인이 필요합니다" />
+    <form className="auth-card" data-auth-card="login" onSubmit={submit} aria-label={t('로그인')}>
+      <CardHead sub={t('로그인이 필요합니다')} />
       {notice && <p className="auth-note" role="status">{notice}</p>}
-      <Field label="아이디"><input name="username" autoComplete="username" autoFocus value={username} onChange={(e) => setUsername(e.target.value)} /></Field>
-      <Field label="비밀번호"><input name="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-      <label className="auth-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />로그인 유지 (14일)</label>
+      <Field label={t('아이디')}><input name="username" autoComplete="username" autoFocus value={username} onChange={(e) => setUsername(e.target.value)} /></Field>
+      <Field label={t('비밀번호')}><input name="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+      <label className="auth-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{t('로그인 유지 (14일)')}</label>
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button type="submit" className="primary auth-submit" disabled={busy || !username.trim() || !password}>{busy ? '로그인 중…' : '로그인'}</button>
-      {canSignup && <p className="auth-foot">계정이 없으신가요? <button type="button" className="auth-link" onClick={onSignup}>가입</button></p>}
-      <p className="auth-help">비밀번호를 잊었으면 관리자가 사용자 관리에서 바꿔 줄 수 있습니다.</p>
+      <button type="submit" className="primary auth-submit" disabled={busy || !username.trim() || !password}>{busy ? t('로그인 중…') : t('로그인')}</button>
+      {canSignup && <p className="auth-foot">{t('계정이 없으신가요?')} <button type="button" className="auth-link" onClick={onSignup}>{t('가입')}</button></p>}
+      <p className="auth-help">{t('비밀번호를 잊었으면 관리자가 사용자 관리에서 바꿔 줄 수 있습니다.')}</p>
     </form>
   );
 }
@@ -185,18 +192,18 @@ function SignupCard({ mode, onBack, onDone }: { mode: 'approval' | 'open'; onBac
     (d) => onDone(d.status),
   );
   return (
-    <form className="auth-card" data-auth-card="signup" onSubmit={submit} aria-label="가입">
-      <CardHead sub={mode === 'approval' ? '가입 신청 — 관리자가 승인하면 로그인할 수 있습니다' : '가입 — 바로 로그인할 수 있습니다'} />
-      <Field label="아이디"><input name="username" autoComplete="username" autoFocus value={f.username} onChange={set('username')} /></Field>
-      <Field label="이름"><input name="displayName" autoComplete="name" value={f.displayName} onChange={set('displayName')} /></Field>
-      <Field label="이메일"><input name="email" type="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>
-      <Field label="소속 (선택)"><input name="team" value={f.team} onChange={set('team')} /></Field>
-      <Field label="비밀번호 (8자 이상)"><input name="password" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} /></Field>
-      <Field label="비밀번호 확인"><input name="again" type="password" autoComplete="new-password" value={f.again} onChange={set('again')} /></Field>
-      {mismatch && <p className="auth-error" role="alert">비밀번호 확인이 다릅니다.</p>}
+    <form className="auth-card" data-auth-card="signup" onSubmit={submit} aria-label={t('가입')}>
+      <CardHead sub={mode === 'approval' ? t('가입 신청 — 관리자가 승인하면 로그인할 수 있습니다') : t('가입 — 바로 로그인할 수 있습니다')} />
+      <Field label={t('아이디')}><input name="username" autoComplete="username" autoFocus value={f.username} onChange={set('username')} /></Field>
+      <Field label={t('이름')}><input name="displayName" autoComplete="name" value={f.displayName} onChange={set('displayName')} /></Field>
+      <Field label={t('이메일')}><input name="email" type="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>
+      <Field label={t('소속 (선택)')}><input name="team" value={f.team} onChange={set('team')} /></Field>
+      <Field label={t('비밀번호 (8자 이상)')}><input name="password" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} /></Field>
+      <Field label={t('비밀번호 확인')}><input name="again" type="password" autoComplete="new-password" value={f.again} onChange={set('again')} /></Field>
+      {mismatch && <p className="auth-error" role="alert">{t('비밀번호 확인이 다릅니다.')}</p>}
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button type="submit" className="primary auth-submit" disabled={busy || mismatch || !f.username.trim() || !f.email.trim() || !f.password || !f.again}>{busy ? '보내는 중…' : mode === 'approval' ? '가입 신청' : '가입'}</button>
-      <p className="auth-foot">이미 계정이 있으신가요? <button type="button" className="auth-link" onClick={onBack}>로그인</button></p>
+      <button type="submit" className="primary auth-submit" disabled={busy || mismatch || !f.username.trim() || !f.email.trim() || !f.password || !f.again}>{busy ? t('보내는 중…') : mode === 'approval' ? t('가입 신청') : t('가입')}</button>
+      <p className="auth-foot">{t('이미 계정이 있으신가요?')} <button type="button" className="auth-link" onClick={onBack}>{t('로그인')}</button></p>
     </form>
   );
 }
@@ -210,17 +217,17 @@ function SetupCard({ onDone }: { onDone: (u: ServerUser) => void }) {
     (d) => onDone(d.user),
   );
   return (
-    <form className="auth-card" data-auth-card="setup" onSubmit={submit} aria-label="관리자 계정 만들기">
-      <CardHead sub="처음 실행 — 관리자 계정을 만듭니다" />
-      <Field label="아이디"><input name="username" autoComplete="username" autoFocus value={f.username} onChange={set('username')} /></Field>
-      <Field label="이름"><input name="displayName" autoComplete="name" value={f.displayName} onChange={set('displayName')} /></Field>
-      <Field label="이메일 (선택)"><input name="email" type="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>
-      <Field label="비밀번호 (8자 이상)"><input name="password" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} /></Field>
-      <Field label="비밀번호 확인"><input name="again" type="password" autoComplete="new-password" value={f.again} onChange={set('again')} /></Field>
-      {mismatch && <p className="auth-error" role="alert">비밀번호 확인이 다릅니다.</p>}
+    <form className="auth-card" data-auth-card="setup" onSubmit={submit} aria-label={t('관리자 계정 만들기')}>
+      <CardHead sub={t('처음 실행 — 관리자 계정을 만듭니다')} />
+      <Field label={t('아이디')}><input name="username" autoComplete="username" autoFocus value={f.username} onChange={set('username')} /></Field>
+      <Field label={t('이름')}><input name="displayName" autoComplete="name" value={f.displayName} onChange={set('displayName')} /></Field>
+      <Field label={t('이메일 (선택)')}><input name="email" type="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>
+      <Field label={t('비밀번호 (8자 이상)')}><input name="password" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} /></Field>
+      <Field label={t('비밀번호 확인')}><input name="again" type="password" autoComplete="new-password" value={f.again} onChange={set('again')} /></Field>
+      {mismatch && <p className="auth-error" role="alert">{t('비밀번호 확인이 다릅니다.')}</p>}
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button type="submit" className="primary auth-submit" disabled={busy || mismatch || !f.username.trim() || !f.password || !f.again}>{busy ? '만드는 중…' : '관리자 계정 만들기'}</button>
-      <p className="auth-help">이 계정으로 가입 신청을 승인하고 다른 사용자를 관리합니다.</p>
+      <button type="submit" className="primary auth-submit" disabled={busy || mismatch || !f.username.trim() || !f.password || !f.again}>{busy ? t('만드는 중…') : t('관리자 계정 만들기')}</button>
+      <p className="auth-help">{t('이 계정으로 가입 신청을 승인하고 다른 사용자를 관리합니다.')}</p>
     </form>
   );
 }

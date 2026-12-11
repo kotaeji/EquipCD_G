@@ -12,6 +12,7 @@ import {
   headerTier, measureHeaderOverflow, sameIds, type HeaderTier,
 } from './headerOverflow';
 import type { BannerOverlay, BannerSettings } from './viewSettings';
+import { t } from './i18n';
 import './header-bar.css';
 
 interface Props {
@@ -90,7 +91,7 @@ export function HeaderBar({
     return [{ id, label }];
   });
 
-  const subtitle = <span className="subtitle">논리 시뮬레이션 · v{APP_VERSION}</span>;
+  const subtitle = <span className="subtitle">{t('논리 시뮬레이션')} · v{APP_VERSION}</span>;
   return (
     <>
       <header className="header" data-header-tier={tier} data-banner={banner.on ? 'on' : 'off'}>
@@ -111,9 +112,9 @@ export function HeaderBar({
         <span className="grow" />
         <span className="header-tools">
           {themeButton}
-          <button type="button" className="icon" data-help-toggle aria-expanded={helpOpen} aria-label="도움말" title="도움말" onClick={(e) => onHelp(e.currentTarget)}><AppIcon id="help" /></button>
+          <button type="button" className="icon" data-help-toggle aria-expanded={helpOpen} aria-label={t('도움말')} title={t('도움말')} onClick={(e) => onHelp(e.currentTarget)}><AppIcon id="help" /></button>
           {bell}
-          {account ?? <button type="button" className="icon" aria-label="보기 설정" title="보기 설정" onClick={onViewSettings}><AppIcon id="view-settings" /></button>}
+          {account ?? <button type="button" className="icon" aria-label={t('보기 설정')} title={t('보기 설정')} onClick={onViewSettings}><AppIcon id="view-settings" /></button>}
         </span>
       </header>
       <div ref={barRef} className="workbar" aria-label="현재 작업">
@@ -123,7 +124,7 @@ export function HeaderBar({
           {redo}
           {isValidElement(history) ? cloneElement(history as ReactElement<{ overflowHidden?: boolean }>, { overflowHidden: hidden('undo-history') }) : history}
           <div className="export-anchor">
-            <button type="button" className={cls('btn-main secondary', 'export-json')} data-overflow="export-json" aria-haspopup="menu" aria-expanded={exportOpen} aria-controls="export-menu" onClick={onToggleExport}><IconLabel id="export-json">내보내기</IconLabel></button>
+            <button type="button" className={cls('btn-main secondary', 'export-json')} data-overflow="export-json" aria-haspopup="menu" aria-expanded={exportOpen} aria-controls="export-menu" onClick={onToggleExport}><IconLabel id="export-json">{t('내보내기')}</IconLabel></button>
             {exportOpen && <div id="export-menu" className="export-pop" role="menu" aria-label="내보내기">
               <button type="button" role="menuitem" onClick={onExport}><IconLabel id="export-json">JSON 내보내기</IconLabel></button>
               <button type="button" role="menuitem" onClick={onPrint}><IconLabel id="print-view">인쇄용 보기</IconLabel></button>
@@ -134,7 +135,7 @@ export function HeaderBar({
             ref={moreRef}
             className={collapsed.length === 0 ? 'btn-main secondary header-overflow' : 'btn-main secondary'}
             data-header-more
-            aria-label="더 보기"
+            aria-label={t('더 보기')}
             aria-haspopup="menu"
             aria-expanded={menuAt !== null}
             onClick={(e) => {
@@ -143,9 +144,9 @@ export function HeaderBar({
               setMenuAt({ x: r.left, y: r.bottom });
             }}
           >
-            <IconLabel id="object-more">더 보기</IconLabel>
+            <IconLabel id="object-more">{t('더 보기')}</IconLabel>
           </button>
-          <button className="btn-main primary" data-jump="save" onClick={onSave} aria-label={dirty ? '저장, 저장 안 됨' : '저장'}><IconLabel id="save">저장{dirty ? <span className="save-dot" aria-hidden="true" /> : null}</IconLabel></button>
+          <button className="btn-main primary" data-jump="save" onClick={onSave} aria-label={dirty ? t('저장, 저장 안 됨') : t('저장')}><IconLabel id="save">{t('저장')}{dirty ? <span className="save-dot" aria-hidden="true" /> : null}</IconLabel></button>
           <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) onImportFile(f); e.target.value = ''; }} />
         </div>
         {menuAt && menuItems.length > 0 && createPortal(

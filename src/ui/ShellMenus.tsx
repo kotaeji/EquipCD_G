@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { AppIcon } from './Icon';
 import { api, useServerSession } from './server/session';
 import './shell-menus.css';
+import { t } from './i18n';
 
 /** Close on a press outside and on Escape. Escape returns focus to the opener. */
 function usePopover(wrap: RefObject<HTMLElement>, opener: RefObject<HTMLElement>, open: boolean, close: () => void) {
@@ -39,7 +40,7 @@ export function WorkspaceSwitcher({ workspaces, activeId, disabled, onSwitch, on
         aria-haspopup="menu" aria-expanded={open} aria-label={`Workspace ${cur?.name ?? ''}`} title={`Workspace ${cur?.name ?? ''}`}
         onClick={() => setOpen((v) => !v)}>
         <span className="sb-mark" aria-hidden="true">{mark(cur?.name ?? '')}</span>
-        <span className="sb-ws-name">{cur?.name}{cur?.readOnly && <span className="sb-ws-lock" data-ws-lock="" title="읽기 전용"><AppIcon id="lock" /></span>}</span>
+        <span className="sb-ws-name">{cur?.name}{cur?.readOnly && <span className="sb-ws-lock" data-ws-lock="" title={t('읽기 전용')}><AppIcon id="lock" /></span>}</span>
         <AppIcon id="unfold" />
       </button>
       {open && <div className="shell-pop sb-ws-pop" role="menu" aria-label="Workspace">
@@ -47,16 +48,16 @@ export function WorkspaceSwitcher({ workspaces, activeId, disabled, onSwitch, on
         {workspaces.map((w) => {
           const on = w.id === activeId;
           return <button key={w.id} type="button" role="menuitemradio" aria-checked={on} className={on ? 'on' : ''} data-ws-pick={w.id}
-            disabled={disabled && !on} title={on ? '현재 Workspace' : '전환하면 열린 탭이 닫힙니다 (저장 안 된 변경은 먼저 묻습니다)'}
+            disabled={disabled && !on} title={on ? t('현재 Workspace') : t('전환하면 열린 탭이 닫힙니다 (저장 안 된 변경은 먼저 묻습니다)')}
             onClick={() => { setOpen(false); if (!on) onSwitch(w.id); }}>
             <span className="sb-mark sm" aria-hidden="true">{mark(w.name)}</span>
             <span className="grow">{w.name}{w.owner ? <small className="shell-pop-owner"> · {w.owner}</small> : null}</span>
-            {w.readOnly && <span className="shell-pop-count" title="읽기 전용"><AppIcon id="lock" /></span>}
+            {w.readOnly && <span className="shell-pop-count" title={t('읽기 전용')}><AppIcon id="lock" /></span>}
             <span className="shell-pop-count">{on ? <AppIcon id="check-mark" /> : w.count}</span>
           </button>;
         })}
         <div className="shell-pop-sep" />
-        <button type="button" role="menuitem" data-ws-manage="" onClick={() => { setOpen(false); onManage(); }}><AppIcon id="view-settings" />Workspace 관리</button>
+        <button type="button" role="menuitem" data-ws-manage="" onClick={() => { setOpen(false); onManage(); }}><AppIcon id="view-settings" />{t('Workspace 관리')}</button>
       </div>}
     </div>
   );
@@ -70,7 +71,7 @@ const THEME_ICON: Record<ThemeMode, string> = { system: 'theme-system', light: '
 /** Title-bar theme button. One press moves system → light → dark → system. */
 export function ThemeCycleButton({ mode, onMode }: { mode: ThemeMode; onMode: (next: ThemeMode) => void }) {
   const next = THEME_NEXT[mode];
-  const label = `화면 테마: ${THEME_WORD[mode]} — 누르면 ${THEME_WORD[next]}`;
+  const label = t('화면 테마: {now} — 누르면 {next}', { now: t(THEME_WORD[mode]), next: t(THEME_WORD[next]) });
   return <button type="button" className="icon" data-theme-cycle={mode} aria-label={label} title={label} onClick={() => onMode(next)}><AppIcon id={THEME_ICON[mode]} /></button>;
 }
 
@@ -101,18 +102,18 @@ export function BellMenu({ todo, onRefresh, onSignups, onWorkspaces, onFeedback 
   usePopover(wrap, button, open, close);
   if (!user) return null;
   const total = todo.signup + todo.workspaces + todo.feedback;
-  const label = total > 0 ? `알림 ${total}건` : '알림';
+  const label = total > 0 ? t('알림 {n}건', { n: total }) : t('알림');
   return (
     <span className="shell-pop-wrap" ref={wrap}>
       <button ref={button} type="button" className="icon bell" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open}
         onClick={() => { setOpen((v) => !v); onRefresh(); }}>
         <AppIcon id="bell" />{total > 0 && <span className="bell-dot" aria-hidden="true">{total}</span>}
       </button>
-      {open && <div className="shell-pop right" role="menu" aria-label="알림">
-        {total === 0 && <div className="shell-pop-empty">새 알림이 없습니다</div>}
-        {todo.signup > 0 && <button type="button" role="menuitem" data-bell="signup" onClick={() => { setOpen(false); onSignups(); }}><AppIcon id="account" /><span className="grow">가입 신청</span><span className="shell-pop-count">{todo.signup}</span></button>}
-        {todo.workspaces > 0 && <button type="button" role="menuitem" data-bell="workspaces" onClick={() => { setOpen(false); onWorkspaces(); }}><AppIcon id="nav-workspaces" /><span className="grow">Workspace 요청</span><span className="shell-pop-count">{todo.workspaces}</span></button>}
-        {todo.feedback > 0 && <button type="button" role="menuitem" data-bell="feedback" onClick={() => { setOpen(false); onFeedback(); }}><AppIcon id="nav-feedback" /><span className="grow">의견 · 접수</span><span className="shell-pop-count">{todo.feedback}</span></button>}
+      {open && <div className="shell-pop right" role="menu" aria-label={t('알림')}>
+        {total === 0 && <div className="shell-pop-empty">{t('새 알림이 없습니다')}</div>}
+        {todo.signup > 0 && <button type="button" role="menuitem" data-bell="signup" onClick={() => { setOpen(false); onSignups(); }}><AppIcon id="account" /><span className="grow">{t('가입 신청')}</span><span className="shell-pop-count">{todo.signup}</span></button>}
+        {todo.workspaces > 0 && <button type="button" role="menuitem" data-bell="workspaces" onClick={() => { setOpen(false); onWorkspaces(); }}><AppIcon id="nav-workspaces" /><span className="grow">{t('Workspace 요청')}</span><span className="shell-pop-count">{todo.workspaces}</span></button>}
+        {todo.feedback > 0 && <button type="button" role="menuitem" data-bell="feedback" onClick={() => { setOpen(false); onFeedback(); }}><AppIcon id="nav-feedback" /><span className="grow">{t('의견 · 접수')}</span><span className="shell-pop-count">{todo.feedback}</span></button>}
       </div>}
     </span>
   );
