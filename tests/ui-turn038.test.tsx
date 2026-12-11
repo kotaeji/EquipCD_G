@@ -164,7 +164,7 @@ describe('TURN-038 step badges', () => {
 
   it('AC5 an empty project jumps to material and to the canvas', async () => {
     const u = await mount();
-    await u.click(u.btn('빈 프로젝트 만들기'));
+    await u.click(u.el.querySelector('.home-main [data-home-new]')!);
     expect(u.el.querySelector('.app')!.getAttribute('data-step')).toBe('library');
     await u.click(u.el.querySelector('[data-step-badge="sequence"]')!);
     expect(u.el.querySelector('.app')!.getAttribute('data-step')).toBe('library');
@@ -193,7 +193,7 @@ describe('TURN-038 step badges', () => {
 
   it('AC8 Esc, an outside press, and the keyboard close and move', async () => {
     const u = await mount();
-    await u.click(u.btn('빈 프로젝트 만들기'));
+    await u.click(u.el.querySelector('.home-main [data-home-new]')!);
     const badge = u.el.querySelector('[data-step-badge="canvas"]') as HTMLButtonElement;
     badge.focus();
     expect(document.activeElement).toBe(badge);

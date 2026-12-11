@@ -156,7 +156,7 @@ describe('TURN-077 tab order', () => {
     expect(fold.open).toBe(false);
     expect(focusables(u.el).some((el) => fold.contains(el) && !el.closest('summary'))).toBe(false);
 
-    await u.click([...u.el.querySelectorAll('button')].find((b) => (b.textContent ?? '').includes('모두 접기')));
+    await u.click(u.el.querySelector('[aria-label="트리 모두 접기"]'));
     expect(u.el.querySelector('[data-tree-id="PSH-01"]')).toBeNull();
     expect(u.el.querySelector('.tree .twisty')).toBeTruthy();
 

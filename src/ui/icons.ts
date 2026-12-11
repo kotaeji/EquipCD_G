@@ -156,6 +156,10 @@ export const COMMAND_ICONS = {
   'report-steps': 'Table',
   'report-log': 'FileSpreadsheet',
   starter: 'Blocks',
+  'tree-expand': 'ChevronsUpDown',
+  'tree-collapse': 'ChevronsDownUp',
+  'home-card': 'Grid2x2',
+  'home-list': 'AlignJustify',
 } as const;
 
 export type IconId = keyof typeof COMMAND_ICONS;

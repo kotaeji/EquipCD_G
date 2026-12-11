@@ -150,7 +150,7 @@ describe('TURN-047 autosave and recovery', () => {
     const home = u.el.querySelector('.home-main')!;
     const headings = [...home.querySelectorAll('h2')].map((h) => h.textContent);
     expect(headings.indexOf('저장 안 된 작업')).toBeGreaterThanOrEqual(0);
-    expect(headings.indexOf('저장 안 된 작업')).toBeLessThan(headings.indexOf('최근 프로젝트'));
+    expect(headings.indexOf('저장 안 된 작업')).toBeLessThan(headings.indexOf('모든 프로젝트'));
     expect(home.querySelector('[data-unsaved-draft]')!.textContent).toContain('안 저장한 작업');
     await u.click(u.btn('안 저장한 작업 임시 저장 열기'));
     expect(u.history().present.name).toBe('안 저장한 작업');

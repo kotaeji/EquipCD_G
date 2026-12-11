@@ -54,6 +54,8 @@ export interface UserView {
   treeCollapsed: Record<string, string[]>;
   /** S00 start hub. View only — does not change the open project, revision, or run. */
   home: boolean;
+  /** TURN-109: workspace home. `card` is the grid, `table` is the list. Missing saves read as card. */
+  homeView: 'card' | 'table';
   /** TURN-007: panel widths in px. This browser only — never written into a project file. Mirrors the normal tier. */
   panels: PanelWidths;
   /** TURN-085: widths and folds remembered apart for narrow, normal, and wide. */
@@ -156,7 +158,7 @@ function cleanPanels(v: unknown): PanelWidths {
 }
 
 export const DEFAULT_VIEW: UserView = { theme: 'A', visualMode: 'schematic', layers: { background: true, units: true, axis: true, io: true, positions: true, flow: true }, zoom: 1,
-  step: 'library', confirmed: {}, libraryFilter: { q: '', category: '' }, treeCollapsed: {}, home: true, panels: { ...DEFAULT_PANELS }, layoutByTier: defaultLayouts(), explorerTab: 'project', layoutTab: 'board', runView: 'diagram',
+  step: 'library', confirmed: {}, libraryFilter: { q: '', category: '' }, treeCollapsed: {}, home: true, homeView: 'card', panels: { ...DEFAULT_PANELS }, layoutByTier: defaultLayouts(), explorerTab: 'project', layoutTab: 'board', runView: 'diagram',
   explorerOpen: true, runStripFolded: false, runDetailsOpen: false, runDetailsTab: 'summary', tourSeen: false, autoDraft: true,
   paletteOpen: true, minimap: { layout: true, run: false }, helpOpen: false, termHints: true, helpSide: 'right', helpFolded: false, confirmerName: '',
   sceneViewpoint: 'iso', floorGrid: true };
@@ -205,6 +207,7 @@ export function loadView(kv: KV | null): UserView {
       runDetailsTab: o.runDetailsTab === 'log' || o.runDetailsTab === 'signals' || o.runDetailsTab === 'timing' ? o.runDetailsTab : 'summary',
       // missing home (views saved before the start hub) opens S00 once; an explicit false is kept. Theme C is not rewritten here.
       home: o.home === false ? false : true,
+      homeView: o.homeView === 'table' ? 'table' : 'card',
       // missing tourSeen (views saved before TURN-042) means this browser has not finished the tour.
       tourSeen: o.tourSeen === true,
       // missing autoDraft (views saved before TURN-047) stays on. Only an explicit false turns drafts off.

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { UserTemplate } from '../model/userTemplates';
 import {
   buildStarter,
@@ -30,15 +30,15 @@ function freshNames(count: number): string[] {
   return Array.from({ length: count }, (_, i) => `S${i + 1}`);
 }
 
-export function StarterHome({ templates, onBlank, onOpenSample, onCreate }: {
+export function StarterHome({ templates, wizard, onCancelWizard, onOpenSample, onCreate }: {
   templates: UserTemplate[];
-  onBlank: () => void;
+  wizard: boolean;
+  onCancelWizard: () => void;
   onOpenSample: (kind: SampleKind) => void;
   /** Return false when the project was not opened, so the answers stay on screen. */
   onCreate: (spec: StarterSpec) => boolean;
 }) {
   const cards = sampleCards();
-  const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [name, setName] = useState('새 프로젝트');
   const [count, setCount] = useState(3);
@@ -46,15 +46,18 @@ export function StarterHome({ templates, onBlank, onOpenSample, onCreate }: {
   const [fills, setFills] = useState(() => Array.from({ length: 3 }, () => 'empty'));
   const [link, setLink] = useState(true);
 
-  const reset = () => {
-    setOpen(false);
-    setStep(1);
-    setName('새 프로젝트');
-    setCount(3);
-    setNames(freshNames(3));
-    setFills(Array.from({ length: 3 }, () => 'empty'));
-    setLink(true);
-  };
+  const wasWizard = useRef(false);
+  useEffect(() => {
+    if (wizard && !wasWizard.current) {
+      setStep(1);
+      setName('새 프로젝트');
+      setCount(3);
+      setNames(freshNames(3));
+      setFills(Array.from({ length: 3 }, () => 'empty'));
+      setLink(true);
+    }
+    wasWizard.current = wizard;
+  }, [wizard]);
   const changeCount = (n: number) => {
     const next = Math.min(STARTER_MAX_UNITS, Math.max(STARTER_MIN_UNITS, n));
     setCount(next);
@@ -78,17 +81,7 @@ export function StarterHome({ templates, onBlank, onOpenSample, onCreate }: {
   const namesOk = name.trim().length > 0 && spec.units.every((u) => u.name.trim().length > 0);
 
   return <div className="starter-home" data-starter-home="">
-    {!open && <>
-      <section className="starter-new">
-        <div>
-          <h2>새 프로젝트</h2>
-          <p>빈 프로젝트로 바로 열거나, Unit 과 연결만 있는 뼈대부터 시작합니다.</p>
-        </div>
-        <div className="starter-actions">
-          <button type="button" className="btn-main primary" onClick={onBlank}><IconLabel id="new-project">빈 프로젝트 만들기</IconLabel></button>
-          <button type="button" className="btn-main secondary" onClick={() => setOpen(true)}><IconLabel id="starter">뼈대부터</IconLabel></button>
-        </div>
-      </section>
+    {!wizard && <>
       <h2 className="starter-gallery-title">예제 갤러리</h2>
       <div className="starter-gallery" data-sample-gallery="">
         {cards.map((card) => <article key={card.kind} className="starter-card" data-sample-card={card.kind}>
@@ -103,7 +96,7 @@ export function StarterHome({ templates, onBlank, onOpenSample, onCreate }: {
         </article>)}
       </div>
     </>}
-    {open && <section className="starter-wizard" data-starter-wizard="" data-starter-step={step} aria-label="시작 마법사">
+    {wizard && <section className="starter-wizard" data-starter-wizard="" data-starter-step={step} aria-label="시작 마법사">
       <p className="starter-step">{`걸음 ${step} / 3`}</p>
       {step === 1 && <>
         <h2>이름과 Unit</h2>
@@ -149,10 +142,10 @@ export function StarterHome({ templates, onBlank, onOpenSample, onCreate }: {
           : <p className="starter-preview" data-starter-preview="">{built?.reason ?? ''}</p>}
       </>}
       <div className="starter-actions">
-        <button type="button" className="btn-main secondary" onClick={reset}>취소</button>
+        <button type="button" className="btn-main secondary" onClick={onCancelWizard}>취소</button>
         {step > 1 && <button type="button" className="btn-main secondary" onClick={() => setStep((s) => (s === 1 ? 1 : (s - 1) as 1 | 2 | 3))}>뒤로</button>}
         {step < 3 && <button type="button" className="btn-main primary" disabled={!namesOk} onClick={() => setStep((s) => (s === 3 ? 3 : (s + 1) as 1 | 2 | 3))}>다음</button>}
-        {step === 3 && <button type="button" className="btn-main primary" disabled={!built?.ok} onClick={() => { if (onCreate(spec)) reset(); }}>만들기</button>}
+        {step === 3 && <button type="button" className="btn-main primary" disabled={!built?.ok} onClick={() => { if (onCreate(spec)) onCancelWizard(); }}>만들기</button>}
       </div>
     </section>}
   </div>;
