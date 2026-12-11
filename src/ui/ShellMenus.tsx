@@ -1,5 +1,5 @@
 // Shell menus that follow Software Genome: workspace switcher, theme cycle, notifications.
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { AppIcon } from './Icon';
 import { api, useServerSession } from './server/session';
 import './shell-menus.css';
@@ -74,35 +74,45 @@ export function ThemeCycleButton({ mode, onMode }: { mode: ThemeMode; onMode: (n
   return <button type="button" className="icon" data-theme-cycle={mode} aria-label={label} title={label} onClick={() => onMode(next)}><AppIcon id={THEME_ICON[mode]} /></button>;
 }
 
+export interface AdminTodo { signup: number; workspaces: number }
+
+/** What waits for an admin decision. Empty for everyone else. `refresh` reads it again after a decision. */
+export function useAdminTodo(): { todo: AdminTodo; refresh: () => void } {
+  const { user } = useServerSession();
+  const admin = user?.role === 'admin';
+  const [todo, setTodo] = useState<AdminTodo>({ signup: 0, workspaces: 0 });
+  const refresh = useCallback(() => {
+    if (!admin) { setTodo({ signup: 0, workspaces: 0 }); return; }
+    void api<{ signup?: number; workspaces?: number }>('/api/admin/todo').then((r) => {
+      if (r.ok) setTodo({ signup: Number(r.data.signup) || 0, workspaces: Number(r.data.workspaces) || 0 });
+    });
+  }, [admin]);
+  useEffect(() => { refresh(); }, [refresh]);
+  return { todo, refresh };
+}
+
 /** Title-bar bell. For an admin it lists what waits for a decision; for others it is empty for now. */
-export function BellMenu({ onSignups }: { onSignups: () => void }) {
+export function BellMenu({ todo, onRefresh, onSignups, onWorkspaces }: { todo: AdminTodo; onRefresh: () => void; onSignups: () => void; onWorkspaces: () => void }) {
   const { user } = useServerSession();
   const [open, setOpen] = useState(false);
-  const [signup, setSignup] = useState(0);
   const wrap = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
   usePopover(wrap, button, open, close);
-  const admin = user?.role === 'admin';
-  const load = useCallback(async () => {
-    if (!admin) { setSignup(0); return; }
-    const r = await api<{ signup?: number }>('/api/admin/todo');
-    if (r.ok) setSignup(Number(r.data.signup) || 0);
-  }, [admin]);
-  useEffect(() => { void load(); }, [load]);
   if (!user) return null;
-  const label = signup > 0 ? `알림 ${signup}건` : '알림';
-  let body: ReactNode = <div className="shell-pop-empty">새 알림이 없습니다</div>;
-  if (admin && signup > 0) {
-    body = <button type="button" role="menuitem" onClick={() => { setOpen(false); onSignups(); }}><AppIcon id="account" /><span className="grow">가입 신청</span><span className="shell-pop-count">{signup}</span></button>;
-  }
+  const total = todo.signup + todo.workspaces;
+  const label = total > 0 ? `알림 ${total}건` : '알림';
   return (
     <span className="shell-pop-wrap" ref={wrap}>
       <button ref={button} type="button" className="icon bell" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open}
-        onClick={() => { setOpen((v) => !v); void load(); }}>
-        <AppIcon id="bell" />{signup > 0 && <span className="bell-dot" aria-hidden="true">{signup}</span>}
+        onClick={() => { setOpen((v) => !v); onRefresh(); }}>
+        <AppIcon id="bell" />{total > 0 && <span className="bell-dot" aria-hidden="true">{total}</span>}
       </button>
-      {open && <div className="shell-pop right" role="menu" aria-label="알림">{body}</div>}
+      {open && <div className="shell-pop right" role="menu" aria-label="알림">
+        {total === 0 && <div className="shell-pop-empty">새 알림이 없습니다</div>}
+        {todo.signup > 0 && <button type="button" role="menuitem" data-bell="signup" onClick={() => { setOpen(false); onSignups(); }}><AppIcon id="account" /><span className="grow">가입 신청</span><span className="shell-pop-count">{todo.signup}</span></button>}
+        {todo.workspaces > 0 && <button type="button" role="menuitem" data-bell="workspaces" onClick={() => { setOpen(false); onWorkspaces(); }}><AppIcon id="nav-workspaces" /><span className="grow">Workspace 요청</span><span className="shell-pop-count">{todo.workspaces}</span></button>}
+      </div>}
     </span>
   );
 }

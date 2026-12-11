@@ -1,6 +1,8 @@
 // Shell pages reached from the sidebar's bottom menu, as in Software Genome: status, workspace settings, admin settings.
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { IconLabel } from './Icon';
+import { AdminWorkspacesPanel, MailPanel, ServerStatusSection } from './PortalPanels';
+import { Tabs } from './Tabs';
 import { api, errorText, useServerSession, type ServerUser, type SignupMode } from './server/session';
 
 export function ShellPage({ title, sub, page, onClose, children }: { title: string; sub?: string; page: string; onClose: () => void; children: ReactNode }) {
@@ -28,15 +30,6 @@ export interface StatusNumbers {
 /** Status. Counts for this browser's workspaces; on a server an admin also sees accounts. */
 export function StatusPage({ numbers, storageNote, onClose }: { numbers: StatusNumbers; storageNote: string; onClose: () => void }) {
   const { user, server } = useServerSession();
-  const [accounts, setAccounts] = useState<{ total: number; pending: number } | null>(null);
-  useEffect(() => {
-    if (user?.role !== 'admin') { setAccounts(null); return; }
-    let alive = true;
-    void api<{ users?: { status: string }[] }>('/api/admin/users').then((r) => {
-      if (alive && r.ok) setAccounts({ total: r.data.users?.length ?? 0, pending: r.data.users?.filter((u) => u.status === 'pending').length ?? 0 });
-    });
-    return () => { alive = false; };
-  }, [user]);
   const card = (key: string, value: number | string, label: string) => <div className="status-card" data-stat={key}><b>{value}</b><span>{label}</span></div>;
   return (
     <ShellPage title="현황" page="status" sub="지금 Workspace 와 프로젝트의 수입니다." onClose={onClose}>
@@ -45,8 +38,6 @@ export function StatusPage({ numbers, storageNote, onClose }: { numbers: StatusN
         {card('projects', numbers.projects, '프로젝트 (지금 Workspace)')}
         {card('open', numbers.openTabs, '열린 탭')}
         {card('unsaved', numbers.unsaved, '저장 안 된 탭')}
-        {accounts && card('users', accounts.total, '사용자')}
-        {accounts && card('pending', accounts.pending, '가입 승인 대기')}
       </div>
       <section className="shell-section" aria-label="지금 프로젝트">
         <h2>지금 프로젝트 — {numbers.current.name}</h2>
@@ -56,6 +47,7 @@ export function StatusPage({ numbers, storageNote, onClose }: { numbers: StatusN
           {card('steps', numbers.current.steps, '시퀀스 단계')}
         </div>
       </section>
+      {user && <ServerStatusSection />}
       <p className="shell-page-sub" data-stat-where="">{server ? (user ? `서버에 로그인함 — ${user.displayName}. ` : '서버로 열림(로그인 꺼짐). ') : '서버 없이 열림. '}{storageNote}</p>
     </ShellPage>
   );
@@ -68,7 +60,7 @@ const STATUS_WORD: Record<AdminUser['status'], string> = { active: '사용 중',
 const MODE_WORD: Record<SignupMode, string> = { approval: '관리자 승인 후', open: '바로 가입', closed: '가입 받지 않음' };
 
 /** Users and sign-up. Admin only; the server checks again. */
-export function UsersPanel({ me }: { me: ServerUser }) {
+export function UsersPanel({ me, onChanged }: { me: ServerUser; onChanged?: () => void }) {
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [signup, setSignup] = useState<SignupSetting>({ mode: 'approval', domains: '' });
   const [error, setError] = useState('');
@@ -81,6 +73,7 @@ export function UsersPanel({ me }: { me: ServerUser }) {
     const r = await api(`/api/admin/users/${id}`, body);
     if (!r.ok) setError(errorText(r.error));
     await load();
+    onChanged?.();
   };
   const saveSignup = async (next: SignupSetting) => {
     setSignup(next);
@@ -133,10 +126,21 @@ export function UsersPanel({ me }: { me: ServerUser }) {
   </>;
 }
 
-export function AdminPage({ onClose }: { onClose: () => void }) {
+export type AdminTab = 'users' | 'workspaces' | 'mail';
+
+export function AdminPage({ tab, onTab, onChanged, onClose }: { tab: AdminTab; onTab: (t: AdminTab) => void; onChanged: () => void; onClose: () => void }) {
   const { user } = useServerSession();
   if (user?.role !== 'admin') {
     return <ShellPage title="관리자 설정" page="admin" onClose={onClose}><p className="shell-page-sub">관리자만 볼 수 있습니다.</p></ShellPage>;
   }
-  return <ShellPage title="관리자 설정" page="admin" sub="가입 방식과 사용자를 관리합니다." onClose={onClose}><UsersPanel me={user} /></ShellPage>;
+  return (
+    <ShellPage title="관리자 설정" page="admin" sub="사용자와 가입, Workspace 요청과 소유자, 알림 메일을 관리합니다." onClose={onClose}>
+      <Tabs label="관리자 설정" idBase="admin" value={tab} onChange={onTab} tabs={[
+        // Only the open tab is mounted, so each visit reads fresh data (a request may have arrived since).
+        { id: 'users', label: '사용자 · 가입', panel: tab === 'users' ? <div className="shell-tab-body"><UsersPanel me={user} onChanged={onChanged} /></div> : null },
+        { id: 'workspaces', label: 'Workspace 요청', panel: tab === 'workspaces' ? <div className="shell-tab-body"><AdminWorkspacesPanel onChanged={onChanged} /></div> : null },
+        { id: 'mail', label: '메일', panel: tab === 'mail' ? <div className="shell-tab-body"><MailPanel /></div> : null },
+      ]} />
+    </ShellPage>
+  );
 }

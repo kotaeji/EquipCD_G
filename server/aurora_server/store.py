@@ -117,7 +117,8 @@ class Store:
                 refused.append({"key": key, "code": "too_large"})
                 continue
             if key == WS_KEY:
-                refused += self._registry(user, value)
+                known = op.get("known")
+                refused += self._registry(user, value, [k for k in known if isinstance(k, str)] if isinstance(known, list) else None)
             elif key == INDEX_KEY:
                 self._index(user, value)
             elif key.startswith(PROJECT_PREFIX):
@@ -173,7 +174,7 @@ class Store:
                        e.get("revision") if isinstance(e.get("revision"), int) else None,
                        e.get("savedAt") if isinstance(e.get("savedAt"), str) and e.get("savedAt") else None, e["id"]))
 
-    def _registry(self, user: dict, value: str | None) -> list[dict]:
+    def _registry(self, user: dict, value: str | None, known: list[str] | None = None) -> list[dict]:
         refused: list[dict] = []
         if value is None:
             return [{"key": WS_KEY, "code": "bad_op"}]
@@ -210,7 +211,11 @@ class Store:
         for wid, old in current.items():
             if wid in seen:
                 continue
-            # A workspace missing from the list is a delete. Only an empty one, and only by someone who may change it.
+            # A workspace missing from the list is a delete only when the sender had it (`known`). A workspace made
+            # elsewhere since the sender loaded (an approved request, another admin) is simply not in its list yet.
+            if known is None or wid not in known:
+                continue
+            # Only an empty one, and only by someone who may change it.
             if not ws_writable(user, old) or wid == DEFAULT_WS_ID:
                 refused.append({"key": WS_KEY, "code": "ws_readonly", "workspace": wid})
             elif _ids(old["project_ids"]):

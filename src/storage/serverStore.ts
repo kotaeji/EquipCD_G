@@ -18,7 +18,8 @@ export interface StoreSnapshot {
   user: Record<string, string>;
 }
 export interface StoreProblem { key: string; code: string; workspace?: string }
-interface Op { key: string; value: string | null }
+/** `known` goes with a registry write: the workspace ids this page had. The server deletes only among those. */
+interface Op { key: string; value: string | null; known?: string[] }
 type Send = (ops: Op[]) => Promise<{ ok: boolean; refused?: StoreProblem[]; access?: Record<string, WorkspaceAccess>; error?: string }>;
 
 const MAX_BATCH = 32;
@@ -30,11 +31,13 @@ export class ServerKV implements KV {
   private problemListeners = new Set<(p: StoreProblem[]) => void>();
   private accessListeners = new Set<() => void>();
   private accessMap: Record<string, WorkspaceAccess>;
+  private knownWs = new Set<string>();
 
   constructor(snapshot: StoreSnapshot, private send: Send) {
     this.accessMap = snapshot.access ?? {};
     for (const [k, v] of Object.entries(snapshot.user ?? {})) this.data.set(k, v);
     this.data.set(WS_KEY, JSON.stringify(snapshot.registry));
+    for (const id of workspaceIds(JSON.stringify(snapshot.registry))) this.knownWs.add(id);
     this.data.set(INDEX_KEY, JSON.stringify(snapshot.index ?? []));
     for (const [id, body] of Object.entries(snapshot.projects ?? {})) this.data.set(PROJECT_KEY(id), body);
   }
@@ -46,6 +49,12 @@ export class ServerKV implements KV {
     const value = String(v);
     if (this.data.get(k) === value) return;
     this.data.set(k, value);
+    if (k === WS_KEY) {
+      const known = [...this.knownWs];
+      this.knownWs = new Set(workspaceIds(value));
+      this.push({ key: k, value, known });
+      return;
+    }
     this.push({ key: k, value });
   }
   removeItem(k: string): void {
@@ -65,7 +74,12 @@ export class ServerKV implements KV {
   private push(op: Op): void {
     // A later write to the same key replaces one that has not left yet.
     const waiting = this.queue.findIndex((q) => q.key === op.key);
-    if (waiting >= 0) this.queue.splice(waiting, 1);
+    if (waiting >= 0) {
+      // Keep what the earlier, unsent write knew, so a delete between the two is still sent as a delete.
+      const earlier = this.queue[waiting];
+      if (earlier.known && op.known) op.known = [...new Set([...earlier.known, ...op.known])];
+      this.queue.splice(waiting, 1);
+    }
     this.queue.push(op);
     if (!this.sending) this.sending = this.drain().finally(() => { this.sending = null; });
   }
@@ -88,6 +102,13 @@ export class ServerKV implements KV {
   private report(problems: StoreProblem[]): void {
     this.problemListeners.forEach((cb) => cb(problems));
   }
+}
+
+function workspaceIds(registryJson: string): string[] {
+  try {
+    const reg = JSON.parse(registryJson) as { workspaces?: { id?: unknown }[] };
+    return (reg.workspaces ?? []).map((w) => w.id).filter((id): id is string => typeof id === 'string');
+  } catch { return []; }
 }
 
 /** Wording for a refused write. */
