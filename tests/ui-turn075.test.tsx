@@ -67,7 +67,7 @@ describe('TURN-075 gallery', () => {
       expect(open.getAttribute('aria-label')).toBe(card.openLabel);
     }
     expect(u.btn('5공정 예제로 둘러보기')).toBeTruthy();
-    expect(u.btn('빈 프로젝트 만들기')).toBeTruthy();
+    expect(u.btn('새 프로젝트', u.el.querySelector('.home-main')!)).toBeTruthy();
     const before = u.history().present.id;
     await u.click(u.el.querySelector('[data-sample-open="flow"]'));
     expect(u.el.querySelector('.home-main')).toBeNull();
@@ -80,7 +80,7 @@ describe('TURN-075 gallery', () => {
   it('AC7 a blank project is still empty and the tour button stays', async () => {
     const u = await mount();
     expect(u.el.querySelector('[data-tour-start]')!.textContent).toBe('5공정 예제로 둘러보기');
-    await u.click(u.btn('빈 프로젝트 만들기')!);
+    await u.click(u.btn('새 프로젝트', u.el.querySelector('.home-main')!)!);
     expect(u.history().present.units).toEqual([]);
     expect(u.history().present.devices).toEqual([]);
     expect(u.history().past).toEqual([]);

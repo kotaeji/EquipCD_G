@@ -4,7 +4,6 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
-.starter-new,
 .starter-wizard {
   background: var(--bg-canvas);
   border: 1px solid var(--border);
@@ -13,24 +12,17 @@
   display: flex;
   gap: var(--sp-4);
 }
-.starter-new {
-  align-items: center;
-  justify-content: space-between;
-}
-.starter-new h2,
 .starter-wizard h2,
 .starter-gallery-title {
   margin: 0;
   font-size: var(--fs-h2);
 }
-.starter-new p,
 .starter-card p,
 .starter-step {
   margin: 0;
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
-.starter-new p { margin-top: var(--sp-1); font-size: var(--fs-md); }
 .starter-actions,
 .starter-choice {
   display: flex;
@@ -41,7 +33,7 @@
 .starter-gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3);
+  gap: var(--space-16);
 }
 .starter-card {
   background: var(--bg-canvas);

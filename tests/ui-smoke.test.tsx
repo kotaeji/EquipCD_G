@@ -21,7 +21,7 @@ describe('UI smoke (jsdom)', () => {
     const rev = () => /rev (\d+)/.exec(el.querySelector('.statusbar')!.textContent!)![1];
     const appEl = el.querySelector('.app') as HTMLElement;
     expect(appEl.dataset.screen).toBe('S00');
-    expect(txt()).toContain('어떤 장비를 설계할까요');
+    expect(txt()).toContain('프로젝트를 골라 이어서 하거나 새로 만듭니다');
     await click(btn('시작하기'));
     // step 1: library cards in the centre (not the canvas)
     expect(appEl.dataset.step).toBe('library');

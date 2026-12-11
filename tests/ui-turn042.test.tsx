@@ -91,12 +91,12 @@ describe('TURN-042 first-run tour', () => {
   it('AC1 a browser with no record shows the tour as the primary button, and blank project stays', async () => {
     const u = await mount();
     const tour = u.el.querySelector('[data-tour-offer="primary"]') as HTMLButtonElement;
-    const blank = u.btn('빈 프로젝트 만들기');
+    const blank = u.el.querySelector('.home-main [data-home-new]') as HTMLButtonElement;
     expect(tour.textContent).toBe(TOUR_BUTTON);
     expect(tour.classList.contains('primary')).toBe(true);
-    expect(blank).toBeTruthy();
+    expect(blank.textContent).toContain('새 프로젝트');
     expect(u.el.querySelector('.home-main')).not.toBeNull();
-    expect(tour.compareDocumentPosition(blank) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(blank.compareDocumentPosition(tour) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(pop(u.el)).toBeNull();
   });
 
@@ -129,7 +129,7 @@ describe('TURN-042 first-run tour', () => {
     expect(u.el.querySelector('[data-tour="stepbar"]')!.classList.contains('tour-target')).toBe(true);
     expect(last.textContent).toContain('필수 충족');
     expect(last.textContent).toContain('저장');
-    expect(last.textContent).toContain('빈 프로젝트 만들기');
+    expect(last.textContent).toContain('새 프로젝트');
     expect(stat(u.el)).toEqual(before);
   });
 

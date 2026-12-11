@@ -213,7 +213,7 @@ describe('TURN-051 empty and not-ready screens', () => {
     expect([...files.querySelectorAll('button')].map((b) => b.textContent)).toEqual(expect.arrayContaining(['새 프로젝트', '예제']));
 
     const u = await mountApp();
-    await u.click(u.btn('빈 프로젝트 만들기'));
+    await u.click(u.el.querySelector('.home-main [data-home-new]')!);
     await u.click(u.el.querySelector('.stepper [data-stepid="canvas"]')!);
     expect(u.el.textContent).toContain('Unit이 없습니다');
     expect(u.btn('팔레트의 빈 유닛')).toBeTruthy();
@@ -278,7 +278,7 @@ describe('TURN-051 empty flow on a placed unit', () => {
     expect(seeded.btn('물류 연결', seeded.el.querySelector('[data-empty]')!)).toBeTruthy();
 
     const u = await mountApp();
-    await u.click(u.btn('빈 프로젝트 만들기'));
+    await u.click(u.el.querySelector('.home-main [data-home-new]')!);
     await u.click(u.el.querySelector('.stepper [data-stepid="canvas"]')!);
     await u.click(u.btn('팔레트의 빈 유닛'));
     expect(u.el.querySelector('[data-jump="palette-unit"]')!.classList.contains('jump-flash')).toBe(true);

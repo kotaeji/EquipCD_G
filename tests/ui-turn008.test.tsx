@@ -91,7 +91,8 @@ describe('TURN-008 explorer', () => {
     expect(u.panel('project').textContent).not.toContain('+ 빈 프로젝트');
     expect(u.panel('project').querySelector('[role=tree]')).not.toBeNull();
     expect(u.panel('project').querySelector('.stepper')).not.toBeNull();
-    expect(u.panel('project').textContent).toContain('모두 펼치기');
+    expect(u.panel('project').querySelector('[aria-label="트리 모두 펼치기"]')).not.toBeNull();
+    expect(u.panel('project').querySelector('[aria-label="트리 모두 접기"]')).not.toBeNull();
     await u.click(u.btn('새 프로젝트', u.panel('project')));
     const menu = u.panel('project').querySelector('[role=menu]')!;
     expect(menu.textContent).toContain('빈 프로젝트');

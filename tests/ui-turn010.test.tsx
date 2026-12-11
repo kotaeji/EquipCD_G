@@ -66,8 +66,8 @@ describe('TURN-010 project tab', () => {
     expect(u.panel().querySelector('.saved-row')).toBeNull();
     expect(u.panel().querySelector('.exbtns')).toBeNull();
     expect(u.panel().querySelector('[role=tree]')).not.toBeNull();
-    expect(text).toContain('모두 펼치기');
-    expect(text).toContain('모두 접기');
+    expect(u.panel().querySelector('[aria-label="트리 모두 펼치기"]')).not.toBeNull();
+    expect(u.panel().querySelector('[aria-label="트리 모두 접기"]')).not.toBeNull();
     expect(text).toContain('접기는 모델을 바꾸지 않습니다');
     expect(css).toMatch(/\.proj-more \{[^}]*max-height:\s*192px/);
     expect(css).toMatch(/\.proj-more \{[^}]*overflow:\s*auto/);

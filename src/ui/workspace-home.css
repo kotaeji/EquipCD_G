@@ -1,0 +1,75 @@
+/* TURN-109. Workspace home. Sizes are the TURN-105 tokens. */
+.home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-width: 0;
+}
+.home-head-copy { min-width: 0; flex: 1 1 220px; }
+.home-head-copy p { margin: var(--space-4) 0 0; font: var(--body-sm); color: var(--text-secondary); }
+.home-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.home-view { display: inline-flex; align-items: center; gap: var(--space-4); }
+.home-view button[aria-pressed="true"] {
+  background-color: var(--bg-selected);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.home-sec { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.home-sec-head { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.home-sec-title { margin: 0; font: var(--body-md-strong); color: var(--text-primary); }
+.home-count { font: var(--body-md); color: var(--text-secondary); }
+.home-sec-head .btn-main { margin-left: auto; }
+.home-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-16);
+  min-width: 0;
+}
+button.home-project {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font: var(--body-md);
+}
+button.home-project:hover:not(:disabled) { border-color: var(--accent); }
+.home-project-art {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+}
+.home-project-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-12);
+}
+.home-project-line { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.home-project-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--body-md-strong);
+}
+.home-project-meta { font: var(--body-sm); color: var(--text-secondary); }
+.home-project-table { width: 100%; min-width: 0; }
+.home-project-table tr[role="button"] { cursor: pointer; }
+.home-name-cell { max-width: 280px; }
+.home-name-cell .home-project-line { max-width: 100%; }
+.home-note { margin: 0; }

@@ -91,7 +91,7 @@ import { RunDetails } from './RunDetails';
 import { RunScrubber } from './RunScrubber';
 import { RunStepsPanel, RunSummaryStrip } from './RunInfoPanel';
 import { EmptyState, LoadingPlaceholder } from './EmptyState';
-import { StarterHome } from './StarterHome';
+import { WorkspaceHome } from './WorkspaceHome';
 import { Problem } from './Problem';
 import { Clip, ECD_TABLE } from './dataTable';
 import { NoticeLog, NoticeStack } from './Notices';
@@ -2000,8 +2000,8 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         onSwitch={switchTab} onOpen={openSaved} onRenameOpen={renameOpenProject} onRenameSaved={renameSaved} onClose={closeTab} onDelete={deleteSaved} />
       <div className="sb-tree canvas-rail" data-sb="tree">
         <div className="rail-tools sb-sec-head"><span className="exlabel">장비 구조</span>
-          <button type="button" className="small" aria-label="트리 모두 펼치기" onClick={() => setCollapsed([])}>모두 펼치기</button>
-          <button type="button" className="small" aria-label="트리 모두 접기" onClick={() => setCollapsed(collapseAllIds(p))}>모두 접기</button>
+          <button type="button" className="small icon" aria-label="트리 모두 펼치기" title="트리 모두 펼치기" onClick={() => setCollapsed([])}><AppIcon id="tree-expand" /></button>
+          <button type="button" className="small icon" aria-label="트리 모두 접기" title="트리 모두 접기" onClick={() => setCollapsed(collapseAllIds(p))}><AppIcon id="tree-collapse" /></button>
         </div>
         <div className="rail-station">Station · {p.equipment.name}</div>
         {tree}
@@ -2246,31 +2246,30 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
           onTab={(key) => switchTab(key)} onPick={(id) => { setSelection([id]); setGuide(null); goStep('canvas'); }} onFold={() => setView((v) => patchLayout(v, tierRef.current, { explorerOpen: false }))} onCanvas={() => { setGuide(null); goStep('canvas'); }} />
       </div></div>}
 
-      {!guide && view.home && <div className="workspace home-main">
-        <h1>어떤 장비를 설계할까요?</h1>
-        <p className="muted">현재 Workspace 「{curWs.name}」에서 새로 시작하거나 저장된 설계를 이어갑니다.</p>
-        <div className={`home-tour${savedList.length === 0 && !view.tourSeen ? ' is-primary' : ''}`}>
-          {savedList.length === 0 && !view.tourSeen && <p>일곱 걸음 안에 1~6단계가 하는 일을 보고, 예제를 실행해 볼 수 있습니다.</p>}
-          <button type="button" className={`btn-main tour-cta ${savedList.length === 0 && !view.tourSeen ? 'primary' : 'secondary'}`}
-            data-tour-start data-tour-offer={savedList.length === 0 && !view.tourSeen ? 'primary' : view.tourSeen ? 'again' : 'quiet'}
-            onClick={(e) => beginTour(e.currentTarget)}>{view.tourSeen ? TOUR_AGAIN : TOUR_BUTTON}</button>
-        </div>
-        <StarterHome templates={templates} onBlank={() => newProject('blank')} onOpenSample={newProject} onCreate={openStarter} />
-        {unsavedDrafts.length > 0 && <h2>저장 안 된 작업</h2>}
-        {unsavedDrafts.map((d) => <div key={d.id} className="home-recent" data-unsaved-draft={d.id}>
-          <div><b>{d.name}</b><div className="muted">rev {d.revision} · 임시 저장 <time dateTime={d.savedAt} title={d.savedAt}>{formatClock(d.savedAt)}</time></div></div>
-          <button type="button" className="btn-main danger" aria-label={`${d.name} 임시 저장 버리기`} onClick={() => dropDraft(d.id)}>버리기</button>
-          <button type="button" className="btn-main primary" aria-label={`${d.name} 임시 저장 열기`} onClick={() => openDraft(d.id)}>열기</button>
-        </div>)}
-        <h2>최근 프로젝트</h2>
-        {savedList.length === 0 && <EmptyState symbol="○" line={EMPTY.projects} actions={[{ label: '새 프로젝트', onClick: () => newProject('blank') }, { label: '예제', onClick: () => newProject('sample') }]} />}
-        {savedList.slice(0, 6).map((e) => <div key={e.id} className="home-recent">
-          <div><b>{e.name}</b><div className="muted">rev {e.revision} · {e.savedAt ? <time dateTime={e.savedAt} title={e.savedAt}>{formatClock(e.savedAt)}</time> : '저장 시각 없음'}</div></div>
-          <button className="btn-main secondary" onClick={showOpen}>프로젝트 관리</button>
-          <button className="btn-main primary" onClick={() => openSaved(e.id)}>계속하기</button>
-        </div>)}
-        <p className="muted">JSON 가져오기: 원본은 덮어쓰지 않고 새 탭으로 엽니다. Workspace 묶음은 「파일 묶음」에서 가져옵니다.</p>
-      </div>}
+      {!guide && view.home && <WorkspaceHome
+        wsName={curWs.name}
+        rows={projectRows}
+        homeView={view.homeView}
+        onHomeView={(homeView) => setView((v) => (v.homeView === homeView ? v : { ...v, homeView }))}
+        emphasizeTour={savedList.length === 0 && !view.tourSeen}
+        tourSeen={view.tourSeen}
+        onTour={(el) => beginTour(el)}
+        onBlank={() => newProject('blank')}
+        onSample={() => newProject('sample')}
+        onManage={showOpen}
+        onOpen={(row) => { if (row.tabKey) switchTab(row.tabKey); else openSaved(row.id); }}
+        templates={templates}
+        onOpenSample={newProject}
+        onCreateStarter={openStarter}
+        unsaved={unsavedDrafts.length === 0 ? null : <>
+          <h2>저장 안 된 작업</h2>
+          {unsavedDrafts.map((d) => <div key={d.id} className="home-recent" data-unsaved-draft={d.id}>
+            <div><b>{d.name}</b><div className="muted">rev {d.revision} · 임시 저장 <time dateTime={d.savedAt} title={d.savedAt}>{formatClock(d.savedAt)}</time></div></div>
+            <button type="button" className="btn-main danger" aria-label={`${d.name} 임시 저장 버리기`} onClick={() => dropDraft(d.id)}>버리기</button>
+            <button type="button" className="btn-main primary" aria-label={`${d.name} 임시 저장 열기`} onClick={() => openDraft(d.id)}>열기</button>
+          </div>)}
+        </>}
+      />}
 
       {!guide && !view.home && step === 'library' && <div className="workspace ws-full">
         <Sub items={[['cards', '에셋 라이브러리'], ['input', '입력 후보표 (F1)'], ['aml', 'AML 입출력'], ['extract', '자료 입력']]} />
