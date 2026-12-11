@@ -14,9 +14,10 @@ import type { ProjectListRow } from './WorkspacePanels';
 import './workspace-home.css';
 
 /** Home chip. The open project is 작업 중. Another open tab with unsaved edits is 저장 안 됨. The rest are 저장됨. */
-export function projectHomeStatus(row: ProjectListRow): { status: StatusKey; word: string } {
+export function projectHomeStatus(row: ProjectListRow): { status: StatusKey; word: string; mark?: string } {
   if (row.current) return { status: 'active', word: '작업 중' };
-  if (row.open && row.dirty) return { status: 'undetermined', word: '저장 안 됨' };
+  // ● matches the top-bar save chip. ? stays on 확인 필요.
+  if (row.open && row.dirty) return { status: 'undetermined', word: '저장 안 됨', mark: '●' };
   return { status: 'pending', word: '저장됨' };
 }
 
@@ -99,7 +100,7 @@ export function WorkspaceHome({
                       <span className="home-project-line">
                         <span className="proj-dot" data-level={String((i % 4) + 1)} aria-hidden="true" />
                         <span className="home-project-name" title={row.name}>{row.name}</span>
-                        <StatusMark status={mark.status} word={mark.word} />
+                        <StatusMark status={mark.status} word={mark.word} mark={mark.mark} />
                       </span>
                       <span className="home-project-meta">{savedLine(row)}</span>
                     </span>
@@ -120,7 +121,7 @@ export function WorkspaceHome({
                           <span className="home-project-name" title={row.name}>{row.name}</span>
                         </span>
                       </td>
-                      <td><StatusMark status={mark.status} word={mark.word} /></td>
+                      <td><StatusMark status={mark.status} word={mark.word} mark={mark.mark} /></td>
                       <td>{row.savedRevision === null ? '—' : row.savedRevision}</td>
                       <td>{when}</td>
                       <td><button type="button" onClick={(e) => { e.stopPropagation(); onOpen(row); }}>열기</button></td>

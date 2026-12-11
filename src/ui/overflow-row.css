@@ -16,6 +16,16 @@
 .overflow-row.tool-pills { flex-wrap: nowrap; }
 .overflow-row > [data-overflow-more] { margin-left: auto; flex: 0 0 auto; }
 
+/* A paired control (도면 · 3D) stays one line. The row hides later buttons instead of squeezing the pair. */
+.overflow-row > [role="radiogroup"] {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--sp-2);
+  white-space: nowrap;
+}
+
 /* The speed list and the clock share one item, with a real gap between them. */
 .run-clock {
   display: inline-flex;

@@ -15,7 +15,7 @@
 .starter-wizard h2,
 .starter-gallery-title {
   margin: 0;
-  font-size: var(--fs-h2);
+  font: var(--title-md);
 }
 .starter-card p,
 .starter-step {

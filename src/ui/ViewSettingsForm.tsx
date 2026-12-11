@@ -72,23 +72,29 @@ export function ViewSettingsForm({
                     헤더 배너 보이기
                   </label>
                   <fieldset className="banner-fields" disabled={!view.banner.on}>
-                    <div className="banner-picks" role="radiogroup" aria-label="배너 무늬">
-                      {BANNER_PRESETS.map((id) => (
-                        <label key={id} className="banner-pick">
-                          <input type="radio" name="banner-preset" value={id} disabled={!view.banner.on} checked={view.banner.preset === id} onChange={() => setPreset(id)} />
-                          <span className="banner-preview" data-banner-preview={id}><BannerArt preset={id} /></span>
-                          {PRESET_LABEL[id]}
-                        </label>
-                      ))}
-                    </div>
-                    <div className="choice-row" role="radiogroup" aria-label="겹침 세기">
+                    <fieldset className="view-block">
+                      <legend>무늬</legend>
+                      <div className="banner-picks" role="radiogroup" aria-label="배너 무늬">
+                        {BANNER_PRESETS.map((id) => (
+                          <label key={id} className="banner-pick">
+                            <input type="radio" name="banner-preset" value={id} disabled={!view.banner.on} checked={view.banner.preset === id} onChange={() => setPreset(id)} />
+                            <span className="banner-preview" data-banner-preview={id}><BannerArt preset={id} /></span>
+                            {PRESET_LABEL[id]}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <fieldset className="view-block">
+                      <legend>겹침 세기</legend>
+                      <div className="choice-row" role="radiogroup" aria-label="겹침 세기">
                       {BANNER_OVERLAYS.map((n) => (
                         <label key={n}>
                           <input type="radio" name="banner-overlay" value={String(n)} disabled={!view.banner.on} checked={view.banner.overlay === n} onChange={() => setOverlay(n)} />
                           {OVERLAY_LABEL[n]}
                         </label>
                       ))}
-                    </div>
+                      </div>
+                    </fieldset>
                     <label className="draft-toggle">
                       <input type="checkbox" disabled={!view.banner.on} checked={view.banner.autoDark} onChange={(e) => setView((v) => ({ ...v, banner: { ...v.banner, autoDark: e.target.checked } }))} />
                       다크에서 자동으로 어둡게

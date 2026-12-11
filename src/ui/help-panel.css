@@ -36,7 +36,7 @@
   z-index: 35;
   top: calc(var(--size-titlebar-h) + var(--size-topbar-h));
   right: 0;
-  bottom: 48px;
+  bottom: var(--size-row-h);
   left: auto;
   width: 320px;
   grid-column: 1;

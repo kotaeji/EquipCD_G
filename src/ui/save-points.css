@@ -1,8 +1,8 @@
 /* TURN-094. Loaded by SavePoints. Not styles.css. */
 
 .save-points { margin-top: var(--sp-4); }
-.save-points h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-h2); }
-.save-points-lead { margin: 0 0 var(--sp-3); color: var(--muted); font-size: var(--fs-sm); }
+.save-points h2 { margin: 0 0 var(--sp-2); font: var(--title-md); }
+.save-points-lead { margin: 0 0 var(--sp-3); color: var(--text-secondary); font: var(--body-md); }
 .save-points-error { margin: var(--sp-2) 0; color: var(--danger); font-size: var(--fs-sm); }
 .save-points-empty { margin: var(--sp-2) 0 0; color: var(--muted); font-size: var(--fs-sm); }
 .save-point-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }

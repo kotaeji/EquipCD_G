@@ -110,7 +110,7 @@ describe('TURN-106 title bar and top bar', () => {
   it('AC4 the shell rows read title, top, and banner heights from size tokens', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
     const shell = css.slice(css.indexOf('/* Aurora shell'));
-    expect(shell).toMatch(/grid-template-rows:\s*var\(--size-titlebar-h\)\s+minmax\(0,\s*1fr\)\s+48px/);
+    expect(shell).toMatch(/grid-template-rows:\s*var\(--size-titlebar-h\)\s+minmax\(0,\s*1fr\)\s+var\(--size-row-h\)/);
     expect(shell).toMatch(/\.app > \.header \{[^}]*height:\s*var\(--size-titlebar-h\)/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*height:\s*var\(--size-topbar-h\)/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*background:\s*var\(--bg-canvas\)/);
