@@ -50,7 +50,7 @@ describe('TURN-039 status tokens', () => {
     expect(new Set(STATUS_KEYS.map((k) => STATUS[k].word)).size).toBe(6);
     expect(new Set(STATUS_KEYS.map((k) => STATUS[k].mark)).size).toBe(6);
     expect(new Set(STATUS_KEYS.map((k) => STATUS[k].colorVar)).size).toBe(6);
-    const src = readFileSync('src/ui/status.ts', 'utf8');
+    const src = readFileSync('src/ui/status.ts', 'utf8') + readFileSync('src/ui/tokens.ts', 'utf8');
     for (const key of STATUS_KEYS) {
       expect(src).toContain(STATUS[key].word);
       expect(src).toContain(STATUS[key].mark);

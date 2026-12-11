@@ -86,7 +86,7 @@ describe('TURN-077 focus ring and press size', () => {
     expect(styles).toMatch(/\.tree \.titem:focus-visible > \.tnode \{ outline: 2px solid var\(--focus\); outline-offset: 2px/);
     expect(styles).toMatch(/\.ctx-menu button:focus-visible \{[^}]*outline: 2px solid var\(--focus\); outline-offset: 2px/);
     expect(styles).toMatch(/\.header :focus-visible \{[^}]*outline: 2px solid var\(--focus\)/);
-    expect(styles).toMatch(/\.app > \.header \{[^}]*--focus:\s*#FFFFFF/);
+    expect(styles).not.toMatch(/\.app > \.header \{[^}]*--focus:\s*#[0-9A-Fa-f]/);
     expect(hit).toContain(RING);
     expect(hit).toContain(OFFSET);
     expect(hit).toMatch(/tr\[tabindex\]:focus-visible/);
@@ -101,8 +101,8 @@ describe('TURN-077 focus ring and press size', () => {
     for (const bg of [THEMES.B.vars.bg, THEMES.B.vars.panel, THEMES.B.vars.canvas, THEMES.B.vars.selected]) {
       expect(ratio(THEMES.B.vars.focus, bg)).toBeGreaterThanOrEqual(3);
     }
-    expect(ratio('#FFFFFF', THEMES.A.vars['header-bg'])).toBeGreaterThanOrEqual(3);
-    expect(ratio('#FFFFFF', THEMES.B.vars['header-bg'])).toBeGreaterThanOrEqual(3);
+    expect(ratio(THEMES.A.vars.focus, THEMES.A.vars['header-bg'])).toBeGreaterThanOrEqual(3);
+    expect(ratio(THEMES.B.vars.focus, THEMES.B.vars['header-bg'])).toBeGreaterThanOrEqual(3);
     expect(DIM_EDGE_OPACITY).toBe(0.42);
   });
 

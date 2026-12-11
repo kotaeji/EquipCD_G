@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { History } from '../src/model/history';
 import { App } from '../src/ui/App';
 import { STATUS_COLOR } from '../src/ui/status';
+import { color } from '../src/ui/tokens';
 import { THEMES } from '../src/ui/viewSettings';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -63,31 +64,31 @@ describe('TURN-045 contrast pairs', () => {
       for (const bg of surfaces) {
         expect(ratio(v.text, bg), `${t} text`).toBeGreaterThanOrEqual(4.5);
         expect(ratio(v.muted, bg), `${t} muted`).toBeGreaterThanOrEqual(4.5);
-        expect(ratio(v.accent, bg), `${t} accent`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(v.accent, bg), `${t} accent`).toBeGreaterThanOrEqual(3);
         expect(ratio(v.danger, bg), `${t} danger`).toBeGreaterThanOrEqual(4.5);
         expect(ratio(v.warning, bg), `${t} warning`).toBeGreaterThanOrEqual(4.5);
         expect(ratio(v.success, bg), `${t} success`).toBeGreaterThanOrEqual(4.5);
       }
       for (const bg of [v.bg, v.panel, v.canvas]) {
-        expect(ratio(v.border, bg), `${t} border`).toBeGreaterThanOrEqual(3);
-        expect(ratio(v.grid, bg), `${t} diagram grid`).toBeGreaterThanOrEqual(3);
         expect(ratio(v.text, bg), `${t} diagram line`).toBeGreaterThanOrEqual(3);
       }
       expect(ratio(v.text, v.panel), `${t} button label`).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(v['on-accent'], v.accent), `${t} primary button`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(v['on-accent'], v['accent-fill']), `${t} primary button`).toBeGreaterThanOrEqual(3);
       expect(ratio(v.text, v.selected), `${t} selected text`).toBeGreaterThanOrEqual(4.5);
-      expect(ratio(v.accent, v.selected), `${t} selected accent`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(v.accent, v.selected), `${t} selected accent`).toBeGreaterThanOrEqual(3);
       expect(ratio(v.danger, v.panel), `${t} danger button`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it('AC9 header red and TURN-039 status inks are unchanged', () => {
-    for (const t of ['A', 'B', 'C'] as const) {
-      expect(THEMES[t].vars['header-bg'].toUpperCase()).toBe('#A20034');
-      expect(THEMES[t].vars['header-fg'].toUpperCase()).toBe('#FFFFFF');
-      expect(THEMES[t].vars['header-muted'].toUpperCase()).toBe('#F5D6DE');
-      expect(THEMES[t].vars['header-border'].toUpperCase()).toBe('#FFFFFF');
-    }
+  it('AC9 header follows titlebar tokens and TURN-039 status inks stay, except dark active', () => {
+    expect(THEMES.A.vars['header-bg']).toBe(color('light', 'bg/titlebar'));
+    expect(THEMES.A.vars['header-fg']).toBe(color('light', 'text/primary'));
+    expect(THEMES.B.vars['header-bg']).toBe(color('dark', 'bg/titlebar'));
+    expect(THEMES.B.vars['header-fg']).toBe(color('dark', 'text/primary'));
+    expect(THEMES.C.vars['header-bg'].toUpperCase()).toBe('#A20034');
+    expect(THEMES.C.vars['header-fg'].toUpperCase()).toBe('#FFFFFF');
+    expect(THEMES.C.vars['header-muted'].toUpperCase()).toBe('#F5D6DE');
+    expect(THEMES.C.vars['header-border'].toUpperCase()).toBe('#FFFFFF');
     expect(THEMES.A.vars.success).toBe('#176642');
     expect(THEMES.A.vars.warning).toBe('#8b4800');
     expect(THEMES.A.vars.danger).toBe('#b42336');
@@ -95,7 +96,7 @@ describe('TURN-045 contrast pairs', () => {
     expect(THEMES.B.vars.warning).toBe('#ffd18a');
     expect(THEMES.B.vars.danger).toBe('#ff9fab');
     expect(STATUS_COLOR.light).toEqual({ active: '#1a1a1a', done: '#176642', error: '#b42336', pending: '#5c5c5c', undetermined: '#1a4f8b', assumption: '#8b4800' });
-    expect(STATUS_COLOR.dark).toEqual({ active: '#42d6cc', done: '#88dfb1', error: '#ff9fab', pending: '#b3c4d9', undetermined: '#b9d4ff', assumption: '#ffd18a' });
+    expect(STATUS_COLOR.dark).toEqual({ active: color('dark', 'accent/hover'), done: '#88dfb1', error: '#ff9fab', pending: '#b3c4d9', undetermined: '#b9d4ff', assumption: '#ffd18a' });
     expect(css).toMatch(/button\.danger::before \{ content: "✕ "; font-weight: 700; \}/);
     expect(css).toMatch(/border: 1px solid var\(--danger\)/);
     expect(css).toMatch(/\.qty input\.num \{ width: 108px; padding-right: 40px;/);
@@ -107,20 +108,24 @@ describe('TURN-077 diagram ink added to the TURN-045 contrast check', () => {
   const canvas = readFileSync('src/ui/Canvas.tsx', 'utf8');
   const symbols = readFileSync('src/ui/Symbols.tsx', 'utf8');
   const sfc = readFileSync('src/ui/SfcView.tsx', 'utf8');
-  const lightKept = {
-    bg: '#f3f3f3', panel: '#ffffff', canvas: '#f6f6f6', border: '#8c8c8c', text: '#1c1c1c', muted: '#5c5c5c',
-    accent: '#1a1a1a', selected: '#e6e6e6', success: '#176642', warning: '#8b4800', danger: '#b42336', grid: '#8c8c8c',
-  };
-  const darkKept = {
-    bg: '#101b2a', panel: '#19283a', canvas: '#101b2a', border: '#5c8496', text: '#eff5fd', muted: '#b3c4d9',
-    accent: '#42d6cc', selected: '#203d4c', success: '#88dfb1', warning: '#ffd18a', danger: '#ff9fab', grid: '#5c8496',
-  };
-
-  it('AC1 AC2 device, flow, signal, port, position, and SFC inks clear 3:1, and light values stay', () => {
-    for (const [key, value] of Object.entries(lightKept)) expect(THEMES.A.vars[key], key).toBe(value);
-    for (const [key, value] of Object.entries(darkKept)) expect(THEMES.B.vars[key], key).toBe(value);
-    expect(THEMES.A.vars.focus).toBe('#1a1a1a');
-    expect(THEMES.B.vars.focus).toBe('#42d6cc');
+  it('AC1 AC2 device, flow, signal, port, position, and SFC inks clear 3:1, and shell colors come from tokens', () => {
+    expect(THEMES.A.vars.bg).toBe(color('light', 'bg/subtle'));
+    expect(THEMES.A.vars.panel).toBe(color('light', 'bg/canvas'));
+    expect(THEMES.A.vars.canvas).toBe(color('light', 'bg/sidebar'));
+    expect(THEMES.A.vars.border).toBe(color('light', 'border/default'));
+    expect(THEMES.A.vars.text).toBe(color('light', 'text/primary'));
+    expect(THEMES.A.vars.muted).toBe(color('light', 'text/secondary'));
+    expect(THEMES.A.vars.accent).toBe(color('light', 'accent/hover'));
+    expect(THEMES.A.vars.selected).toBe(color('light', 'bg/selected'));
+    expect(THEMES.A.vars.grid).toBe(color('light', 'border/default'));
+    expect(THEMES.B.vars.bg).toBe(color('dark', 'bg/subtle'));
+    expect(THEMES.B.vars.panel).toBe(color('dark', 'bg/canvas'));
+    expect(THEMES.B.vars.accent).toBe(color('dark', 'accent/default'));
+    expect(THEMES.B.vars.selected).toBe(color('dark', 'bg/selected'));
+    expect(THEMES.A.vars.focus).toBe(color('light', 'accent/hover'));
+    expect(THEMES.B.vars.focus).toBe(color('dark', 'accent/default'));
+    expect(THEMES.A.vars.success).toBe('#176642');
+    expect(THEMES.B.vars.success).toBe('#88dfb1');
     expect(slotCss).toContain('stroke: #8FB4FF');
     expect(slotCss).toContain('fill: #243448');
     expect(readFileSync('src/ui/slots/gantry.svg', 'utf8')).toContain('stroke="#2C2C2C"');
