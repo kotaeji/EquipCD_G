@@ -51,7 +51,11 @@ describe('theme colors', () => {
     expect(headerBlock).not.toMatch(/#[0-9A-Fa-f]{3,8}/);
     expect(css).not.toMatch(/#42d6cc/i);
     expect(css).toMatch(/button\.btn-main\.primary \{ background-color: var\(--accent-fill\); color: var\(--on-accent\); border-color: var\(--accent-fill\); \}/);
-    expect(css).toMatch(/button\.btn-main\.secondary \{ background-color: var\(--selected\); color: var\(--text\); border-color: var\(--border\); \}/);
+    expect(css).toMatch(/button\.btn-main\.secondary \{ background-color: var\(--bg-canvas\); color: var\(--text\); border-color: var\(--border-strong\); \}/);
+    for (const t of ['A', 'B'] as const) {
+      const v = THEMES[t].vars;
+      expect(ratio(v.text, v.panel), `${t} secondary label on canvas`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('AC8 canvas: node text ≥ 4.5:1 and port/edge colors ≥ 3:1 on panel and canvas', () => {

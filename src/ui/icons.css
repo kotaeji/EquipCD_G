@@ -8,6 +8,7 @@
   position: relative;
   vertical-align: middle;
 }
+button .icon-host { gap: var(--space-6); }
 .ecd-icon {
   display: inline-flex;
   flex: none;

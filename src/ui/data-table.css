@@ -5,8 +5,9 @@ table.ecd-table.grid > tbody > tr > td,
 table.ecd-table.lab-table > thead > tr > th,
 table.ecd-table.lab-table > tbody > tr > th,
 table.ecd-table.lab-table > tbody > tr > td {
-  height: var(--sp-6);
-  padding: var(--sp-1) var(--sp-2);
+  height: var(--size-row-h);
+  min-height: var(--size-row-h);
+  padding: 0 var(--space-12);
   vertical-align: middle;
   text-align: left;
   box-sizing: border-box;
@@ -16,8 +17,11 @@ table.ecd-table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--panel);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font: var(--body-sm);
 }
+table.ecd-table tbody td { font: var(--body-md); }
 
 table.ecd-table.grid > thead > tr > th.ecd-num,
 table.ecd-table.grid > tbody > tr > td.ecd-num,
@@ -38,12 +42,12 @@ table.ecd-table .ecd-clip {
 
 table.ecd-table tbody tr:hover > td,
 table.ecd-table tbody tr:focus-within > td {
-  background: var(--selected);
+  background: var(--bg-hover);
 }
 
 /* TURN-039 selection: selected fill, accent edge, bold. */
 table.ecd-table tbody tr.is-picked > td {
-  background: var(--selected);
+  background: var(--bg-selected);
   font-weight: 700;
 }
 

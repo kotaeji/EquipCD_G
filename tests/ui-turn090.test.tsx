@@ -180,7 +180,7 @@ describe('TURN-090 flow table density', () => {
     expect(css).toContain('--flow-step: var(--sp-4)');
     expect(css).toContain('padding-left: calc(var(--sp-2) + (var(--flow-depth, 0) * var(--flow-step)))');
     expect(css).toContain('repeating-linear-gradient');
-    expect(css).toContain('height: var(--sp-6)');
+    expect(css).toContain('height: var(--size-row-h)');
     const names = (table: ParentNode) => [...table.querySelectorAll<HTMLTableCellElement>('td.flow-name')];
     const depths = (table: ParentNode) => new Set(names(table).map((cell) => cell.style.getPropertyValue('--flow-depth')));
 
