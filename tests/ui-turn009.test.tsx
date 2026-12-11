@@ -88,8 +88,9 @@ describe('TURN-009 layout tabs', () => {
     expect(u.panel('diagram').hasAttribute('hidden')).toBe(false);
     await u.click(u.tab('board'));
     expect(u.panel('diagram').hasAttribute('hidden')).toBe(true);
-    const rule = css.slice(css.indexOf('.ui-tabs [role="tab"][aria-selected="true"]'));
-    expect(rule).toMatch(/color:\s*var\(--accent\)/);
+    const rule = css.slice(css.indexOf('.ui-tabs [role="tab"][aria-selected="true"]'), css.indexOf('.ui-tabs-panel'));
+    expect(rule).toMatch(/color:\s*var\(--text-primary\)/);
+    expect(css).toMatch(/\.ui-tabs \[role="tab"\] \{[^}]*height:\s*var\(--size-row-h\)/);
     expect(css).not.toMatch(/\.layout-tabs \[role="tab"\]/);
     // TURN-026: the palette wraps, so the diagram fills the space under it instead of a fixed 360px floor that would run past the stage.
     expect(css).toMatch(/\.layout-tabs \.diagram-canvas \{[^}]*min-height:\s*0/);

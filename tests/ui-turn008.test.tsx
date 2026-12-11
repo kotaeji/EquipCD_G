@@ -68,11 +68,11 @@ describe('TURN-008 shared tabs', () => {
     expect(host.querySelector('#demo-tab-b')!.getAttribute('aria-selected')).toBe('true');
     expect(host.querySelector('#demo-panel-a')!.hasAttribute('hidden')).toBe(true);
     expect(document.activeElement).toBe(host.querySelector('#demo-tab-b'));
-    const rule = css.slice(css.indexOf('.ui-tabs [role="tab"][aria-selected="true"]'));
-    expect(rule).toMatch(/color:\s*var\(--accent\)/);
-    expect(rule).toMatch(/font-weight:\s*600/);
+    const rule = css.slice(css.indexOf('.ui-tabs [role="tab"][aria-selected="true"]'), css.indexOf('.ui-tabs-panel'));
+    expect(rule).toMatch(/color:\s*var\(--text-primary\)/);
+    expect(rule).toMatch(/font-weight:\s*500/);
     expect(rule).toMatch(/border-bottom-color:\s*var\(--accent\)/);
-    expect(css).toMatch(/\.ui-tabs \[role="tab"\] \{[^}]*color:\s*var\(--muted\)/);
+    expect(css).toMatch(/\.ui-tabs \[role="tab"\] \{[^}]*color:\s*var\(--text-secondary\)/);
     expect(css).toMatch(/border-bottom:\s*2px solid transparent/);
   });
 });

@@ -117,8 +117,8 @@ describe('TURN-068 tables', () => {
     expect(getComputedStyle(bundle.querySelector('th')!).height).toBe(getComputedStyle(flowHead).height);
 
     const css = readFileSync('src/ui/data-table.css', 'utf8');
-    expect(css).toMatch(/height:\s*var\(--sp-6\)/);
-    expect(css).toMatch(/padding:\s*var\(--sp-1\) var\(--sp-2\)/);
+    expect(css).toMatch(/height:\s*var\(--size-row-h\)/);
+    expect(css).toMatch(/padding:\s*0 var\(--space-12\)/);
     expect(css).toContain('position: sticky');
     expect(css).toContain('text-overflow: ellipsis');
   });
@@ -132,7 +132,7 @@ describe('TURN-068 tables', () => {
     expect(sub.classList.contains('ecd-table')).toBe(true);
     expect(getComputedStyle(sub.querySelector('th.ecd-num')!).textAlign).toBe('right');
     expect(getComputedStyle(sub.querySelector('td.ecd-num')!).fontVariantNumeric).toContain('tabular-nums');
-    expect(getComputedStyle(sub.querySelector('th')!).height).toBe('var(--sp-6)');
+    expect(getComputedStyle(sub.querySelector('th')!).height).toBe('var(--size-row-h)');
     expect(sub.querySelector('.ecd-clip')!.getAttribute('title')).toBe(sub.querySelector('.ecd-clip')!.textContent);
   });
 
@@ -155,7 +155,7 @@ describe('TURN-068 tables', () => {
     expect(getComputedStyle(time).textAlign).toBe('right');
     expect(getComputedStyle(time).fontVariantNumeric).toContain('tabular-nums');
     expect(table.querySelector('.ecd-clip')!.getAttribute('title')).toBe(table.querySelector('.ecd-clip')!.textContent);
-    expect(getComputedStyle(table.querySelector('th')!).height).toBe('var(--sp-6)');
+    expect(getComputedStyle(table.querySelector('th')!).height).toBe('var(--size-row-h)');
   });
 });
 

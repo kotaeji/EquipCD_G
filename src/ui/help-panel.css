@@ -106,7 +106,7 @@
   gap: var(--sp-2);
 }
 .help-panel .btn-main {
-  height: 36px;
+  height: var(--size-control-h);
   align-self: flex-start;
 }
 .help-gloss > summary {
