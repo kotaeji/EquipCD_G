@@ -33,3 +33,10 @@ credentials*
 # superdesign local init dumps (full source extracts, regenerable) — only .superdesign/design-system.md is committed
 .superdesign/init/
 .superdesign/resume.json
+
+# server (Python): local environment and data
+server/.venv/
+server/data/
+__pycache__/
+*.pyc
+.pytest_cache/
