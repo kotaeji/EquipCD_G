@@ -79,8 +79,9 @@ import { SavePoints } from './SavePoints';
 import * as W from '../storage/workspaces';
 import { collapseAllIds, ProjectTree } from './ProjectTree';
 import { AccountMenu } from './server/AccountMenu';
-import { BellMenu, ThemeCycleButton, WorkspaceSwitcher, type ThemeMode } from './ShellMenus';
-import { AdminPage, ShellPage, StatusPage } from './ShellPages';
+import { WorkspaceRequestForm } from './PortalPanels';
+import { BellMenu, ThemeCycleButton, useAdminTodo, WorkspaceSwitcher, type ThemeMode } from './ShellMenus';
+import { AdminPage, ShellPage, StatusPage, type AdminTab } from './ShellPages';
 import { useServerSession } from './server/session';
 import { dialogOpen, NameDialog, ProjectList, type ProjectListRow, StaticModalFrame, WorkspaceManager } from './WorkspacePanels';
 import { TourBubble } from './TourBubble';
@@ -355,6 +356,8 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const [guide, setGuide] = useState<'files' | 'bundle' | 'search' | 'workspaces' | 'status' | 'admin' | null>(null);
   /** Home shows the start view (tour, gallery) or only the project list, as the sidebar's 홈 / 프로젝트 pick. */
   const [homeTab, setHomeTab] = useState<'start' | 'projects'>('start');
+  const [adminTab, setAdminTab] = useState<AdminTab>('users');
+  const adminTodo = useAdminTodo();
   const [gapFilter, setGapFilter] = useState<'all' | 'shortfall' | 'human' | 'hidden'>('all');
   const selUnit = (() => { const id = selection[0]; return p.units.find((u) => u.id === id)?.id ?? p.devices.find((d) => d.id === id)?.unitId; })();
   const subUnitId = (p.units.some((u) => u.id === subUnitPref) ? subUnitPref : selUnit ?? p.units.find((u) => (p.substationSequences ?? []).some((q) => q.unitId === u.id))?.id ?? p.units[0]?.id ?? '');
@@ -2062,6 +2065,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
       {serverSession.user?.role === 'admin' && <button type="button" className={`sb-row${guide === 'admin' ? ' on' : ''}`} data-sb="admin" aria-label="관리자 설정" title="관리자 설정" aria-current={guide === 'admin' ? 'page' : undefined} onClick={() => openPage('admin')}>
         <AppIcon id="nav-admin" />
         {explorerOpen && <span>관리자 설정</span>}
+        {explorerOpen && adminTodo.todo.signup + adminTodo.todo.workspaces > 0 && <span className="sb-badge" data-sb-badge="">{adminTodo.todo.signup + adminTodo.todo.workspaces}</span>}
       </button>}
     </nav>
   </aside>;
@@ -2256,7 +2260,8 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         helpOpen={view.helpOpen}
         account={serverSession.user ? <AccountMenu onViewSettings={() => setViewOpen(true)} onAdmin={() => openPage('admin')} /> : undefined}
         themeButton={<ThemeCycleButton mode={themeMode} onMode={setThemeMode} />}
-        bell={serverSession.user ? <BellMenu onSignups={() => openPage('admin')} /> : null}
+        bell={serverSession.user ? <BellMenu todo={adminTodo.todo} onRefresh={adminTodo.refresh}
+          onSignups={() => { setAdminTab('users'); openPage('admin'); }} onWorkspaces={() => { setAdminTab('workspaces'); openPage('admin'); }} /> : null}
         lead={<>
           <button type="button" className="work-crumb work-ws" title={`Workspace ${curWs.name}`} onClick={() => openPage('workspaces')}><Terms text="Workspace" /> {curWs.name}</button>
           <span className="work-sep" aria-hidden="true">/</span>
@@ -2293,13 +2298,13 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         {itemsStep && confirmed[itemsStep] && confirmed[itemsStep] !== listEval.fingerprint && <div className="notice warn">이 단계는 이전에 확인되었지만 관련 데이터가 바뀌었습니다 — 재확인 필요</div>}
       </div>}
 
-      {guide === 'workspaces' && <ShellPage title="Workspace 설정" page="workspaces" sub="Workspace 를 만들고, 이름을 바꾸고, 전환합니다." onClose={() => setGuide(null)}>{workspacePanel}</ShellPage>}
+      {guide === 'workspaces' && <ShellPage title="Workspace 설정" page="workspaces" sub="Workspace 를 만들고, 이름을 바꾸고, 전환합니다." onClose={() => setGuide(null)}>{workspacePanel}{serverSession.store && <WorkspaceRequestForm isAdmin={serverSession.user?.role === 'admin'} />}</ShellPage>}
       {guide === 'status' && <StatusPage onClose={() => setGuide(null)}
         storageNote={serverSession.store ? '프로젝트는 서버에 저장됩니다.' : kv ? '프로젝트는 이 브라우저에 저장됩니다.' : `브라우저 저장소를 쓸 수 없습니다${storage.reason ? ` — ${storage.reason}` : ''}.`}
         numbers={{ workspaces: reg.workspaces.length, projects: projectRows.length, openTabs: tabs.length,
           unsaved: tabs.filter((t) => t.savedRevision !== t.history.present.revision).length,
           current: { name: p.name, units: p.units.length, devices: p.devices.length, steps: p.sequence.steps.length } }} />}
-      {guide === 'admin' && <AdminPage onClose={() => setGuide(null)} />}
+      {guide === 'admin' && <AdminPage tab={adminTab} onTab={setAdminTab} onChanged={adminTodo.refresh} onClose={() => setGuide(null)} />}
       {guide === 'files' && <div className="workspace ws-full"><div className="bbody sparse-page"><button type="button" onClick={() => setGuide(null)}><IconLabel id="close">닫기</IconLabel></button><FilesSheet entries={savedList.map((e) => ({ id: e.id, name: e.name, revision: e.revision }))} onImport={() => fileRef.current?.click()} onExport={() => download(`${p.name}.json`, serializeProject(p))} onOpen={(id) => { setGuide(null); openSaved(id); }} onNew={() => { setGuide(null); newProject('blank'); }} onSample={() => { setGuide(null); newProject('sample'); }} /></div></div>}
       {guide === 'bundle' && <div className="workspace ws-full"><div className="bbody sparse-page"><button type="button" onClick={() => setGuide(null)}><IconLabel id="close">닫기</IconLabel></button><BundleSheet kv={kv} reg={reg} dirtyNames={tabs.filter((t) => t.savedRevision !== t.history.present.revision).map((t) => t.history.present.name)} openIds={[...openIds]} storageReason={kv ? null : storage.reason ?? '저장소 없음'} onDownload={(name, text) => download(name, text)} onCommitted={(r) => { setReg(r.reg); if (r.quarantine.length) setQlist((list) => r.quarantine.reduce((acc, entry) => quarantine(kv, entry, acc), list)); }} onSwitch={requestSwitch} /></div></div>}
       {guide === 'search' && <div className="workspace ws-full"><div className="bbody sparse-page"><button type="button" onClick={() => setGuide(null)}><IconLabel id="close">닫기</IconLabel></button>

@@ -111,6 +111,13 @@ export function errorText(code: string | undefined, wait?: number): string {
     case 'self': return '자기 계정에는 할 수 없습니다.';
     case 'admin': return '관리자만 할 수 있습니다.';
     case 'auth': return '로그인이 필요합니다.';
+    case 'bad_name': return '이름을 적으세요.';
+    case 'name_taken': return '같은 이름의 Workspace 가 이미 있습니다.';
+    case 'already_requested': return '같은 이름으로 보낸 요청이 승인을 기다리고 있습니다.';
+    case 'already_decided': return '이미 처리한 요청입니다.';
+    case 'no_user': return '그 아이디의 사용자가 없습니다.';
+    case 'bad_port': return '포트는 1 ~ 65535 사이여야 합니다.';
+    case 'not_found': return '찾지 못했습니다. 새로 고친 뒤 다시 시도하세요.';
     case 'network': return '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도하세요.';
     default: return '처리하지 못했습니다. 다시 시도하세요.';
   }

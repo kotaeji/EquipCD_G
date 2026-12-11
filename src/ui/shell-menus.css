@@ -88,3 +88,14 @@
 .shell-pop-owner { font: var(--body-sm); color: var(--text-secondary); }
 .sb-ws-lock { display: inline-flex; margin-left: var(--space-4); color: var(--text-secondary); vertical-align: middle; }
 .ws-readonly { display: inline-flex; align-items: center; gap: var(--space-4); flex: none; height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-full); background: var(--status-neutral-bg); color: var(--text-primary); font: var(--caption); font-weight: 500; white-space: nowrap; }
+
+/* Portal panels: requests, owners, mail, server status. */
+.shell-tab-body { display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-16); }
+.portal-form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-12); }
+.portal-form .auth-field { flex: 1 1 200px; max-width: 320px; }
+.portal-form.wide .auth-field { flex: 1 1 240px; }
+.portal-form .auth-field select { height: var(--size-control-h); }
+.portal-table td input { width: 100%; min-width: 120px; box-sizing: border-box; }
+.portal-test { gap: var(--space-8); flex-wrap: wrap; }
+.portal-test input { flex: 0 1 280px; }
+.sb-badge { margin-left: auto; min-width: var(--space-16); height: var(--space-16); padding: 0 var(--space-4); border-radius: var(--radius-full); background: var(--danger); color: var(--text-on-accent); font: var(--caption); line-height: var(--space-16); text-align: center; }

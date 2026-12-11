@@ -38,11 +38,20 @@ def snap(c):
     return r.json()
 
 
-def registry(c, change):
-    """Read the registry, let `change` edit it, write it back. Returns the refused list."""
+def registry(c, change, known="loaded"):
+    """Read the registry, let `change` edit it, write it back. Returns the refused list.
+
+    `known` is the list of workspace ids the sender had. By default: the ones it just loaded.
+    """
     reg = snap(c)["registry"]
+    had = [w["id"] for w in reg["workspaces"]]
     change(reg)
-    return ops(c, (WS_KEY, json.dumps(reg)))["refused"]
+    op = {"key": WS_KEY, "value": json.dumps(reg)}
+    if known is not None:
+        op["known"] = had if known == "loaded" else known
+    r = c.post("/api/store/ops", json={"ops": [op]}, headers=H)
+    assert r.status_code == 200, r.text
+    return r.json()["refused"]
 
 
 def body(pid, name="P", revision=1):
@@ -174,3 +183,17 @@ def test_ops_reply_carries_fresh_access(admin):
     r = ops(admin, (WS_KEY, json.dumps({"formatVersion": 1, "activeId": "ws-default", "workspaces": [
         {"id": "ws-default", "name": "기본 Workspace", "projectIds": []}, {"id": "ws-new", "name": "새것", "projectIds": []}]})))
     assert r["access"]["ws-new"]["owner"] == "admin"
+
+
+def test_a_stale_list_never_deletes_a_workspace_it_did_not_have(admin):
+    """An admin whose page loaded before another workspace was made must not delete it by saving."""
+    stale = snap(admin)["registry"]
+    had = [w["id"] for w in stale["workspaces"]]
+    owned_workspace(admin)
+    registry(admin, lambda r: next(w for w in r["workspaces"] if w["id"] == "ws-line").update(projectIds=[]))
+    r = admin.post("/api/store/ops", json={"ops": [{"key": WS_KEY, "value": json.dumps(stale), "known": had}]}, headers=H).json()
+    assert r["refused"] == []
+    assert [w["id"] for w in snap(admin)["registry"]["workspaces"]] == ["ws-default", "ws-line"]
+    # without `known` nothing is ever deleted
+    admin.post("/api/store/ops", json={"ops": [{"key": WS_KEY, "value": json.dumps(stale)}]}, headers=H)
+    assert [w["id"] for w in snap(admin)["registry"]["workspaces"]] == ["ws-default", "ws-line"]
