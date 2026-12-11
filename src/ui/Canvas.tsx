@@ -64,7 +64,7 @@ import {
 } from '../scene/labels';
 import { pointerSelection, SELECT_HINT } from './selectAll';
 import { EDIT_LOCKED as EDIT_LOCKED_MSG, FLOW_UNIT_ONLY, isTextField, type ContextRequest } from './contextMenuModel';
-import { appearanceOf, paletteTheme, THEMES, type UserView } from './viewSettings';
+import { appearanceOf, THEMES, type Appearance, type UserView } from './viewSettings';
 import { readDiagramBackground } from '../model/background';
 import { DiagramBackground } from './DiagramBackground';
 import { UnitLockMark } from './UnitLock';
@@ -82,6 +82,8 @@ interface Props {
   /** Subset of the fault devices stopped by a confirmed Interlock. */
   interlockDeviceIds?: string[];
   view: UserView;
+  /** Painted appearance. When omitted, the stored theme paints (C stays light). */
+  appearance?: Appearance;
   selection: string[];
   mode: Mode;
   connectFrom: string | null;
@@ -1239,7 +1241,8 @@ function FlowCanvas(props: Props) {
     window.addEventListener('pointercancel', cancel);
   };
 
-  const pal = THEMES[paletteTheme(view.theme)].vars;
+  const painted = props.appearance ?? appearanceOf(view.theme);
+  const pal = THEMES[painted === 'dark' ? 'B' : 'A'].vars;
   const openContext = (e: React.MouseEvent) => {
     const cur = propsRef.current;
     if (!cur.onContextMenu) return;
@@ -1326,7 +1329,7 @@ function FlowCanvas(props: Props) {
         selectNodesOnDrag={false}
         edgesReconnectable={false}
         preventScrolling
-        colorMode={appearanceOf(view.theme) === 'dark' ? 'dark' : 'light'}
+        colorMode={painted}
         proOptions={{ hideAttribution: false }}
         style={{ background: 'var(--canvas)' }}
       >

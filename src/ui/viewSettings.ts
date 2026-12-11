@@ -21,6 +21,44 @@ export const THEME_ORDER: ThemeId[] = ['A', 'B', 'C'];
 export function appearanceOf(t: ThemeId): Appearance { return t === 'B' ? 'dark' : 'light'; }
 /** Palette actually painted. C maps to the light palette without rewriting storage. */
 export function paletteTheme(t: ThemeId): 'A' | 'B' { return t === 'B' ? 'B' : 'A'; }
+/**
+ * TURN-110. `followSystem` paints the OS scheme and leaves `theme` stored as-is.
+ * Otherwise the stored theme paints, and archived C still paints light.
+ */
+export function paintedAppearance(theme: ThemeId, followSystem: boolean, systemDark: boolean): Appearance {
+  if (followSystem) return systemDark ? 'dark' : 'light';
+  return appearanceOf(theme);
+}
+
+export type BannerPreset = 'line' | 'blueprint' | 'network' | 'solid';
+export type BannerOverlay = 0 | 0.15 | 0.35;
+export interface BannerSettings {
+  on: boolean;
+  preset: BannerPreset;
+  overlay: BannerOverlay;
+  autoDark: boolean;
+}
+export const BANNER_PRESETS: readonly BannerPreset[] = ['line', 'blueprint', 'network', 'solid'];
+export const BANNER_OVERLAYS: readonly BannerOverlay[] = [0, 0.15, 0.35];
+export const DEFAULT_BANNER: BannerSettings = { on: false, preset: 'line', overlay: 0.15, autoDark: true };
+
+export function cleanBanner(v: unknown): BannerSettings {
+  const o = v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
+  const preset = BANNER_PRESETS.includes(o.preset as BannerPreset) ? o.preset as BannerPreset : DEFAULT_BANNER.preset;
+  const overlay = BANNER_OVERLAYS.includes(o.overlay as BannerOverlay) ? o.overlay as BannerOverlay : DEFAULT_BANNER.overlay;
+  return {
+    on: o.on === true,
+    preset,
+    overlay,
+    autoDark: o.autoDark === false ? false : true,
+  };
+}
+
+/** Dark + auto-dark raises a stored overlay below 0.35 up to 0.35 for paint only. */
+export function paintedBannerOverlay(banner: BannerSettings, appearance: Appearance): BannerOverlay {
+  if (appearance === 'dark' && banner.autoDark && banner.overlay < 0.35) return 0.35;
+  return banner.overlay;
+}
 /** Active cycle is light ↔ dark. From archived C the next explicit step is dark (B); choosing light writes A. */
 export function nextTheme(t: ThemeId): ThemeId { return appearanceOf(t) === 'dark' ? 'A' : 'B'; }
 
@@ -42,6 +80,10 @@ export interface LayoutSlice {
 }
 export interface UserView {
   theme: ThemeId;
+  /** TURN-110. When true the screen follows the OS scheme and `theme` stays put. Missing saves read as false. */
+  followSystem: boolean;
+  /** TURN-110. Header pattern. Missing or broken saves read as the default (off). */
+  banner: BannerSettings;
   visualMode: 'schematic' | 'photo';
   layers: Record<LayerId, boolean>;
   zoom: number;
@@ -157,7 +199,7 @@ function cleanPanels(v: unknown): PanelWidths {
   return out;
 }
 
-export const DEFAULT_VIEW: UserView = { theme: 'A', visualMode: 'schematic', layers: { background: true, units: true, axis: true, io: true, positions: true, flow: true }, zoom: 1,
+export const DEFAULT_VIEW: UserView = { theme: 'A', followSystem: false, banner: { ...DEFAULT_BANNER }, visualMode: 'schematic', layers: { background: true, units: true, axis: true, io: true, positions: true, flow: true }, zoom: 1,
   step: 'library', confirmed: {}, libraryFilter: { q: '', category: '' }, treeCollapsed: {}, home: true, homeView: 'card', panels: { ...DEFAULT_PANELS }, layoutByTier: defaultLayouts(), explorerTab: 'project', layoutTab: 'board', runView: 'diagram',
   explorerOpen: true, runStripFolded: false, runDetailsOpen: false, runDetailsTab: 'summary', tourSeen: false, autoDraft: true,
   paletteOpen: true, minimap: { layout: true, run: false }, helpOpen: false, termHints: true, helpSide: 'right', helpFolded: false, confirmerName: '',
@@ -222,7 +264,9 @@ export function loadView(kv: KV | null): UserView {
       helpFolded: o.helpFolded === true,
       confirmerName: normalizeConfirmerName(typeof o.confirmerName === 'string' ? o.confirmerName : ''),
       sceneViewpoint: isSceneViewpoint(o.sceneViewpoint) ? o.sceneViewpoint : 'iso',
-      floorGrid: o.floorGrid === false ? false : true };
+      floorGrid: o.floorGrid === false ? false : true,
+      followSystem: o.followSystem === true,
+      banner: cleanBanner(o.banner) };
   } catch { return DEFAULT_VIEW; }
 }
 export function saveView(kv: KV | null, v: UserView) { if (!kv) return; try { kv.setItem(VIEW_KEY, JSON.stringify(v)); } catch { /* ignore */ } }

@@ -45,6 +45,9 @@
   min-height: 0;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--text) 18%, transparent);
 }
+.app[data-banner="on"][data-help-layout="overlay"] > .help-panel {
+  top: calc(var(--size-header-banner-h) + var(--size-topbar-h));
+}
 .app[data-help-layout="overlay"] > .help-panel[data-help-side="left"] {
   left: 0;
   right: auto;

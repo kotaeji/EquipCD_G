@@ -4,16 +4,21 @@
 import { cloneElement, isValidElement, useCallback, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { APP_VERSION, PRODUCT_NAME } from '../model/types';
+import { BannerArt } from './BannerArt';
 import { BrandMark } from './BrandMark';
 import { ContextMenu } from './ContextMenu';
 import { AppIcon, IconLabel } from './Icon';
 import {
   headerTier, measureHeaderOverflow, sameIds, type HeaderTier,
 } from './headerOverflow';
+import type { BannerOverlay, BannerSettings } from './viewSettings';
 import './header-bar.css';
 
 interface Props {
   viewportWidth: number;
+  banner: BannerSettings;
+  /** Painted overlay. May be higher than the stored value when dark auto-dark is on. */
+  bannerOverlay: BannerOverlay;
   dirty: boolean;
   helpOpen: boolean;
   /** Workspace / Project · rev · save chip · save time. Stays on the left of the top bar. */
@@ -34,7 +39,7 @@ interface Props {
 }
 
 export function HeaderBar({
-  viewportWidth, dirty, helpOpen, lead, undo, redo, history,
+  viewportWidth, banner, bannerOverlay, dirty, helpOpen, lead, undo, redo, history,
   onSave, exportOpen, onToggleExport, onExport, onPrint, onViewSettings, onHelp,
   fileRef, onImportFile,
 }: Props) {
@@ -80,14 +85,29 @@ export function HeaderBar({
     return [{ id, label }];
   });
 
+  const subtitle = <span className="subtitle">논리 시뮬레이션 · v{APP_VERSION}</span>;
   return (
     <>
-      <header className="header" data-header-tier={tier}>
-        <span className="brand" aria-label={`${PRODUCT_NAME} ${APP_VERSION}`}><BrandMark /><span className="title">{PRODUCT_NAME}</span></span>
-        <span className="subtitle">논리 시뮬레이션 · v{APP_VERSION}</span>
+      <header className="header" data-header-tier={tier} data-banner={banner.on ? 'on' : 'off'}>
+        {banner.on && (
+          <div className="header-banner" data-preset={banner.preset} data-banner-overlay={bannerOverlay} aria-hidden="true">
+            <BannerArt preset={banner.preset} />
+            <div className="header-banner-overlay" style={{ opacity: bannerOverlay }} />
+            <div className="header-banner-fade" />
+          </div>
+        )}
+        <span className="brand" aria-label={`${PRODUCT_NAME} ${APP_VERSION}`}>
+          <BrandMark />
+          {banner.on
+            ? <span className="brand-copy"><span className="title">{PRODUCT_NAME}</span>{subtitle}</span>
+            : <span className="title">{PRODUCT_NAME}</span>}
+        </span>
+        {!banner.on && subtitle}
         <span className="grow" />
-        <button type="button" className="icon" aria-label="보기 설정" title="보기 설정" onClick={onViewSettings}><AppIcon id="view-settings" /></button>
-        <button type="button" className="icon" data-help-toggle aria-expanded={helpOpen} aria-label="도움말" title="도움말" onClick={(e) => onHelp(e.currentTarget)}><AppIcon id="help" /></button>
+        <span className="header-tools">
+          <button type="button" className="icon" aria-label="보기 설정" title="보기 설정" onClick={onViewSettings}><AppIcon id="view-settings" /></button>
+          <button type="button" className="icon" data-help-toggle aria-expanded={helpOpen} aria-label="도움말" title="도움말" onClick={(e) => onHelp(e.currentTarget)}><AppIcon id="help" /></button>
+        </span>
       </header>
       <div ref={barRef} className="workbar" aria-label="현재 작업">
         <div className="work-lead">{lead}</div>
