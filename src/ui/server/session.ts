@@ -1,6 +1,7 @@
 // The Aurora CD server, when there is one. Opened as a file or from a static host, the app runs standalone:
 // no sign-in, browser storage only. Served by the server, `/api/session` answers and sign-in turns on.
 import { createContext, useContext } from 'react';
+import { ServerKV, type StoreSnapshot } from '../../storage/serverStore';
 
 export interface ServerUser {
   id: number;
@@ -76,12 +77,14 @@ export interface ServerSession {
   user: ServerUser | null;
   /** True when the Aurora CD server serves this page. */
   server: boolean;
+  /** Server storage for this account. `null` when standalone, signed out, or sign-in is off. */
+  store: ServerKV | null;
   logout: () => Promise<void>;
   /** Read the account again after it changed. */
   refresh: () => Promise<void>;
 }
 
-export const STANDALONE: ServerSession = { user: null, server: false, logout: async () => {}, refresh: async () => {} };
+export const STANDALONE: ServerSession = { user: null, server: false, store: null, logout: async () => {}, refresh: async () => {} };
 
 export const ServerSessionContext = createContext<ServerSession>(STANDALONE);
 
@@ -111,4 +114,14 @@ export function errorText(code: string | undefined, wait?: number): string {
     case 'network': return '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도하세요.';
     default: return '처리하지 못했습니다. 다시 시도하세요.';
   }
+}
+
+/** Load this account's storage from the server. `null` when the server does not answer. */
+export async function openServerStore(): Promise<ServerKV | null> {
+  const r = await api<StoreSnapshot>('/api/store');
+  if (!r.ok || !r.data.registry) return null;
+  return new ServerKV(r.data, async (ops) => {
+    const sent = await api<{ refused?: { key: string; code: string; workspace?: string }[]; access?: StoreSnapshot['access'] }>('/api/store/ops', { ops });
+    return { ok: sent.ok, refused: sent.data.refused, access: sent.data.access, error: sent.error };
+  });
 }

@@ -23,6 +23,7 @@ import { diagramMotionOn } from './runDiagram';
 import { DURATION_EDIT_LABEL, TIMEOUT_EDIT_LABEL, revertDurationEdits, type DurationSnap } from '../scene/revertDurations';
 import { parseProjectFile, serializeProject } from '../storage/fileFormat';
 import { DRAFT_DELAY_MS, discardDraft, draftOffersRecovery, formatClock, loadDraft, readDraftList, saveDraft, sweepDrafts, workTimesLabel, workTimesTitle, type DraftMeta } from '../storage/drafts';
+import { storeProblemText, type WorkspaceAccess } from '../storage/serverStore';
 import { detectStorage, loadProject, quarantine, readIndex, readQuarantine, type KV, type QuarantineEntry } from '../storage/localStore';
 import { savePointCount } from '../storage/savePoints';
 import { Canvas, type Mode } from './Canvas';
@@ -187,7 +188,9 @@ function download(name: string, text: string, mime = 'application/json') {
 
 /** onHistory: test seam (unit tests only) — receives the active tab's undo history after each change. No global exposure. */
 export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
-  const storage = useMemo(() => detectStorage(), []);
+  const serverSession = useServerSession();
+  // Signed in to the server: the account's storage on the server. Otherwise this browser's storage.
+  const storage = useMemo(() => (serverSession.store ? { kv: serverSession.store as KV, reason: undefined as string | undefined } : detectStorage()), [serverSession.store]);
   const kv = storage.kv;
   useState(() => { restoreImportedAml(kv); return 0; });
   const [libVersion, setLibVersion] = useState(0);
@@ -399,6 +402,16 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     return () => window.removeEventListener('pointerdown', close);
   }, [arrangeOpen]);
   const say = (msg: string, err = false) => notices.push({ kind: noticeKind(err, msg), text: msg });
+  // Server storage: who owns each workspace, and writes the server refused.
+  const [wsAccess, setWsAccess] = useState<Record<string, WorkspaceAccess> | null>(() => serverSession.store?.access() ?? null);
+  useEffect(() => {
+    const store = serverSession.store;
+    if (!store) { setWsAccess(null); return; }
+    setWsAccess(store.access());
+    const offAccess = store.onAccess(() => setWsAccess(store.access()));
+    const offProblem = store.onProblem((problems) => { for (const text of new Set(problems.map(storeProblemText))) notices.push({ kind: 'reject', text }); });
+    return () => { offAccess(); offProblem(); };
+  }, [serverSession.store]); // eslint-disable-line react-hooks/exhaustive-deps
   const sayProblem = (problem: ProblemCopy, full = false) => notices.push({ kind: 'reject', text: problem.what, problem, full });
 
   const updTab = useCallback((key: string, f: (t: Tab) => Tab) => setTabs((ts) => ts.map((t) => (t.key === key ? f(t) : t))), []);
@@ -1311,6 +1324,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   // ---------- file / workspace ----------
   const persistTab = (target: Tab): boolean => {
     if (!kv) { sayProblem(saveProblem(`${storage.reason} — JSON 내보내기를 사용하세요. 메모리 변경은 유지됩니다.`)); return false; }
+    if (wsReadOnly) { say(`「${curWs.name}」은(는) 읽기 전용 Workspace 입니다${curAccess?.owner ? ` (소유자 ${curAccess.owner})` : ''}. 저장하지 않았습니다. JSON 내보내기는 쓸 수 있습니다.`, true); return false; }
     const proj = target.history.present;
     const owner = W.ownerOf(reg, proj.id);
     if (owner && owner.id !== reg.activeId) {
@@ -1626,7 +1640,6 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   };
 
   const systemDark = useSystemDark();
-  const serverSession = useServerSession();
   const appearance = paintedAppearance(view.theme, view.followSystem, systemDark);
   const themeVars = THEMES[appearance === 'dark' ? 'B' : 'A'].vars;
   const bannerOverlay = paintedBannerOverlay(view.banner, appearance);
@@ -1836,6 +1849,9 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
 
   // ---------- TURN-002: workspace / project management ----------
   const curWs = W.activeWs(reg);
+  const curAccess = wsAccess?.[curWs.id] ?? null;
+  /** Someone else's workspace on the server: open and look, but saving is refused. */
+  const wsReadOnly = curAccess !== null && !curAccess.writable;
   /** names in scope for duplicate checks: saved projects of the current workspace + open tabs (optionally excluding one project id) */
   const projectNames = (exceptId?: string) => {
     const saved = kv ? W.listProjects(kv, reg, reg.activeId).filter((e) => e.id !== exceptId).map((e) => e.name) : [];
@@ -1979,6 +1995,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   const workspacePanel = <div className="ex-panel">
     <WorkspaceManager workspaces={reg.workspaces} activeId={reg.activeId} counts={Object.fromEntries(reg.workspaces.map((w) => [w.id, savedCount(w.id)]))}
       deleteBlock={(id) => W.deleteBlockReason(reg, id, savedCount(id))} onSwitch={requestSwitch} onCreate={createWs} onRename={renameWs} onDelete={deleteWs} disabled={!kv}
+      access={wsAccess} canCreate={!serverSession.store || serverSession.user?.role === 'admin'}
       onBundle={() => openPage('bundle')}
       onSearch={() => openPage('search')}
       onHome={() => goHome('start')} />
@@ -1988,7 +2005,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
     {explorerOpen && <PanelSplit kind="explorer" tier={tier} value={slice.panels.explorer} onChange={(n) => setPanel('explorer', n)} label="탐색기 너비" />}
     <div className="sb-top">
       {explorerOpen ? <div className="sb-ws">
-        <WorkspaceSwitcher workspaces={reg.workspaces.map((w) => ({ id: w.id, name: w.name, count: savedCount(w.id) }))} activeId={reg.activeId} disabled={!kv}
+        <WorkspaceSwitcher workspaces={reg.workspaces.map((w) => ({ id: w.id, name: w.name, count: savedCount(w.id), owner: wsAccess?.[w.id]?.owner, readOnly: wsAccess ? wsAccess[w.id]?.writable === false : false }))} activeId={reg.activeId} disabled={!kv}
           onSwitch={requestSwitch} onManage={() => openPage('workspaces')} />
         <button type="button" className="small icon" onClick={toggleExplorer} aria-expanded={explorerOpen} aria-label={foldLabel} title={foldLabel}><IconLabel id="explorer" glyph="⟨" /></button>
       </div> : <button type="button" className="sb-rail" onClick={toggleExplorer} aria-expanded={false} aria-label={foldLabel} title={foldLabel}><IconLabel id="explorer" glyph="⟩" /></button>}
@@ -2245,6 +2262,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
           <span className="work-sep" aria-hidden="true">/</span>
           <button type="button" className="work-crumb" data-project-name={p.name} title={`Project ${p.name}`} onClick={() => openExplorerTab('project')}>Project {p.name}</button>
           <span className="work-rev" title={`rev ${p.revision}`}><Terms text="rev" /> {p.revision}</span>
+          {wsReadOnly && <span className="ws-readonly" data-ws-readonly="" title={`읽기 전용 Workspace${curAccess?.owner ? ` — 소유자 ${curAccess.owner}` : ''}`}><AppIcon id="lock" />읽기 전용</span>}
           <span className={dirty ? 'save-chip dirty' : 'save-chip saved'} title={dirty ? '저장 안 됨' : '저장됨'}>{dirty ? '● 저장 안 됨' : '저장됨'}</span>
           {workTimes && <span className="work-times" title={workTimesTitle(tab.savedAt, tab.draftError ? null : draftShown, tab.draftError)}>{workTimes}</span>}
         </>}
@@ -2277,7 +2295,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
 
       {guide === 'workspaces' && <ShellPage title="Workspace 설정" page="workspaces" sub="Workspace 를 만들고, 이름을 바꾸고, 전환합니다." onClose={() => setGuide(null)}>{workspacePanel}</ShellPage>}
       {guide === 'status' && <StatusPage onClose={() => setGuide(null)}
-        storageNote={kv ? '프로젝트는 이 브라우저에 저장됩니다.' : `브라우저 저장소를 쓸 수 없습니다${storage.reason ? ` — ${storage.reason}` : ''}.`}
+        storageNote={serverSession.store ? '프로젝트는 서버에 저장됩니다.' : kv ? '프로젝트는 이 브라우저에 저장됩니다.' : `브라우저 저장소를 쓸 수 없습니다${storage.reason ? ` — ${storage.reason}` : ''}.`}
         numbers={{ workspaces: reg.workspaces.length, projects: projectRows.length, openTabs: tabs.length,
           unsaved: tabs.filter((t) => t.savedRevision !== t.history.present.revision).length,
           current: { name: p.name, units: p.units.length, devices: p.devices.length, steps: p.sequence.steps.length } }} />}

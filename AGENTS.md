@@ -63,6 +63,8 @@ GrokBot · Cursor Agent · Claude(루카) 등 **이 저장소에 커밋하거나
 - 서버 의존성은 `server/requirements.txt`(실행) · `server/requirements-dev.txt`(테스트)에만 둔다. `server/.venv/` · `server/data/` 는 커밋하지 않는다.
 - HTML 한 파일을 직접 열면 서버 없이 동작해야 한다(로그인 없음 · 브라우저 저장). 서버가 있어야만 되는 기능은 `useServerSession()` 으로 가려 그린다.
 - 쓰기 요청은 `X-Aurora-Request: 1` 머리글이 있어야 받는다(`src/ui/server/session.ts` 의 `api()` 를 쓴다).
+- 저장소는 `KV`(`src/storage/localStore.ts`) 하나로 다룬다. 로그인하면 `ServerKV`(`src/storage/serverStore.ts`)가 같은 `ecd.v1.*` 키를 서버 `/api/store` 로 보낸다. 화면 코드는 `localStorage` 를 직접 부르지 않고 `kv` 만 쓴다.
+- 누가 무엇을 바꿀 수 있는지는 서버(`server/aurora_server/store.py` 의 `ws_writable`)가 정한다. 화면의 읽기 전용 표시는 안내일 뿐이다.
 
 ## 8. 금지
 

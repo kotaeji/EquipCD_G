@@ -83,3 +83,8 @@
 
 /* The sidebar clips what leaves it, so the workspace menu keeps to the sidebar's width. */
 .sb-ws-pop { min-width: 0; max-width: none; width: calc(var(--exw) - (2 * var(--space-8))); box-sizing: border-box; }
+
+/* Server storage: owner beside the workspace name, a lock on a read-only one. */
+.shell-pop-owner { font: var(--body-sm); color: var(--text-secondary); }
+.sb-ws-lock { display: inline-flex; margin-left: var(--space-4); color: var(--text-secondary); vertical-align: middle; }
+.ws-readonly { display: inline-flex; align-items: center; gap: var(--space-4); flex: none; height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-full); background: var(--status-neutral-bg); color: var(--text-primary); font: var(--caption); font-weight: 500; white-space: nowrap; }

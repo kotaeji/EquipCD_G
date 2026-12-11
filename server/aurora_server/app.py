@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from . import auth as authmod
 from .auth import Auth
 from .db import DB
+from .store import mount_store
 
 VERSION = "0.1.0"
 REPO = Path(__file__).resolve().parents[2]
@@ -259,6 +260,8 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         import json
         db.set_setting("signup", json.dumps({"mode": mode, "domains": str(d.get("domains") or "").strip()[:500]}, ensure_ascii=False))
         return {"ok": True, "signup": signup_setting()}
+
+    app.state.store = mount_store(app, db, current, err)
 
     @app.get("/api/{rest:path}")
     def api_missing(rest: str):
