@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from . import auth as authmod
 from .auth import Auth
 from .db import DB
+from .feedback import mount_feedback
 from .mailer import Mailer
 from .portal import mount_portal
 from .store import mount_store
@@ -219,7 +220,8 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         if not admin(request):
             return err("admin", 403)
         return {"ok": True, "signup": db.one("SELECT COUNT(*) n FROM users WHERE status='pending' AND disabled=0")["n"],
-                "workspaces": db.one("SELECT COUNT(*) n FROM workspace_requests WHERE status='pending'")["n"]}
+                "workspaces": db.one("SELECT COUNT(*) n FROM workspace_requests WHERE status='pending'")["n"],
+                "feedback": db.one("SELECT COUNT(*) n FROM feedback_posts WHERE status='open'")["n"]}
 
     @app.post("/api/admin/users/{uid}")
     async def admin_user_save(uid: int, request: Request):
@@ -275,6 +277,7 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
 
     app.state.store = mount_store(app, db, current, err)
     mount_portal(app, db, current, err, mailer)
+    mount_feedback(app, db, current, err, mailer)
 
     @app.get("/api/{rest:path}")
     def api_missing(rest: str):
