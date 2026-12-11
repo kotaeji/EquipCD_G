@@ -73,6 +73,31 @@ if (!order.subtitle?.startsWith('논리 시뮬레이션 · v')) throw new Error(
 if (order.header.join('|') !== '명령 · 대상 찾기|보기 설정|도움말') throw new Error(order.header.join('|'));
 measures.homeLight = await shot(page, 'TURN-106-home-light-1280.png');
 checkBar(measures.homeLight, 1280);
+const dot = await page.evaluate(() => {
+  const save = document.querySelector('[data-jump="save"]');
+  const mark = save.querySelector('.save-dot');
+  const word = [...save.querySelectorAll('.icon-host')[0].childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.includes('저장'));
+  const wr = word ? document.createRange() : null;
+  if (wr) { wr.selectNodeContents(word); }
+  const text = wr ? wr.getBoundingClientRect() : null;
+  const box = mark.getBoundingClientRect();
+  const overlaps = text && !(box.right <= text.left || box.left >= text.right || box.bottom <= text.top || box.top >= text.bottom);
+  return { overlaps, text: text && { l: text.left, r: text.right }, dot: { l: box.left, r: box.right } };
+});
+if (dot.overlaps) throw new Error(`save dot covers the word ${JSON.stringify(dot)}`);
+console.log('save-dot', JSON.stringify(dot));
+await page.getByRole('button', { name: '내보내기' }).click();
+const menuHit = await page.evaluate(() => {
+  const menu = document.querySelector('#export-menu');
+  const r = menu.getBoundingClientRect();
+  const mid = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return { w: r.width, h: r.height, top: r.top, hit: mid?.closest('#export-menu') ? 'menu' : mid?.className || mid?.tagName };
+});
+if (menuHit.hit !== 'menu' || menuHit.h < 40) throw new Error(`export menu clipped ${JSON.stringify(menuHit)}`);
+console.log('export-menu', JSON.stringify(menuHit));
+await page.screenshot({ path: `${out}/TURN-106-export-light-1280.png` });
+await page.keyboard.press('Escape');
+await page.locator('#export-menu').waitFor({ state: 'hidden' }).catch(() => page.getByRole('button', { name: '내보내기' }).click());
 await page.getByRole('button', { name: '보기 설정' }).click();
 await page.getByRole('button', { name: '닫기' }).click();
 await page.getByRole('button', { name: '도움말', exact: true }).click();

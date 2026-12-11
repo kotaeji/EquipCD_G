@@ -27,6 +27,7 @@
   gap: var(--sp-2);
   min-width: 0;
   flex: 1 1 auto;
+  overflow: hidden;
 }
 .app > .workbar .work-crumb {
   min-width: 0;

@@ -100,6 +100,9 @@ describe('TURN-106 title bar and top bar', () => {
     expect(undo.getAttribute('title')).toBeTruthy();
     expect(used(undo, 'width')).toBe('28px');
     expect(used(undo.querySelector('svg')!, 'width')).toBe('16px');
+    const dot = save.querySelector('.save-dot') as HTMLElement;
+    expect(dot.previousSibling?.textContent).toBe('저장');
+    expect(getComputedStyle(dot).position).not.toBe('absolute');
     expect(bar.querySelector('input[type="file"]')).not.toBeNull();
     expect(u.el.querySelector('.header input[type="file"]')).toBeNull();
   });
@@ -112,6 +115,8 @@ describe('TURN-106 title bar and top bar', () => {
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*height:\s*var\(--size-topbar-h\)/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*background:\s*var\(--bg-canvas\)/);
     expect(shell).toMatch(/\.app > \.workbar \{[^}]*border-bottom:\s*1px solid var\(--border-default\)/);
+    expect(shell).toMatch(/\.app > \.workbar \{[^}]*overflow:\s*visible/);
+    expect(shell).not.toMatch(/\.app > \.workbar \{[^}]*overflow:\s*hidden/);
     expect(shell).toMatch(/\.app > \.stepper \{[^}]*height:\s*var\(--size-header-banner-h\)/);
   });
 
