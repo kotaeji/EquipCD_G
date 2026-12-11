@@ -115,6 +115,32 @@ measures.cardsDark = await shot(page, 'TURN-108-cards-dark-1280.png');
 await appearance(page, 'light');
 
 await step(page, 'canvas');
+const deviceRow = page.locator('.sb-tree .tnode', { hasText: 'PSH-01' }).first();
+if (await deviceRow.count()) await deviceRow.click();
+await page.waitForTimeout(200);
+const fit = await page.evaluate(() => {
+  const app = document.querySelector('.app');
+  const prev = app.style.getPropertyValue('--exw');
+  app.style.setProperty('--exw', '224px');
+  const folds = [...document.querySelectorAll('.sb-tree .rail-tools .small')].map((el) => ({
+    t: (el.textContent || '').trim(),
+    w: Math.round(el.getBoundingClientRect().width),
+    h: Math.round(el.getBoundingClientRect().height),
+    overflow: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
+  }));
+  const action = document.querySelector('.prop-actions .btn-main');
+  const actionBox = action ? {
+    t: (action.textContent || '').replace(/\s+/g, ' ').trim(),
+    w: Math.round(action.getBoundingClientRect().width),
+    h: Math.round(action.getBoundingClientRect().height),
+    overflow: action.scrollWidth > action.clientWidth + 1 || action.scrollHeight > action.clientHeight + 1,
+  } : null;
+  app.style.setProperty('--exw', prev);
+  return { folds, actionBox, exw: Math.round(document.querySelector('.explorer').getBoundingClientRect().width) };
+});
+if (fit.folds.length < 2 || fit.folds.some((b) => b.overflow || b.h > 24)) throw new Error(`fold buttons ${JSON.stringify(fit)}`);
+if (!fit.actionBox || fit.actionBox.overflow || fit.actionBox.h !== 28) throw new Error(`action button ${JSON.stringify(fit)}`);
+measures.fit224 = fit;
 measures.layoutLight = await shot(page, 'TURN-108-layout-light-1280.png');
 checkFit(measures.layoutLight, 1280);
 await appearance(page, 'dark');
@@ -147,6 +173,15 @@ measures.seqDark = await shot(page, 'TURN-108-sequence-dark-1280.png');
 await appearance(page, 'light');
 
 await step(page, 'check');
+const checkBox = await page.evaluate(() => {
+  const label = [...document.querySelectorAll('label')].find((el) => (el.textContent || '').includes('해결 행 펼치기'));
+  if (!label) return null;
+  const box = label.querySelector('input');
+  const lr = label.getBoundingClientRect();
+  const br = box.getBoundingClientRect();
+  return { labelTop: Math.round(lr.top), boxTop: Math.round(br.top), boxH: Math.round(br.height), labelH: Math.round(lr.height) };
+});
+measures.checkBox = checkBox;
 measures.checkLight = await shot(page, 'TURN-108-check-light-1280.png');
 checkFit(measures.checkLight, 1280);
 await appearance(page, 'dark');
@@ -154,6 +189,17 @@ measures.checkDark = await shot(page, 'TURN-108-check-dark-1280.png');
 await appearance(page, 'light');
 
 await step(page, 'run');
+const runH = await page.evaluate(() => {
+  const tools = [...document.querySelectorAll('.ws-run > .toolbar.tool-pills > button')].map((el) => ({
+    t: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24),
+    h: Math.round(el.getBoundingClientRect().height),
+  }));
+  const revert = document.querySelector('.run-conditions > button.btn-main');
+  const revertBox = revert ? { t: (revert.textContent || '').trim().slice(0, 24), h: Math.round(revert.getBoundingClientRect().height), w: Math.round(revert.getBoundingClientRect().width) } : null;
+  return { tools, revertBox };
+});
+if (runH.tools.some((b) => b.h !== 0 && b.h !== 28) || !runH.revertBox || runH.revertBox.h !== 28) throw new Error(`run buttons ${JSON.stringify(runH)}`);
+measures.runH = runH;
 measures.runLight = await shot(page, 'TURN-108-run-light-1280.png');
 checkFit(measures.runLight, 1280);
 await appearance(page, 'dark');

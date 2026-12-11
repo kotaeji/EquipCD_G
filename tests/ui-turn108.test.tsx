@@ -48,6 +48,7 @@ describe('TURN-108 common controls', () => {
     expect(button).toMatch(/border-radius:\s*var\(--radius-md\)/);
     expect(button).toMatch(/padding:\s*0 var\(--space-12\)/);
     expect(button).toMatch(/font:\s*var\(--body-md-strong\)/);
+    expect(button).toMatch(/white-space:\s*nowrap/);
     const small = ruleBody(css, 'button.small {');
     expect(small).toMatch(/height:\s*24px/);
     expect(small).toMatch(/font:\s*var\(--body-sm\)/);
@@ -93,7 +94,7 @@ describe('TURN-108 common controls', () => {
     expect(field).toMatch(/border:\s*1px solid var\(--border\)/);
     expect(ruleBody(css, '\ntextarea {')).toMatch(/height:\s*auto/);
     expect(ruleBody(css, 'input:focus, select:focus, textarea:focus {')).toMatch(/border-color:\s*var\(--accent\)/);
-    expect(css).toMatch(/input\[type=checkbox\], input\[type=radio\] \{ height: auto/);
+    expect(css).toMatch(/input\[type=checkbox\], input\[type=radio\] \{ height: auto; width: auto; padding: 0/);
     expect(css).toMatch(/:where\(button, a, select, input, textarea, \[tabindex\]\):focus-visible \{ outline: 2px solid var\(--focus\); outline-offset: 2px/);
   });
 
@@ -222,6 +223,22 @@ describe('TURN-108 common controls', () => {
       const v = THEMES[t].vars;
       expect(ratio(v.text, v.panel), t).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('AC1 AC9 step buttons stay 24 or 28 and their words stay on one line', () => {
+    expect(ruleBody(css, '.app .ws-run > .toolbar.tool-pills > button,')).toMatch(/height:\s*var\(--size-control-h\)/);
+    expect(css).not.toMatch(/\.toolbar\.tool-pills > button,\s*\.app \.ws-run > \.toolbar\.tool-pills select \{ height: 32px/);
+    const run = readFileSync('src/ui/run3d.css', 'utf8');
+    const revert = ruleBody(run, '.run-conditions > button {');
+    expect(revert).toMatch(/height:\s*var\(--size-control-h\)/);
+    expect(revert).toMatch(/white-space:\s*nowrap/);
+    expect(revert).not.toMatch(/44px/);
+    expect(ruleBody(css, '.prop-actions {')).toMatch(/flex-wrap:\s*wrap/);
+    expect(ruleBody(css, '.prop-actions > button {')).toMatch(/flex:\s*0 0 auto/);
+    const fold = ruleBody(css, '.canvas-rail .rail-tools .small:not(.danger):not(.primary) {');
+    expect(fold).toMatch(/padding:\s*0 var\(--space-2\)/);
+    expect(fold).toMatch(/white-space:\s*nowrap/);
+    expect(fold).toMatch(/flex:\s*0 0 auto/);
   });
 
   it('AC10 css hex lines do not grow past 37', () => {
