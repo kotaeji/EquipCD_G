@@ -14,6 +14,8 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from . import auth as authmod
 from .auth import Auth
 from .db import DB
+from .mailer import Mailer
+from .portal import mount_portal
 from .store import mount_store
 
 VERSION = "0.1.0"
@@ -48,8 +50,10 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
     db = DB(path)
     auth = Auth(db)
     app = FastAPI(title="Aurora Concept Designer", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None)
+    mailer = Mailer(db)
     app.state.db = db
     app.state.auth = auth
+    app.state.mailer = mailer
 
     def signup_setting() -> dict:
         s = db.setting_json("signup")
@@ -153,6 +157,10 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         status = "active" if setting["mode"] == "open" else "pending"
         auth.create_user(username, pw, display_name=str(d.get("displayName") or ""), email=email,
                          team=str(d.get("team") or ""), status=status)
+        if status == "pending":
+            mailer.enqueue(mailer.admin_addrs(), f"가입 신청 — {username}",
+                           f"{str(d.get('displayName') or username)} ({username}, {email}) 님이 가입을 신청했습니다.\n\n"
+                           f"승인 · 거절: {mailer.link('/')} → 관리자 설정 → 사용자")
         return {"ok": True, "status": status}
 
     # ── my account ──
@@ -210,7 +218,8 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         """What waits for an admin decision. The title-bar bell shows the numbers."""
         if not admin(request):
             return err("admin", 403)
-        return {"ok": True, "signup": db.one("SELECT COUNT(*) n FROM users WHERE status='pending' AND disabled=0")["n"]}
+        return {"ok": True, "signup": db.one("SELECT COUNT(*) n FROM users WHERE status='pending' AND disabled=0")["n"],
+                "workspaces": db.one("SELECT COUNT(*) n FROM workspace_requests WHERE status='pending'")["n"]}
 
     @app.post("/api/admin/users/{uid}")
     async def admin_user_save(uid: int, request: Request):
@@ -230,6 +239,9 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
             db.x("UPDATE users SET status=? WHERE id=?", (status, uid))
             if status == "rejected":
                 db.x("DELETE FROM sessions WHERE user_id=?", (uid,))
+            if target.get("email") and (target.get("status") or "active") != status:
+                word = "승인되었습니다. 이제 로그인할 수 있습니다" if status == "active" else "승인되지 않았습니다"
+                mailer.enqueue(target["email"], "가입 신청 결과", f"{target['username']} 계정의 가입이 {word}.\n\n{mailer.link('/')}")
         role = d.get("role")
         if role is not None:
             if role not in ("admin", "user"):
@@ -262,6 +274,7 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         return {"ok": True, "signup": signup_setting()}
 
     app.state.store = mount_store(app, db, current, err)
+    mount_portal(app, db, current, err, mailer)
 
     @app.get("/api/{rest:path}")
     def api_missing(rest: str):
