@@ -254,6 +254,24 @@ React 번들·CSS·AML 라이브러리·도식·사진이 모두 인라인된 �
 - 저장: 브라우저 localStorage (이 브라우저·이 PC에만 남음). 저장을 쓸 수 없으면 상태바에 “메모리 전용”으로 표시되며 **JSON 내보내기**로 보관하세요.
 - Chrome의 file:// localStorage는 모든 로컬 HTML 파일이 같은 저장 영역을 공유할 수 있습니다(브라우저 정책). 중요 작업은 JSON 내보내기로 백업하세요.
 
+## 서버로 실행 (가입 · 로그인)
+검토 후보입니다. 사람 검수 전이며 정식 릴리스가 아닙니다. Software Genome 과 같은 틀로 맞추는 작업의 1단계입니다.
+
+`server/` 에 Aurora CD 서버(Python FastAPI + SQLite)가 있습니다. 서버로 열면 가입 · 로그인이 켜지고, HTML 한 파일을 직접 열면 지금처럼 로그인 없이 브라우저 저장으로 동작합니다.
+
+```bash
+npm run build            # 서버가 dist/index.html 을 내보냅니다 (없으면 release/ 의 파일)
+server/run_server.sh     # Windows: server\run_server.bat — 처음 실행 때 server/.venv 를 만들고 의존성을 설치
+```
+브라우저에서 `http://<서버>:8610`. 처음 접속하면 관리자 계정 만들기 화면이 나옵니다. 그 뒤로는 로그인 화면에서 가입 신청 → 관리자가 타이틀바 계정 메뉴의 「사용자 관리」에서 승인합니다.
+
+- 환경 변수: `AURORA_PORT`(기본 8610) · `AURORA_HOST`(기본 0.0.0.0) · `AURORA_DATA`(DB 파일, 기본 `server/data/aurora.db`) · `AURORA_WEB`(내보낼 HTML) · `AURORA_AUTH=off`(로그인 끄기)
+- 가입 방식: 관리자 승인 후(기본) · 바로 가입 · 가입 받지 않음. 허용 이메일 도메인을 정할 수 있습니다.
+- 비밀번호는 PBKDF2-SHA256 으로 저장하고, 세션 쿠키는 HttpOnly 이며 DB 에는 토큰의 해시만 둡니다. 5번 틀리면 30초 막습니다.
+- 이 단계에서 프로젝트는 아직 브라우저에 저장됩니다. 서버 저장 · Workspace 소유자 · 의견 창구 · 현황 · 한 / 영 전환은 다음 단계입니다.
+- 서버 테스트: `server/.venv/bin/pip install -r server/requirements-dev.txt` 후 `server/.venv/bin/python -m pytest server/tests`
+- 개발 서버(`npm run dev`)는 `/api` 를 `127.0.0.1:8610` 으로 넘깁니다. 서버가 없으면 로그인 없는 모드로 뜹니다.
+
 ## 개발 실행
 ```bash
 npm ci

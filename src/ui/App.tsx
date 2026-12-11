@@ -77,6 +77,8 @@ import { DraftDiffToggle, ProjectDiffPanel } from './ProjectDiffView';
 import { SavePoints } from './SavePoints';
 import * as W from '../storage/workspaces';
 import { collapseAllIds, ProjectTree } from './ProjectTree';
+import { AccountMenu } from './server/AccountMenu';
+import { useServerSession } from './server/session';
 import { dialogOpen, NameDialog, ProjectList, type ProjectListRow, StaticModalFrame, WorkspaceManager } from './WorkspacePanels';
 import { TourBubble } from './TourBubble';
 import { isTourSample, TOUR_STEPS } from './tour';
@@ -1621,6 +1623,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
   };
 
   const systemDark = useSystemDark();
+  const serverSession = useServerSession();
   const appearance = paintedAppearance(view.theme, view.followSystem, systemDark);
   const themeVars = THEMES[appearance === 'dark' ? 'B' : 'A'].vars;
   const bannerOverlay = paintedBannerOverlay(view.banner, appearance);
@@ -2213,6 +2216,7 @@ export function App({ onHistory }: { onHistory?: (h: History) => void } = {}) {
         bannerOverlay={bannerOverlay}
         dirty={dirty}
         helpOpen={view.helpOpen}
+        account={serverSession.user ? <AccountMenu /> : null}
         lead={<>
           <button type="button" className="work-crumb work-ws" title={`Workspace ${curWs.name}`} onClick={() => openExplorerTab('workspace')}><Terms text="Workspace" /> {curWs.name}</button>
           <span className="work-sep" aria-hidden="true">/</span>

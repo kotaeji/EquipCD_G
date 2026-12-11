@@ -57,6 +57,13 @@ GrokBot · Cursor Agent · Claude(루카) 등 **이 저장소에 커밋하거나
   - 릴리스 PR 에도 `review:needed` 가 자동으로 붙는다. 루카는 CI 통과와 「바뀐 파일이 `release/` HTML 하나」임을 확인해 코멘트로 남기고 `review:ok` 를 붙인다. 머지는 Matthew.
 - `package-lock.json`, `assets/aml/*.aml` — 의존성·에셋을 바꾸는 TURN만 수정하고 PR 본문에 이유를 적는다.
 
+## 7-1. 서버 (`server/`)
+- Python 3.10+ · FastAPI · SQLite. 계정 · 세션 코드는 Software Genome `genome_web` 에서 옮겨 왔다. 화면은 React 앱이 그리고 서버는 `/api/*` 와 빌드된 HTML 한 파일만 내보낸다.
+- 서버를 바꾸면 `server/tests` 에 pytest 를 더한다. CI 가 `npm test` 뒤에 `python -m pytest server/tests` 를 돌린다.
+- 서버 의존성은 `server/requirements.txt`(실행) · `server/requirements-dev.txt`(테스트)에만 둔다. `server/.venv/` · `server/data/` 는 커밋하지 않는다.
+- HTML 한 파일을 직접 열면 서버 없이 동작해야 한다(로그인 없음 · 브라우저 저장). 서버가 있어야만 되는 기능은 `useServerSession()` 으로 가려 그린다.
+- 쓰기 요청은 `X-Aurora-Request: 1` 머리글이 있어야 받는다(`src/ui/server/session.ts` 의 `api()` 를 쓴다).
+
 ## 8. 금지
 
 - main 직접 push · force push · 다른 에이전트 브랜치 수정

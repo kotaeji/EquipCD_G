@@ -91,6 +91,9 @@ export const COMMAND_ICONS = {
   shortcuts: 'Keyboard',
   palette: 'Search',
   home: 'Home',
+  account: 'CircleUser',
+  users: 'UserCog',
+  logout: 'LogOut',
 
   props: 'PanelRightOpen',
   'props-view': 'Eye',

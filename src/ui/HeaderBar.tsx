@@ -23,6 +23,8 @@ interface Props {
   helpOpen: boolean;
   /** Workspace / Project · rev · save chip · save time. Stays on the left of the top bar. */
   lead: ReactNode;
+  /** Account menu, when signed in to the Aurora CD server. Sits last in the title bar. */
+  account?: ReactNode;
   undo: ReactNode;
   redo: ReactNode;
   /** Undo history. Folds into 「더 보기」 after export. */
@@ -39,7 +41,7 @@ interface Props {
 }
 
 export function HeaderBar({
-  viewportWidth, banner, bannerOverlay, dirty, helpOpen, lead, undo, redo, history,
+  viewportWidth, banner, bannerOverlay, dirty, helpOpen, lead, account, undo, redo, history,
   onSave, exportOpen, onToggleExport, onExport, onPrint, onViewSettings, onHelp,
   fileRef, onImportFile,
 }: Props) {
@@ -107,6 +109,7 @@ export function HeaderBar({
         <span className="header-tools">
           <button type="button" className="icon" aria-label="보기 설정" title="보기 설정" onClick={onViewSettings}><AppIcon id="view-settings" /></button>
           <button type="button" className="icon" data-help-toggle aria-expanded={helpOpen} aria-label="도움말" title="도움말" onClick={(e) => onHelp(e.currentTarget)}><AppIcon id="help" /></button>
+          {account}
         </span>
       </header>
       <div ref={barRef} className="workbar" aria-label="현재 작업">
